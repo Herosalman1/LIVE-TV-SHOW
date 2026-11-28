@@ -1209,14 +1209,30 @@
         function autoPlayNextInSameFolder() {
             if (!isYouTubeActive || ytAutoNextTriggeredForCurrentVideo) return;
             ytAutoNextTriggeredForCurrentVideo = true;
-            if (ytDirectPlayingIndex !== -1 && playNextDirectYouTubeSong()) {
-                return;
+
+            // Always pick the next song from your saved folder (trending/music folders first, or same category)
+            const folderSongs = savedChannels
+                .map((ch, idx) => ({ ch, idx }))
+                .filter(({ ch }) => (ch.streamType || 'live') === 'trending' && extractYouTubeId(ch.url));
+
+            let targetIndex = -1;
+            if (currentPlayingIndex !== -1 && savedChannels[currentPlayingIndex]) {
+                const { nextIndex } = getCategoryNeighbors();
+                if (typeof nextIndex === 'number' && nextIndex !== -1 && nextIndex !== currentPlayingIndex) {
+                    targetIndex = nextIndex;
+                }
             }
-            const { nextIndex } = getCategoryNeighbors();
-            if (typeof nextIndex === 'number' && nextIndex !== -1 && nextIndex !== currentPlayingIndex) {
+
+            if (targetIndex === -1 && folderSongs.length > 0) {
+                const currentPos = folderSongs.findIndex(item => item.idx === currentPlayingIndex);
+                const nextPos = currentPos === -1 ? 0 : (currentPos + 1) % folderSongs.length;
+                targetIndex = folderSongs[nextPos].idx;
+            }
+
+            if (targetIndex !== -1) {
                 setTimeout(() => {
                     if (isYouTubeActive) {
-                        playChannelByIndex(nextIndex);
+                        playChannelByIndex(targetIndex);
                     }
                 }, 250);
             } else {
