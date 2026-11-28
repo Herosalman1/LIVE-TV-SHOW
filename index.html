@@ -406,11 +406,14 @@
         }
 
         #ytSongSearchResults {
+            flex-shrink: 0;
+            margin-top: 6px;
+            margin-bottom: 4px;
             width: 100%;
             max-width: 100%;
             min-width: 0;
             overflow-x: hidden;
-            overflow-y: auto;
+            overflow-y: visible;
         }
         #ytSongSearchResults .channel-item {
             display: flex;
@@ -1765,11 +1768,16 @@
             const resultsBox = document.getElementById('ytSongSearchResults');
             const statusEl = document.getElementById('ytSongSearchStatus');
             if (!resultsBox) return;
+
+            const prevScrollTop = channelListEl ? channelListEl.scrollTop : 0;
+            const prevResultsScrollTop = resultsBox.scrollTop;
+
             resultsBox.innerHTML = '';
             ytDirectSearchResults = list;
             if (!Array.isArray(list) || list.length === 0) {
                 resultsBox.style.display = 'none';
                 setYtStatusText('Koi result nahi mila.');
+                if (channelListEl) channelListEl.scrollTop = prevScrollTop;
                 return;
             }
             if (statusEl) statusEl.style.display = 'none';
@@ -1789,6 +1797,9 @@
                 `;
                 resultsBox.appendChild(row);
             });
+
+            if (channelListEl) channelListEl.scrollTop = prevScrollTop;
+            resultsBox.scrollTop = prevResultsScrollTop;
         }
 
         function parseYouTubeSearchHtmlForSongs(htmlText) {
@@ -1961,9 +1972,15 @@
             const resultsBox = document.getElementById('ytSongSearchResults');
             if (!inputEl || !statusEl || !resultsBox) return;
 
+            const savedListScrollTop = channelListEl ? channelListEl.scrollTop : 0;
+            const restoreScrollSafely = () => {
+                if (channelListEl) channelListEl.scrollTop = savedListScrollTop;
+            };
+
             const q = (inputEl.value || '').trim();
             if (!q) {
                 setYtStatusText('Movie / Song / Video ka naam likhein...');
+                restoreScrollSafely();
                 return;
             }
             ytLastSearchedQuery = q;
@@ -1979,6 +1996,7 @@
 
             setYtStatusText('Searching all types...');
             resultsBox.innerHTML = '';
+            restoreScrollSafely();
 
             const apiKey = getYtApiKey();
             if (apiKey) {
@@ -2002,6 +2020,7 @@
                             .filter(Boolean);
                         if (parsed.length > 0) {
                             renderYtDirectResults(parsed, `${parsed.length} results mile`);
+                            restoreScrollSafely();
                             return;
                         }
                     } else if (data && data.error && /api key not valid/i.test(String(data.error.message || ''))) {
@@ -2013,6 +2032,7 @@
             const fallbackList = await searchViaPublicPipedFallback(q);
             if (fallbackList.length > 0) {
                 renderYtDirectResults(fallbackList, `${fallbackList.length} results mile`);
+                restoreScrollSafely();
                 return;
             }
 
@@ -2021,14 +2041,17 @@
                 .filter(it => it.videoId && it.title.toLowerCase().includes(q.toLowerCase()));
             if (localMatches.length > 0) {
                 renderYtDirectResults(localMatches, `${localMatches.length} results mile`);
+                restoreScrollSafely();
                 return;
             }
 
             setYtStatusText('Abhi network se results nahi aaye, dobara SEARCH dabayein.');
+            restoreScrollSafely();
         }
 
         function renderBottomDock() {
             if (!sidebarBottomDock) return;
+            const prevScrollTop = channelListEl ? channelListEl.scrollTop : 0;
             sidebarBottomDock.innerHTML = '';
 
             if (currentView === 'trending') {
@@ -2052,6 +2075,179 @@
 
                 sidebarBottomDock.appendChild(resultsList);
                 sidebarBottomDock.appendChild(statusLine);
+                sidebarBottomDock.appendChild(inputRow);
+
+                const inp = inputRow.querySelector('#ytSongSearchInput');
+                const goBtn = inputRow.querySelector('#ytSongSearchGoBtn');
+                if (goBtn) goBtn.onclick = (e) => { e.stopPropagation(); runYouTubeSongSearch(); };
+                if (inp) {
+                    inp.onkeydown = (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            runYouTubeSongSearch();
+                        }
+                    };
+                }
+                if (channelListEl) channelListEl.scrollTop = prevScrollTop;
+                return;
+            }
+
+            const searchTrigger = document.createElement('div');
+            searchTrigger.className = 'search-folder-trigger';
+            searchTrigger.setAttribute('tabindex', '0');
+            searchTrigger.onclick = () => openGlobalSearch();
+            searchTrigger.onkeydown = (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openGlobalSearch();
+                }
+            };
+            searchTrigger.innerHTML = `
+                <span class="search-folder-trigger-left"><i class="fa-solid fa-magnifying-glass"></i> Search or enter web address...</span>
+                <span class="search-trigger-right-cue" onclick="event.stopPropagation(); openGlobalSearch(true);" title="Bolkar Search Karein"><i class="fa-solid fa-microphone"></i></span>
+            `;
+            sidebarBottomDock.appendChild(searchTrigger);
+            if (channelListEl) channelListEl.scrollTop = prevScrollTop;
+        }
+
+        function renderChannels() {
+            const prevScrollTop = channelListEl ? channelListEl.scrollTop : 0;
+            const openFolderIds = new Set();
+            if (channelListEl) {
+                channelListEl.querySelectorAll('.category-content.open').forEach(el => {
+                    if (el.id) openFolderIds.add(el.id);
+                });
+            }
+
+            channelListEl.innerHTML = '';
+            const categories = [];
+            const viewChannels = savedChannels.filter(ch => (ch.streamType || 'live') === currentView);
+
+            viewChannels.forEach(ch => {
+                const cat = ch.category || "OTHER";
+                if (!categories.includes(cat)) categories.push(cat);
+            });
+
+            if (categories.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.style.cssText = 'text-align:center; color:var(--text-muted); padding:20px; font-size: 13px;';
+                emptyEl.textContent = `No ${currentView === 'live' ? 'Live TV' : (currentView === 'trending' ? 'Trending Song' : 'Offline Stream')} Channels Found.`;
+                channelListEl.appendChild(emptyEl);
+                renderBottomDock();
+                return;
+            }
+
+            function getYearRank(str) {
+                const m = String(str || '').match(/(19\d{2}|20\d{2})/);
+                return m ? parseInt(m[1], 10) : null;
+            }
+
+            categories.forEach(cat => {
+                const channelsInCat = viewChannels
+                    .map((ch) => ({...ch, originalIndex: savedChannels.indexOf(ch)}))
+                    .filter(c => (c.category || "OTHER") === cat)
+                    .sort((a, b) => {
+                        const aPin = (typeof a.pinOrder === 'number' && a.pinOrder > 0) ? a.pinOrder : Infinity;
+                        const bPin = (typeof b.pinOrder === 'number' && b.pinOrder > 0) ? b.pinOrder : Infinity;
+                        if (aPin !== bPin) return aPin - bPin;
+
+                        const yrA = getYearRank(a.name);
+                        const yrB = getYearRank(b.name);
+                        if (yrA !== null && yrB !== null && yrA !== yrB) {
+                            return yrA - yrB;
+                        }
+                        if (yrA !== null && yrB === null) return -1;
+                        if (yrA === null && yrB !== null) return 1;
+
+                        return a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' });
+                    });
+
+                if (channelsInCat.length === 0) return;
+
+                const catId = cat.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + currentView;
+                const folderContentId = 'folder-' + catId;
+                const wasOpen = openFolderIds.has(folderContentId);
+
+                const folder = document.createElement('div');
+                folder.className = 'category-folder';
+
+                folder.innerHTML = `
+                    <div class="category-header" onclick="toggleFolder('${catId}')">
+                        <span><i class="fa-solid ${wasOpen ? 'fa-folder-open' : 'fa-folder'}" id="icon-${catId}" style="margin-right:8px; color:#e50914;"></i> ${cat}</span>
+                        <span class="cat-count">${channelsInCat.length}</span>
+                    </div>
+                    <div class="category-content${wasOpen ? ' open' : ''}" id="${folderContentId}"></div>
+                `;
+                channelListEl.appendChild(folder);
+
+                const contentEl = folder.querySelector('.category-content');
+                channelsInCat.forEach(ch => {
+                    const item = document.createElement('div');
+                    item.className = 'channel-item';
+                    item.setAttribute('data-index', ch.originalIndex);
+                    item.onclick = () => playChannelByIndex(ch.originalIndex);
+
+                    const effBadge = getEffectiveBadge(ch);
+                    const badgeHTML = effBadge ? `<span class="ott-badge ${getBadgeClass(effBadge)}">${effBadge}</span>` : '';
+
+                    item.innerHTML = `
+                        <div class="channel-name" title="${ch.name}"><i class="fa-solid ${currentView === 'trending' ? 'fa-music' : 'fa-tv'}"></i> ${ch.name}</div>
+                        <div class="item-right-actions">
+                            ${badgeHTML}
+                            <button type="button" class="play-btn">PLAY</button>
+                        </div>
+                    `;
+                    contentEl.appendChild(item);
+                });
+            });
+
+            renderBottomDock();
+            if (channelListEl) channelListEl.scrollTop = prevScrollTop;
+        }
+
+        function ensureTrendingSearchContainersInList() {
+            if (!channelListEl) return { resultsList: null, statusLine: null };
+
+            let resultsList = document.getElementById('ytSongSearchResults');
+            if (!resultsList) {
+                resultsList = document.createElement('div');
+                resultsList.id = 'ytSongSearchResults';
+                resultsList.style.cssText = 'display: none; flex-direction: column; gap: 4px;';
+            }
+
+            let statusLine = document.getElementById('ytSongSearchStatus');
+            if (!statusLine) {
+                statusLine = document.createElement('div');
+                statusLine.id = 'ytSongSearchStatus';
+                statusLine.style.cssText = 'display: none; font-size: 10px; color: var(--text-muted); padding: 0 4px; justify-content: space-between; align-items: center;';
+                statusLine.innerHTML = `<span></span>`;
+            }
+
+            if (resultsList.parentElement !== channelListEl) {
+                channelListEl.appendChild(resultsList);
+            }
+            if (statusLine.parentElement !== channelListEl) {
+                channelListEl.appendChild(statusLine);
+            }
+            return { resultsList, statusLine };
+        }
+
+        function renderBottomDock() {
+            if (!sidebarBottomDock) return;
+            sidebarBottomDock.innerHTML = '';
+
+            if (currentView === 'trending') {
+                ensureTrendingSearchContainersInList();
+
+                const inputRow = document.createElement('div');
+                inputRow.className = 'search-folder-trigger';
+                inputRow.style.cssText = 'padding: 6px 10px 6px 14px; cursor: default;';
+                inputRow.innerHTML = `
+                    <i class="fa-brands fa-youtube" style="color:#ff0000; margin-right:8px; font-size:13px;"></i>
+                    <input type="text" id="ytSongSearchInput" placeholder="Movie, Song ya kuch bhi search karein..." autocomplete="off" style="flex:1; min-width:0; background:transparent; border:none; outline:none; color:#ffffff; font-size:11px; font-family:'Inter','Poppins',sans-serif;">
+                    <button type="button" id="ytSongSearchGoBtn" class="play-btn" style="background:#e50914; border-color:#e50914; color:#fff; padding:5px 10px; font-size:9.5px;">SEARCH</button>
+                `;
+
                 sidebarBottomDock.appendChild(inputRow);
 
                 const inp = inputRow.querySelector('#ytSongSearchInput');
