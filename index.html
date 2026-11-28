@@ -152,7 +152,7 @@
             background: #000;
             display: none;
             z-index: 20;
-            pointer-events: none;
+            pointer-events: none !important;
         }
         .yt-player-frame > div,
         .yt-player-frame iframe {
@@ -266,14 +266,14 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.45);
+            background: rgba(0, 0, 0, 0.42);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.18s ease, visibility 0.18s ease;
+            transition: opacity 0.1s ease, visibility 0.1s ease;
             z-index: 28;
         }
         .custom-overlay.show {
@@ -299,7 +299,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            transition: 0.2s;
+            transition: 0.15s;
             filter: drop-shadow(0 2px 10px rgba(0,0,0,0.85));
             pointer-events: auto;
             position: relative;
@@ -1271,7 +1271,7 @@
                         autoPlayNextInSameFolder();
                     }
                 }
-            }, 500);
+            }, 400);
         }
 
         function stopYouTubeProgressTimer() {
@@ -1321,22 +1321,30 @@
             if (videoContainer) {
                 videoContainer.classList.add('yt-controls-settled');
             }
+            if (ytPlayerHost) {
+                ytPlayerHost.style.pointerEvents = 'none';
+                const ifr = ytPlayerHost.querySelector('iframe');
+                if (ifr) {
+                    ifr.style.pointerEvents = 'none';
+                    try { ifr.blur(); } catch (e) {}
+                }
+            }
             if (touchCatcher) {
                 touchCatcher.style.display = 'block';
-                touchCatcher.style.zIndex = '32';
+                touchCatcher.style.pointerEvents = 'auto';
             }
         }
 
-        function scheduleYouTubeControlsSettle(delayMs = 400) {
+        function scheduleYouTubeControlsSettle() {
             clearTimeout(ytControlsSettleTimer);
             markYouTubeControlsSettled();
             ytControlsSettleTimer = setTimeout(() => {
-                if (!isYouTubeActive) return;
-                markYouTubeControlsSettled();
-            }, Math.min(delayMs, 900));
+                if (isYouTubeActive) markYouTubeControlsSettled();
+            }, 0);
         }
 
         function nudgeYouTubePlayerKeepControlsHidden(actionFn, postMessagePayload) {
+            markYouTubeControlsSettled();
             try {
                 if (typeof actionFn === 'function') actionFn();
             } catch (e) {}
@@ -1348,31 +1356,24 @@
                     } catch (e) {}
                 }
             }
-            if (videoContainer) {
-                videoContainer.classList.add('yt-controls-settled');
-            }
-            if (touchCatcher) {
-                touchCatcher.style.display = 'block';
-                touchCatcher.style.pointerEvents = 'auto';
-            }
-            scheduleYouTubeControlsSettle(350);
-            setTimeout(() => {
+            markYouTubeControlsSettled();
+            requestAnimationFrame(() => {
                 if (isYouTubeActive) markYouTubeControlsSettled();
-            }, 600);
+            });
         }
 
         function renderDirectYouTubeIframe(ytId) {
             if (!ytPlayerHost) return;
             clearTimeout(ytTvFallbackTimer);
             ytTvFallbackTimer = null;
-            ytControlsSettled = false;
-            if (videoContainer) videoContainer.classList.remove('yt-controls-settled');
+            ytControlsSettled = true;
             if (ytApiPlayer) {
                 try { ytApiPlayer.destroy(); } catch (e) {}
                 ytApiPlayer = null;
             }
             ytPlayerHost.innerHTML = '';
             ytPlayerHost.style.display = 'block';
+            ytPlayerHost.style.pointerEvents = 'none';
 
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
             const originParam = isHttp && window.location.origin
@@ -1381,23 +1382,22 @@
 
             const ifr = document.createElement('iframe');
             ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            ifr.setAttribute('tabindex', '-1');
             ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
             ifr.allowFullscreen = true;
             ifr.style.width = '100%';
             ifr.style.height = '100%';
             ifr.style.border = 'none';
             ifr.style.display = 'block';
-            ifr.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=0&controls=0&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=1&enablejsapi=1${originParam}`;
+            ifr.style.pointerEvents = 'none';
+            ifr.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=0&controls=0&modestbranding=1&showinfo=0&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=1&enablejsapi=1${originParam}`;
             ytPlayerHost.appendChild(ifr);
-            scheduleYouTubeControlsSettle(650);
+            scheduleYouTubeControlsSettle();
         }
 
         function mountYouTubePlayer(ytId, originalUrl) {
             if (!ytPlayerHost) return;
-            if (videoContainer) {
-                videoContainer.classList.remove('yt-controls-settled');
-            }
-            ytControlsSettled = false;
+            ytControlsSettled = true;
             clearTimeout(ytControlsSettleTimer);
             if (touchCatcher) {
                 touchCatcher.style.display = 'block';
@@ -1411,6 +1411,8 @@
             }
             ytPlayerHost.innerHTML = '';
             ytPlayerHost.style.display = 'block';
+            ytPlayerHost.style.pointerEvents = 'none';
+            markYouTubeControlsSettled();
 
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
             const isTv = isSmartTvDevice();
@@ -1428,6 +1430,7 @@
                 innerDiv.id = 'ytPlayerInner_' + Date.now();
                 innerDiv.style.width = '100%';
                 innerDiv.style.height = '100%';
+                innerDiv.style.pointerEvents = 'none';
                 ytPlayerHost.appendChild(innerDiv);
 
                 const pVars = {
@@ -1435,6 +1438,8 @@
                     rel: 0,
                     playsinline: 1,
                     iv_load_policy: 3,
+                    modestbranding: 1,
+                    showinfo: 0,
                     fs: 1,
                     controls: 0,
                     disablekb: 1,
@@ -1459,18 +1464,24 @@
                             if (!isYouTubeActive) return;
                             try {
                                 const ifr = e.target.getIframe();
-                                if (ifr) ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                                if (ifr) {
+                                    ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                                    ifr.setAttribute('tabindex', '-1');
+                                    ifr.style.pointerEvents = 'none';
+                                }
                             } catch (err) {}
                             disableYouTubeCaptions(e.target);
                             startYouTubeProgressTimer();
-                            scheduleYouTubeControlsSettle(650);
+                            scheduleYouTubeControlsSettle();
                             try { e.target.playVideo(); } catch (err) {}
                         },
                         onApiChange: function(e) {
                             disableYouTubeCaptions(e.target);
+                            markYouTubeControlsSettled();
                         },
                         onStateChange: function(e) {
                             if (!isYouTubeActive) return;
+                            markYouTubeControlsSettled();
                             if (e.data === 0) {
                                 didStart = true;
                                 clearTimeout(ytTvFallbackTimer);
@@ -1483,7 +1494,7 @@
                                     isYouTubePaused = false;
                                     hideEndScreenOverlay();
                                     disableYouTubeCaptions(e.target);
-                                    scheduleYouTubeControlsSettle(450);
+                                    scheduleYouTubeControlsSettle();
                                     playPauseIcon.className = "fa-solid fa-pause";
                                     playPauseText.innerText = "Pause";
                                     overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
@@ -2049,20 +2060,39 @@
             restoreScrollSafely();
         }
 
-        function renderBottomDock() {
-            if (!sidebarBottomDock) return;
-            const prevScrollTop = channelListEl ? channelListEl.scrollTop : 0;
-            sidebarBottomDock.innerHTML = '';
+        function ensureTrendingSearchContainersInList() {
+            if (!channelListEl) return { resultsList: null, statusLine: null };
 
-            if (currentView === 'trending') {
-                const resultsList = document.createElement('div');
+            let resultsList = document.getElementById('ytSongSearchResults');
+            if (!resultsList) {
+                resultsList = document.createElement('div');
                 resultsList.id = 'ytSongSearchResults';
-                resultsList.style.cssText = 'display: none; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto;';
+                resultsList.style.cssText = 'display: none; flex-direction: column; gap: 4px;';
+            }
 
-                const statusLine = document.createElement('div');
+            let statusLine = document.getElementById('ytSongSearchStatus');
+            if (!statusLine) {
+                statusLine = document.createElement('div');
                 statusLine.id = 'ytSongSearchStatus';
                 statusLine.style.cssText = 'display: none; font-size: 10px; color: var(--text-muted); padding: 0 4px; justify-content: space-between; align-items: center;';
                 statusLine.innerHTML = `<span></span>`;
+            }
+
+            if (resultsList.parentElement !== channelListEl) {
+                channelListEl.appendChild(resultsList);
+            }
+            if (statusLine.parentElement !== channelListEl) {
+                channelListEl.appendChild(statusLine);
+            }
+            return { resultsList, statusLine };
+        }
+
+        function renderBottomDock() {
+            if (!sidebarBottomDock) return;
+            sidebarBottomDock.innerHTML = '';
+
+            if (currentView === 'trending') {
+                ensureTrendingSearchContainersInList();
 
                 const inputRow = document.createElement('div');
                 inputRow.className = 'search-folder-trigger';
@@ -2073,8 +2103,6 @@
                     <button type="button" id="ytSongSearchGoBtn" class="play-btn" style="background:#e50914; border-color:#e50914; color:#fff; padding:5px 10px; font-size:9.5px;">SEARCH</button>
                 `;
 
-                sidebarBottomDock.appendChild(resultsList);
-                sidebarBottomDock.appendChild(statusLine);
                 sidebarBottomDock.appendChild(inputRow);
 
                 const inp = inputRow.querySelector('#ytSongSearchInput');
@@ -2088,7 +2116,6 @@
                         }
                     };
                 }
-                if (channelListEl) channelListEl.scrollTop = prevScrollTop;
                 return;
             }
 
@@ -2107,7 +2134,6 @@
                 <span class="search-trigger-right-cue" onclick="event.stopPropagation(); openGlobalSearch(true);" title="Bolkar Search Karein"><i class="fa-solid fa-microphone"></i></span>
             `;
             sidebarBottomDock.appendChild(searchTrigger);
-            if (channelListEl) channelListEl.scrollTop = prevScrollTop;
         }
 
         function renderChannels() {
@@ -2203,166 +2229,6 @@
 
             renderBottomDock();
             if (channelListEl) channelListEl.scrollTop = prevScrollTop;
-        }
-
-        function ensureTrendingSearchContainersInList() {
-            if (!channelListEl) return { resultsList: null, statusLine: null };
-
-            let resultsList = document.getElementById('ytSongSearchResults');
-            if (!resultsList) {
-                resultsList = document.createElement('div');
-                resultsList.id = 'ytSongSearchResults';
-                resultsList.style.cssText = 'display: none; flex-direction: column; gap: 4px;';
-            }
-
-            let statusLine = document.getElementById('ytSongSearchStatus');
-            if (!statusLine) {
-                statusLine = document.createElement('div');
-                statusLine.id = 'ytSongSearchStatus';
-                statusLine.style.cssText = 'display: none; font-size: 10px; color: var(--text-muted); padding: 0 4px; justify-content: space-between; align-items: center;';
-                statusLine.innerHTML = `<span></span>`;
-            }
-
-            if (resultsList.parentElement !== channelListEl) {
-                channelListEl.appendChild(resultsList);
-            }
-            if (statusLine.parentElement !== channelListEl) {
-                channelListEl.appendChild(statusLine);
-            }
-            return { resultsList, statusLine };
-        }
-
-        function renderBottomDock() {
-            if (!sidebarBottomDock) return;
-            sidebarBottomDock.innerHTML = '';
-
-            if (currentView === 'trending') {
-                ensureTrendingSearchContainersInList();
-
-                const inputRow = document.createElement('div');
-                inputRow.className = 'search-folder-trigger';
-                inputRow.style.cssText = 'padding: 6px 10px 6px 14px; cursor: default;';
-                inputRow.innerHTML = `
-                    <i class="fa-brands fa-youtube" style="color:#ff0000; margin-right:8px; font-size:13px;"></i>
-                    <input type="text" id="ytSongSearchInput" placeholder="Movie, Song ya kuch bhi search karein..." autocomplete="off" style="flex:1; min-width:0; background:transparent; border:none; outline:none; color:#ffffff; font-size:11px; font-family:'Inter','Poppins',sans-serif;">
-                    <button type="button" id="ytSongSearchGoBtn" class="play-btn" style="background:#e50914; border-color:#e50914; color:#fff; padding:5px 10px; font-size:9.5px;">SEARCH</button>
-                `;
-
-                sidebarBottomDock.appendChild(inputRow);
-
-                const inp = inputRow.querySelector('#ytSongSearchInput');
-                const goBtn = inputRow.querySelector('#ytSongSearchGoBtn');
-                if (goBtn) goBtn.onclick = (e) => { e.stopPropagation(); runYouTubeSongSearch(); };
-                if (inp) {
-                    inp.onkeydown = (e) => {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            runYouTubeSongSearch();
-                        }
-                    };
-                }
-                return;
-            }
-
-            const searchTrigger = document.createElement('div');
-            searchTrigger.className = 'search-folder-trigger';
-            searchTrigger.setAttribute('tabindex', '0');
-            searchTrigger.onclick = () => openGlobalSearch();
-            searchTrigger.onkeydown = (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openGlobalSearch();
-                }
-            };
-            searchTrigger.innerHTML = `
-                <span class="search-folder-trigger-left"><i class="fa-solid fa-magnifying-glass"></i> Search or enter web address...</span>
-                <span class="search-trigger-right-cue" onclick="event.stopPropagation(); openGlobalSearch(true);" title="Bolkar Search Karein"><i class="fa-solid fa-microphone"></i></span>
-            `;
-            sidebarBottomDock.appendChild(searchTrigger);
-        }
-
-        function renderChannels() {
-            channelListEl.innerHTML = '';
-            const categories = [];
-            const viewChannels = savedChannels.filter(ch => (ch.streamType || 'live') === currentView);
-
-            viewChannels.forEach(ch => {
-                const cat = ch.category || "OTHER";
-                if (!categories.includes(cat)) categories.push(cat);
-            });
-
-            if (categories.length === 0) {
-                const emptyEl = document.createElement('div');
-                emptyEl.style.cssText = 'text-align:center; color:var(--text-muted); padding:20px; font-size: 13px;';
-                emptyEl.textContent = `No ${currentView === 'live' ? 'Live TV' : (currentView === 'trending' ? 'Trending Song' : 'Offline Stream')} Channels Found.`;
-                channelListEl.appendChild(emptyEl);
-                renderBottomDock();
-                return;
-            }
-
-            function getYearRank(str) {
-                const m = String(str || '').match(/(19\d{2}|20\d{2})/);
-                return m ? parseInt(m[1], 10) : null;
-            }
-
-            categories.forEach(cat => {
-                const channelsInCat = viewChannels
-                    .map((ch) => ({...ch, originalIndex: savedChannels.indexOf(ch)}))
-                    .filter(c => (c.category || "OTHER") === cat)
-                    .sort((a, b) => {
-                        const aPin = (typeof a.pinOrder === 'number' && a.pinOrder > 0) ? a.pinOrder : Infinity;
-                        const bPin = (typeof b.pinOrder === 'number' && b.pinOrder > 0) ? b.pinOrder : Infinity;
-                        if (aPin !== bPin) return aPin - bPin;
-
-                        const yrA = getYearRank(a.name);
-                        const yrB = getYearRank(b.name);
-                        if (yrA !== null && yrB !== null && yrA !== yrB) {
-                            return yrA - yrB;
-                        }
-                        if (yrA !== null && yrB === null) return -1;
-                        if (yrA === null && yrB !== null) return 1;
-
-                        return a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' });
-                    });
-
-                if (channelsInCat.length === 0) return;
-
-                const catId = cat.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + currentView;
-
-                const folder = document.createElement('div');
-                folder.className = 'category-folder';
-
-                folder.innerHTML = `
-                    <div class="category-header" onclick="toggleFolder('${catId}')">
-                        <span><i class="fa-solid fa-folder" id="icon-${catId}" style="margin-right:8px; color:#e50914;"></i> ${cat}</span>
-                        <span class="cat-count">${channelsInCat.length}</span>
-                    </div>
-                    <div class="category-content" id="folder-${catId}"></div>
-                `;
-                channelListEl.appendChild(folder);
-
-                const contentEl = folder.querySelector('.category-content');
-                channelsInCat.forEach(ch => {
-                    const item = document.createElement('div');
-                    item.className = 'channel-item';
-                    item.setAttribute('data-index', ch.originalIndex);
-                    item.onclick = () => playChannelByIndex(ch.originalIndex);
-
-                    const effBadge = getEffectiveBadge(ch);
-                    const badgeHTML = effBadge ? `<span class="ott-badge ${getBadgeClass(effBadge)}">${effBadge}</span>` : '';
-
-                    item.innerHTML = `
-                        <div class="channel-name" title="${ch.name}"><i class="fa-solid ${currentView === 'trending' ? 'fa-music' : 'fa-tv'}"></i> ${ch.name}</div>
-                        <div class="item-right-actions">
-                            ${badgeHTML}
-                            <button type="button" class="play-btn">PLAY</button>
-                        </div>
-                    `;
-                    contentEl.appendChild(item);
-                });
-            });
-
-            renderBottomDock();
         }
 
         function openGlobalSearch(startVoice = false) {
@@ -2891,7 +2757,7 @@
                     { event: 'command', func: 'seekTo', args: [newTime, true] }
                 );
                 updateProgressUI();
-                showOverlay();
+                showOverlay(1000);
                 return;
             }
 
@@ -2901,12 +2767,12 @@
             }
             video.currentTime = Math.max(0, newTime);
             updateProgressUI();
-            showOverlay();
+            showOverlay(1000);
         }
 
         let lastClickTime = 0;
 
-        function showOverlay() {
+        function showOverlay(autoHideMs = 1000) {
             customOverlay.classList.add('show');
             if (touchCatcher) {
                 touchCatcher.style.zIndex = '24';
@@ -2914,7 +2780,7 @@
             clearTimeout(overlayTimer);
             const isPausedNow = isYouTubeActive ? isYouTubePaused : video.paused;
             if (!isPausedNow) {
-                overlayTimer = setTimeout(() => { hideOverlay(); }, 2000);
+                overlayTimer = setTimeout(() => { hideOverlay(); }, autoHideMs);
             }
         }
 
@@ -2927,7 +2793,7 @@
             }
         }
 
-        // Single click/tap cleanly hides when visible or shows when hidden; double-tap seeks -10s / +10s
+        // Single click/tap toggles overlay and auto-hides in 1 second; double-tap seeks -10s / +10s
         touchCatcher.addEventListener('click', function(e) {
             if (isPinchActive) return;
             e.preventDefault();
@@ -2935,7 +2801,7 @@
             const currentTime = new Date().getTime();
             const tapDelay = currentTime - lastClickTime;
 
-            if (tapDelay < 320 && tapDelay > 0) {
+            if (tapDelay < 280 && tapDelay > 0) {
                 clearTimeout(overlayTimer);
                 const rect = touchCatcher.getBoundingClientRect();
                 const tapX = e.clientX - rect.left;
@@ -2946,13 +2812,13 @@
                 if (customOverlay.classList.contains('show')) {
                     hideOverlay();
                 } else {
-                    showOverlay();
+                    showOverlay(1000);
                 }
                 lastClickTime = currentTime;
             }
         });
 
-        // Clicking empty backdrop of customOverlay also toggles/hides cleanly
+        // Clicking anywhere on overlay backdrop hides custom controls immediately
         customOverlay.addEventListener('click', function(e) {
             if (isPinchActive) return;
             if (e.target === customOverlay || e.target.closest('.overlay-center') === e.target) {
@@ -2981,14 +2847,14 @@
                     );
                     overlayTime.innerText = `${formatTime(seekSec)} / ${formatTime(dur)}`;
                 }
-                showOverlay();
+                showOverlay(1000);
                 return;
             }
             if (video.duration && video.duration !== Infinity && !isNaN(video.duration)) {
                 video.currentTime = (pct / 100) * video.duration;
                 updateProgressUI();
             }
-            showOverlay();
+            showOverlay(1000);
         }
 
         overlaySeekBar.addEventListener('pointerdown', (e) => {
@@ -3009,13 +2875,13 @@
             e.stopPropagation();
             applySeekFromBar();
             isScrubbingSeekBar = false;
-            showOverlay();
+            showOverlay(1000);
         });
         const finishSeekScrub = () => {
             if (isScrubbingSeekBar) {
                 applySeekFromBar();
                 isScrubbingSeekBar = false;
-                showOverlay();
+                showOverlay(1000);
             }
         };
         document.addEventListener('pointerup', finishSeekScrub);
@@ -3047,13 +2913,13 @@
                     isYouTubeMutedState = true;
                     overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
                 }
-                showOverlay();
+                showOverlay(1000);
                 return;
             }
             video.muted = !video.muted;
             if (video.muted) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
             else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-            showOverlay();
+            showOverlay(1000);
         }
 
         function togglePausePlay(event) {
@@ -3082,7 +2948,7 @@
                     playPauseIcon.className = "fa-solid fa-pause";
                     playPauseText.innerText = "Pause";
                     overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                    showOverlay();
+                    showOverlay(1000);
                     return;
                 }
                 if (isYouTubePaused) {
@@ -3096,7 +2962,7 @@
                     playPauseIcon.className = "fa-solid fa-pause";
                     playPauseText.innerText = "Pause";
                     overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                    showOverlay();
+                    showOverlay(1000);
                 } else {
                     nudgeYouTubePlayerKeepControlsHidden(
                         () => {
@@ -3108,17 +2974,17 @@
                     playPauseIcon.className = "fa-solid fa-play";
                     playPauseText.innerText = "Play";
                     overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                    showOverlay();
+                    showOverlay(1000);
                 }
                 return;
             }
 
             if (video.paused) {
                 video.play();
-                showOverlay();
+                showOverlay(1000);
             } else {
                 video.pause();
-                showOverlay();
+                showOverlay(1000);
             }
         }
 
@@ -3136,7 +3002,7 @@
                         togglePausePlay();
                     } else if (savedChannels.length > 0 && currentPlayingIndex !== -1) {
                         video.pause();
-                        showOverlay();
+                        showOverlay(1000);
                     }
                 });
             } catch (e) {}
@@ -3249,7 +3115,7 @@
                 }
             }
             setTimeout(syncYouTubeFullscreenSize, 140);
-            showOverlay();
+            showOverlay(1000);
         }
 
         function lockLandscape() {
@@ -3372,7 +3238,7 @@
                         video.volume = Math.min(1, video.volume + 0.05);
                         if (video.volume > 0) { video.muted = false; overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; }
                     }
-                    showOverlay();
+                    showOverlay(1000);
                     return;
                 }
                 if (event.key === '-' || event.key === '_' || event.key === 'F2') {
@@ -3387,7 +3253,7 @@
                         video.volume = Math.max(0, video.volume - 0.05);
                         if (video.volume === 0) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
                     }
-                    showOverlay();
+                    showOverlay(1000);
                     return;
                 }
                 if (k === 'AudioVolumeMute' || k === 'VolumeMute' || kc === 173) {
