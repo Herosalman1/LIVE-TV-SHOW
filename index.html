@@ -163,43 +163,30 @@
         .video-container.yt-clean-mode .yt-player-frame {
             overflow: hidden;
         }
-        /* Keep YouTube player centered and full-frame while masking top/bottom YouTube chrome */
+        /* Overscan YouTube frame cleanly without dark gradient bars so video stays bright and YT chrome stays outside */
         .video-container.yt-clean-mode .yt-player-frame > div,
         .video-container.yt-clean-mode .yt-player-frame iframe {
             width: 100% !important;
             height: 100% !important;
             margin: 0 !important;
+            transform: scale(1.16);
+            transform-origin: center center;
+            transition: transform 0.2s ease, filter 0.2s ease;
             pointer-events: none !important;
-        }
-        .video-container.yt-clean-mode.yt-controls-settled .yt-player-frame {
-            z-index: 6;
         }
         .video-container.yt-clean-mode.yt-touch-active .yt-player-frame > div,
         .video-container.yt-clean-mode.yt-touch-active .yt-player-frame iframe {
-            filter: brightness(0.82) contrast(1.04);
+            transform: scale(1.24);
+            filter: brightness(0.95);
+        }
+        .video-container.yt-clean-mode.pinch-zoomed .yt-player-frame > div,
+        .video-container.yt-clean-mode.pinch-zoomed .yt-player-frame iframe {
+            transform: translate(var(--pinch-tx, 0px), var(--pinch-ty, 0px)) scale(calc(var(--pinch-scale, 1) * 1.16));
+            transform-origin: center center;
+            transition: none;
         }
         .yt-chrome-shield {
-            position: absolute;
-            left: 0;
-            right: 0;
-            background: #000000;
-            display: none;
-            z-index: 22;
-            pointer-events: none;
-        }
-        .video-container.yt-clean-mode .yt-chrome-shield.top-shield {
-            display: block;
-            top: 0;
-            height: 13%;
-            min-height: 44px;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.65) 75%, rgba(0, 0, 0, 0) 100%);
-        }
-        .video-container.yt-clean-mode .yt-chrome-shield.bottom-shield {
-            display: block;
-            bottom: 0;
-            height: 14%;
-            min-height: 48px;
-            background: linear-gradient(0deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 75%, rgba(0, 0, 0, 0) 100%);
+            display: none !important;
         }
 
         .stream-timer {
@@ -880,8 +867,6 @@
             <div class="video-container" id="videoContainer">
                 <video id="tvPlayer" autoplay playsinline></video>
                 <div id="ytPlayerHost" class="yt-player-frame"></div>
-                <div class="yt-chrome-shield top-shield" id="ytTopShield"></div>
-                <div class="yt-chrome-shield bottom-shield" id="ytBottomShield"></div>
                 <div class="stream-timer" id="popTimer"></div>
                 <div class="error-overlay" id="popError">
                     <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1287,7 +1272,6 @@
                     } catch (e) {}
                 }
             }
-            // Refocus container/catcher so YouTube's internal hover/control bar stays suppressed
             if (videoContainer) {
                 videoContainer.classList.add('yt-clean-mode');
                 videoContainer.classList.add('yt-controls-settled');
