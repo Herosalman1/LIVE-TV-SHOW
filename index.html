@@ -3206,31 +3206,8 @@
             if (event) event.stopPropagation();
 
             if (!isAnyFullScreenActive()) {
-                const reqFs = videoContainer.requestFullscreen || videoContainer.webkitRequestFullscreen || videoContainer.msRequestFullscreen;
-                if (reqFs) {
-                    try {
-                        const promise = reqFs.call(videoContainer);
-                        if (promise && typeof promise.then === 'function') {
-                            promise.then(() => {
-                                lockLandscape();
-                                setTimeout(syncYouTubeFullscreenSize, 120);
-                            }).catch(() => {
-                                enterMobilePseudoFS();
-                            });
-                        } else {
-                            lockLandscape();
-                            setTimeout(() => {
-                                const nativeFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-                                if (!nativeFs) enterMobilePseudoFS();
-                                else syncYouTubeFullscreenSize();
-                            }, 180);
-                        }
-                    } catch (e) {
-                        enterMobilePseudoFS();
-                    }
-                } else {
-                    enterMobilePseudoFS();
-                }
+                // Use full-viewport theater fullscreen so browser's "To exit full screen, press Esc" popup never appears on Mobile, PC, or TV
+                enterMobilePseudoFS();
             } else {
                 if (isMobilePseudoFullScreen) {
                     exitMobilePseudoFS();
@@ -3338,6 +3315,11 @@
         }
 
         document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && isMobilePseudoFullScreen) {
+                event.preventDefault();
+                exitMobilePseudoFS();
+                return;
+            }
             if (checkIsActuallyFullScreen()) {
                 if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
                     event.preventDefault();
