@@ -449,6 +449,46 @@
 
         .play-btn { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border-color); padding: 4px 7px; border-radius: 4px; font-size: 8.5px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
 
+        .yt-search-actions-grid {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+        .yt-search-divider {
+            width: 1px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.22);
+            flex-shrink: 0;
+        }
+        .yt-clean-icon-btn {
+            background: transparent;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 2px;
+            line-height: 1;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .yt-clean-icon-btn svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+        .yt-clean-icon-btn:hover {
+            transform: scale(1.1);
+            filter: brightness(1.15);
+        }
+        .yt-clean-icon-btn:active {
+            transform: scale(0.92);
+        }
+        .yt-clean-icon-btn.listening {
+            animation: pulseLive 1.1s infinite;
+            filter: drop-shadow(0 0 6px rgba(255, 77, 79, 0.95));
+        }
+
         .search-folder-trigger {
             flex-shrink: 0;
             margin-top: 0;
@@ -514,54 +554,41 @@
             display: none;
             position: fixed;
             inset: 0;
+            background: rgba(5, 7, 12, 0.96);
             z-index: 9999;
-            background: #0e131f;
-            align-items: stretch;
-            justify-content: stretch;
-            padding: 0;
+            flex-direction: column;
+            color: var(--text-muted);
+            flex-shrink: 0;
         }
         .global-search-modal.open {
             display: flex;
         }
         .global-search-box {
-            width: 100vw;
-            max-width: 100vw;
-            height: 100vh;
-            height: 100dvh;
-            max-height: 100dvh;
-            background: #0e131f;
-            border: none;
-            border-radius: 0;
-            box-shadow: none;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-sidebar);
         }
         .global-search-header {
-            padding: 10px 12px;
-            background: #151b2b;
+            padding: 12px 14px;
+            background: #090d16;
             border-bottom: 1px solid var(--border-color);
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            align-items: center;
+            gap: 8px;
         }
         .global-search-title {
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             color: #ffffff;
             display: flex;
             align-items: center;
-            gap: 6px;
-            letter-spacing: 0.3px;
-            min-width: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            gap: 7px;
         }
         .global-search-title i {
-            color: var(--text-muted);
-            flex-shrink: 0;
+            color: var(--accent-red);
         }
         .global-search-close {
             background: #21262d;
@@ -1692,6 +1719,155 @@
             renderBottomDock();
         }
 
+        function renderBottomDock() {
+            if (!sidebarBottomDock) return;
+            sidebarBottomDock.innerHTML = '';
+
+            if (currentView === 'trending') {
+                const ytBox = document.createElement('div');
+                ytBox.className = 'search-folder-trigger';
+                ytBox.style.cursor = 'default';
+                ytBox.style.padding = '6px 12px';
+                ytBox.innerHTML = `
+                    <div class="search-folder-trigger-left" style="gap:8px;">
+                        <i class="fa-brands fa-youtube" style="color:#ff0000; font-size:15px; margin-right:2px;"></i>
+                        <input type="text" id="ytSongSearchInput" placeholder="Movie, Song ya kuch bhi search karein..." style="width:100%; background:transparent; border:none; outline:none; color:#ffffff; font-size:11.5px; font-family:'Inter','Poppins',sans-serif;" onkeydown="if(event.key==='Enter'){ event.preventDefault(); runYouTubeSongSearch(); }">
+                    </div>
+                    <div class="yt-search-actions-grid">
+                        <button type="button" class="yt-clean-icon-btn" title="Search" aria-label="Search" onclick="runYouTubeSongSearch()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <defs>
+                                    <radialGradient id="glassLensGrad" cx="35%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#e0f2fe"/>
+                                        <stop offset="55%" stop-color="#38bdf8"/>
+                                        <stop offset="100%" stop-color="#0284c7"/>
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="10.5" cy="10.5" r="6.5" fill="url(#glassLensGrad)" stroke="#93c5fd" stroke-width="1.8"/>
+                                <path d="M8 8.2a3.2 3.2 0 0 1 3.2-1.7" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                                <line x1="15.4" y1="15.4" x2="20.5" y2="20.5" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                        <span class="yt-search-divider" aria-hidden="true"></span>
+                        <button type="button" id="ytSongVoiceBtn" class="yt-clean-icon-btn" title="Bolkar Search Karein" aria-label="Voice Search" onclick="toggleYtSongVoiceSearch()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="2.5" width="6" height="11" rx="3" fill="#4285f4"/>
+                                <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="#ea4335" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M12 17a6.5 6.5 0 0 0 6.5-6.5" fill="none" stroke="#fbbc05" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="12" y1="17" x2="12" y2="21" stroke="#34a853" stroke-width="2.2" stroke-linecap="round"/>
+                                <line x1="8.8" y1="21" x2="15.2" y2="21" stroke="#34a853" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                sidebarBottomDock.appendChild(ytBox);
+                return;
+            }
+
+            const searchTrigger = document.createElement('div');
+            searchTrigger.className = 'search-folder-trigger';
+            searchTrigger.setAttribute('role', 'button');
+            searchTrigger.setAttribute('tabindex', '0');
+            searchTrigger.onclick = () => openGlobalSearch(false);
+            searchTrigger.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGlobalSearch(false); } };
+            searchTrigger.innerHTML = `
+                <div class="search-folder-trigger-left">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Search Live TV, Movies &amp; Songs...</span>
+                </div>
+                <span class="search-trigger-right-cue" onclick="event.stopPropagation(); openGlobalSearch(true);" title="Bolkar Search Karein">
+                    <i class="fa-solid fa-microphone"></i>
+                </span>
+            `;
+            sidebarBottomDock.appendChild(searchTrigger);
+        }
+
+        function renderChannels() {
+            const openFolderIds = new Set();
+            channelListEl.querySelectorAll('.category-content.open').forEach(el => {
+                if (el.id) openFolderIds.add(el.id);
+            });
+            const prevScrollTop = channelListEl.scrollTop;
+
+            channelListEl.innerHTML = '';
+            const categories = [];
+            const viewChannels = savedChannels.filter(ch => (ch.streamType || 'live') === currentView);
+
+            viewChannels.forEach(ch => {
+                const cat = ch.category || "OTHER";
+                if (!categories.includes(cat)) categories.push(cat);
+            });
+
+            if (categories.length === 0 && currentView !== 'trending') {
+                channelListEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:30px; font-size: 13px;">No ${currentView === 'live' ? 'Live TV' : "MOVIE'S"} Channels Found.</div>`;
+                renderBottomDock();
+                return;
+            }
+
+            categories.forEach(cat => {
+                const channelsInCat = viewChannels
+                    .map((ch) => ({ ...ch, originalIndex: savedChannels.indexOf(ch) }))
+                    .filter(c => (c.category || "OTHER") === cat)
+                    .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
+
+                if (channelsInCat.length === 0) return;
+
+                const catId = cat.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + currentView;
+                const isOpen = openFolderIds.has('folder-' + catId);
+
+                const folder = document.createElement('div');
+                folder.className = 'category-folder';
+
+                folder.innerHTML = `
+                    <div class="category-header" onclick="toggleFolder('${catId}')">
+                        <span><i class="fa-solid ${isOpen ? 'fa-folder-open' : 'fa-folder'}" id="icon-${catId}" style="margin-right:8px; color:#e50914;"></i> ${cat}</span>
+                        <span class="cat-count">${channelsInCat.length}</span>
+                    </div>
+                    <div class="category-content${isOpen ? ' open' : ''}" id="folder-${catId}"></div>
+                `;
+                channelListEl.appendChild(folder);
+
+                const contentEl = folder.querySelector('.category-content');
+                const iconClass = currentView === 'trending' ? 'fa-music' : (currentView === 'offline' ? 'fa-film' : 'fa-tv');
+
+                channelsInCat.forEach(ch => {
+                    const item = document.createElement('div');
+                    item.className = 'channel-item' + (ch.originalIndex === currentPlayingIndex ? ' active' : '');
+                    item.setAttribute('data-index', ch.originalIndex);
+                    item.onclick = () => playChannelByIndex(ch.originalIndex);
+
+                    const effBadge = getEffectiveBadge(ch);
+                    const badgeHTML = effBadge ? `<span class="ott-badge ${getBadgeClass(effBadge)}">${effBadge}</span>` : '';
+
+                    item.innerHTML = `
+                        <div class="channel-name" title="${ch.name}"><i class="fa-solid ${iconClass}"></i> ${ch.name}</div>
+                        <div class="item-right-actions">
+                            ${badgeHTML}
+                            <button type="button" class="play-btn">PLAY</button>
+                        </div>
+                    `;
+                    contentEl.appendChild(item);
+                });
+            });
+
+            if (currentView === 'trending') {
+                const statusDiv = document.createElement('div');
+                statusDiv.id = 'ytSongSearchStatus';
+                statusDiv.style.display = 'none';
+                statusDiv.innerHTML = '<span></span>';
+                channelListEl.appendChild(statusDiv);
+
+                const resultsDiv = document.createElement('div');
+                resultsDiv.id = 'ytSongSearchResults';
+                resultsDiv.style.display = 'none';
+                resultsDiv.style.flexDirection = 'column';
+                channelListEl.appendChild(resultsDiv);
+            }
+
+            renderBottomDock();
+            channelListEl.scrollTop = prevScrollTop;
+        }
+
         loadChannelsData();
 
         function switchView(type) {
@@ -2083,339 +2259,171 @@
             restoreScrollSafely();
         }
 
-        function ensureTrendingSearchContainersInList() {
-            if (!channelListEl) return { resultsList: null, statusLine: null };
+        let ytSongVoiceRecognizer = null;
+        let isYtSongVoiceListening = false;
 
-            let resultsList = document.getElementById('ytSongSearchResults');
-            if (!resultsList) {
-                resultsList = document.createElement('div');
-                resultsList.id = 'ytSongSearchResults';
-                resultsList.style.cssText = 'display: none; flex-direction: column; gap: 4px;';
+        function toggleYtSongVoiceSearch() {
+            const inputEl = document.getElementById('ytSongSearchInput');
+            const micBtn = document.getElementById('ytSongVoiceBtn');
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition) {
+                setYtStatusText('Is browser mein voice search supported nahi hai.');
+                return;
             }
 
-            let statusLine = document.getElementById('ytSongSearchStatus');
-            if (!statusLine) {
-                statusLine = document.createElement('div');
-                statusLine.id = 'ytSongSearchStatus';
-                statusLine.style.cssText = 'display: none; font-size: 10px; color: var(--text-muted); padding: 0 4px; justify-content: space-between; align-items: center;';
-                statusLine.innerHTML = `<span></span>`;
+            if (isYtSongVoiceListening && ytSongVoiceRecognizer) {
+                isYtSongVoiceListening = false;
+                if (micBtn) micBtn.classList.remove('listening');
+                try { ytSongVoiceRecognizer.abort(); } catch (e) {}
+                return;
             }
 
-            if (resultsList.parentElement !== channelListEl) {
-                channelListEl.appendChild(resultsList);
-            }
-            if (statusLine.parentElement !== channelListEl) {
-                channelListEl.appendChild(statusLine);
-            }
-            return { resultsList, statusLine };
-        }
-
-        function renderBottomDock() {
-            if (!sidebarBottomDock) return;
-            sidebarBottomDock.innerHTML = '';
-
-            if (currentView === 'trending') {
-                ensureTrendingSearchContainersInList();
-
-                const inputRow = document.createElement('div');
-                inputRow.className = 'search-folder-trigger';
-                inputRow.style.cssText = 'padding: 6px 10px 6px 14px; cursor: default;';
-                inputRow.innerHTML = `
-                    <i class="fa-brands fa-youtube" style="color:#ff0000; margin-right:8px; font-size:13px;"></i>
-                    <input type="text" id="ytSongSearchInput" placeholder="Movie, Song ya kuch bhi search karein..." autocomplete="off" style="flex:1; min-width:0; background:transparent; border:none; outline:none; color:#ffffff; font-size:11px; font-family:'Inter','Poppins',sans-serif;">
-                    <button type="button" id="ytSongSearchGoBtn" class="play-btn" style="background:#e50914; border-color:#e50914; color:#fff; padding:5px 10px; font-size:9.5px;">SEARCH</button>
-                `;
-
-                sidebarBottomDock.appendChild(inputRow);
-
-                const inp = inputRow.querySelector('#ytSongSearchInput');
-                const goBtn = inputRow.querySelector('#ytSongSearchGoBtn');
-                if (goBtn) goBtn.onclick = (e) => { e.stopPropagation(); runYouTubeSongSearch(); };
-                if (inp) {
-                    inp.onkeydown = (e) => {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
+            if (!ytSongVoiceRecognizer) {
+                const rec = new SpeechRecognition();
+                rec.lang = 'en-IN';
+                rec.interimResults = true;
+                rec.maxAlternatives = 1;
+                rec.onstart = function() {
+                    isYtSongVoiceListening = true;
+                    if (micBtn) micBtn.classList.add('listening');
+                    if (inputEl) inputEl.placeholder = 'Bolkar search karein...';
+                };
+                rec.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    if (inputEl && transcript.trim()) {
+                        inputEl.value = transcript.trim();
+                    }
+                };
+                rec.onerror = function() {
+                    isYtSongVoiceListening = false;
+                    if (micBtn) micBtn.classList.remove('listening');
+                    if (inputEl) inputEl.placeholder = 'Movie, Song ya kuch bhi search karein...';
+                };
+                rec.onend = function() {
+                    const wasListening = isYtSongVoiceListening;
+                    isYtSongVoiceListening = false;
+                    if (micBtn) micBtn.classList.remove('listening');
+                    if (inputEl) {
+                        inputEl.placeholder = 'Movie, Song ya kuch bhi search karein...';
+                        if (wasListening && inputEl.value.trim()) {
                             runYouTubeSongSearch();
                         }
-                    };
-                }
-                return;
+                    }
+                };
+                ytSongVoiceRecognizer = rec;
             }
-
-            const searchTrigger = document.createElement('div');
-            searchTrigger.className = 'search-folder-trigger';
-            searchTrigger.setAttribute('tabindex', '0');
-            searchTrigger.onclick = () => openGlobalSearch();
-            searchTrigger.onkeydown = (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openGlobalSearch();
-                }
-            };
-            searchTrigger.innerHTML = `
-                <span class="search-folder-trigger-left"><i class="fa-solid fa-magnifying-glass"></i> Search or enter web address...</span>
-                <span class="search-trigger-right-cue" onclick="event.stopPropagation(); openGlobalSearch(true);" title="Bolkar Search Karein"><i class="fa-solid fa-microphone"></i></span>
-            `;
-            sidebarBottomDock.appendChild(searchTrigger);
-        }
-
-        function renderChannels() {
-            const prevScrollTop = channelListEl ? channelListEl.scrollTop : 0;
-            const openFolderIds = new Set();
-            if (channelListEl) {
-                channelListEl.querySelectorAll('.category-content.open').forEach(el => {
-                    if (el.id) openFolderIds.add(el.id);
-                });
+            try {
+                ytSongVoiceRecognizer.start();
+            } catch (e) {
+                isYtSongVoiceListening = false;
+                if (micBtn) micBtn.classList.remove('listening');
             }
-
-            channelListEl.innerHTML = '';
-            const categories = [];
-            const viewChannels = savedChannels.filter(ch => (ch.streamType || 'live') === currentView);
-
-            viewChannels.forEach(ch => {
-                const cat = ch.category || "OTHER";
-                if (!categories.includes(cat)) categories.push(cat);
-            });
-
-            if (categories.length === 0) {
-                const emptyEl = document.createElement('div');
-                emptyEl.style.cssText = 'text-align:center; color:var(--text-muted); padding:20px; font-size: 13px;';
-                emptyEl.textContent = `No ${currentView === 'live' ? 'Live TV' : (currentView === 'trending' ? 'Trending Song' : 'Offline Stream')} Channels Found.`;
-                channelListEl.appendChild(emptyEl);
-                renderBottomDock();
-                return;
-            }
-
-            function getYearRank(str) {
-                const m = String(str || '').match(/(19\d{2}|20\d{2})/);
-                return m ? parseInt(m[1], 10) : null;
-            }
-
-            categories.forEach(cat => {
-                const channelsInCat = viewChannels
-                    .map((ch) => ({...ch, originalIndex: savedChannels.indexOf(ch)}))
-                    .filter(c => (c.category || "OTHER") === cat)
-                    .sort((a, b) => {
-                        const aPin = (typeof a.pinOrder === 'number' && a.pinOrder > 0) ? a.pinOrder : Infinity;
-                        const bPin = (typeof b.pinOrder === 'number' && b.pinOrder > 0) ? b.pinOrder : Infinity;
-                        if (aPin !== bPin) return aPin - bPin;
-
-                        const yrA = getYearRank(a.name);
-                        const yrB = getYearRank(b.name);
-                        if (yrA !== null && yrB !== null && yrA !== yrB) {
-                            return yrA - yrB;
-                        }
-                        if (yrA !== null && yrB === null) return -1;
-                        if (yrA === null && yrB !== null) return 1;
-
-                        return a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' });
-                    });
-
-                if (channelsInCat.length === 0) return;
-
-                const catId = cat.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + currentView;
-                const folderContentId = 'folder-' + catId;
-                const wasOpen = openFolderIds.has(folderContentId);
-
-                const folder = document.createElement('div');
-                folder.className = 'category-folder';
-
-                folder.innerHTML = `
-                    <div class="category-header" onclick="toggleFolder('${catId}')">
-                        <span><i class="fa-solid ${wasOpen ? 'fa-folder-open' : 'fa-folder'}" id="icon-${catId}" style="margin-right:8px; color:#e50914;"></i> ${cat}</span>
-                        <span class="cat-count">${channelsInCat.length}</span>
-                    </div>
-                    <div class="category-content${wasOpen ? ' open' : ''}" id="${folderContentId}"></div>
-                `;
-                channelListEl.appendChild(folder);
-
-                const contentEl = folder.querySelector('.category-content');
-                channelsInCat.forEach(ch => {
-                    const item = document.createElement('div');
-                    item.className = 'channel-item';
-                    item.setAttribute('data-index', ch.originalIndex);
-                    item.onclick = () => playChannelByIndex(ch.originalIndex);
-
-                    const effBadge = getEffectiveBadge(ch);
-                    const badgeHTML = effBadge ? `<span class="ott-badge ${getBadgeClass(effBadge)}">${effBadge}</span>` : '';
-
-                    item.innerHTML = `
-                        <div class="channel-name" title="${ch.name}"><i class="fa-solid ${currentView === 'trending' ? 'fa-music' : 'fa-tv'}"></i> ${ch.name}</div>
-                        <div class="item-right-actions">
-                            ${badgeHTML}
-                            <button type="button" class="play-btn">PLAY</button>
-                        </div>
-                    `;
-                    contentEl.appendChild(item);
-                });
-            });
-
-            renderBottomDock();
-            if (channelListEl) channelListEl.scrollTop = prevScrollTop;
-        }
-
-        function openGlobalSearch(startVoice = false) {
-            const modal = document.getElementById('globalSearchModal');
-            const input = document.getElementById('globalSearchInput');
-            const resultsEl = document.getElementById('globalSearchResults');
-            const countEl = document.getElementById('globalSearchCount');
-            modal.classList.add('open');
-            input.value = '';
-            if (resultsEl) resultsEl.innerHTML = '';
-            if (countEl) countEl.textContent = '';
-            setTimeout(() => {
-                input.focus();
-                if (startVoice) toggleVoiceSearch();
-            }, 50);
         }
 
         let speechRecognizer = null;
         let isVoiceListening = false;
 
-        async function refreshMicPermissionState() {
-            try {
-                if (navigator.permissions && navigator.permissions.query) {
-                    const status = await navigator.permissions.query({ name: 'microphone' });
-                    if (status.state === 'granted') {
-                        localStorage.setItem('tv_mic_perm', 'granted');
-                    } else if (status.state === 'denied') {
-                        localStorage.setItem('tv_mic_perm', 'denied');
-                    }
-                    return status.state;
-                }
-            } catch (e) {}
-            return localStorage.getItem('tv_mic_perm') || 'prompt';
-        }
-
-        function ensureSpeechRecognizer() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) return null;
-            if (speechRecognizer) return speechRecognizer;
-
-            const rec = new SpeechRecognition();
-            rec.lang = 'en-IN';
-            rec.interimResults = true;
-            rec.maxAlternatives = 1;
-
-            rec.onstart = function() {
-                isVoiceListening = true;
-                localStorage.setItem('tv_mic_perm', 'granted');
-                const btn = document.getElementById('voiceSearchBtn');
-                const countEl = document.getElementById('globalSearchCount');
-                if (btn) btn.classList.add('listening');
-                if (countEl) countEl.textContent = '🎤 Bolkar search karein...';
-            };
-
-            rec.onresult = function(event) {
-                const input = document.getElementById('globalSearchInput');
-                let transcript = '';
-                for (let i = event.resultIndex; i < event.results.length; i++) {
-                    transcript += event.results[i][0].transcript;
-                }
-                const cleanText = transcript.trim();
-                if (input) {
-                    input.value = cleanText;
-                    renderGlobalSearchResults();
-                }
-            };
-
-            rec.onerror = function(event) {
-                const countEl = document.getElementById('globalSearchCount');
-                isVoiceListening = false;
-                const btn = document.getElementById('voiceSearchBtn');
-                if (btn) btn.classList.remove('listening');
-                if (countEl && event.error !== 'aborted') {
-                    if (event.error === 'not-allowed') {
-                        localStorage.setItem('tv_mic_perm', 'denied');
-                        countEl.textContent = 'Mic permission Allow karein (ya browser site settings mein Allow set karein)';
-                    } else {
-                        countEl.textContent = 'Aawaz samajh nahi aayi, dobara bolein';
-                    }
-                }
-            };
-
-            rec.onend = function() {
-                isVoiceListening = false;
-                const btn = document.getElementById('voiceSearchBtn');
-                if (btn) btn.classList.remove('listening');
-            };
-
-            speechRecognizer = rec;
-            return speechRecognizer;
-        }
-
         function stopVoiceSearch() {
             isVoiceListening = false;
-            const btn = document.getElementById('voiceSearchBtn');
-            if (btn) btn.classList.remove('listening');
+            const voiceBtn = document.getElementById('voiceSearchBtn');
+            const input = document.getElementById('globalSearchInput');
+            if (voiceBtn) voiceBtn.classList.remove('listening');
+            if (input) input.placeholder = 'जो आपको देखना है वो यहा इस Box में लिखे धन्यवाद !!';
             if (speechRecognizer) {
                 try { speechRecognizer.abort(); } catch (e) {}
             }
         }
 
-        async function toggleVoiceSearch() {
-            const countEl = document.getElementById('globalSearchCount');
-            const rec = ensureSpeechRecognizer();
+        function toggleVoiceSearch() {
+            const input = document.getElementById('globalSearchInput');
+            const voiceBtn = document.getElementById('voiceSearchBtn');
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-            if (!rec) {
-                if (countEl) countEl.textContent = 'Voice search not supported on this browser';
-                return;
-            }
+            if (!SpeechRecognition) return;
 
             if (isVoiceListening) {
                 stopVoiceSearch();
                 return;
             }
 
-            await refreshMicPermissionState();
-
+            if (!speechRecognizer) {
+                const rec = new SpeechRecognition();
+                rec.lang = 'en-IN';
+                rec.interimResults = true;
+                rec.maxAlternatives = 1;
+                rec.onstart = function() {
+                    isVoiceListening = true;
+                    if (voiceBtn) voiceBtn.classList.add('listening');
+                    if (input) input.placeholder = 'Bolkar search karein...';
+                };
+                rec.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    if (input && transcript.trim()) {
+                        input.value = transcript.trim();
+                        renderGlobalSearchResults();
+                    }
+                };
+                rec.onerror = function() { stopVoiceSearch(); };
+                rec.onend = function() { stopVoiceSearch(); };
+                speechRecognizer = rec;
+            }
             try {
-                rec.start();
+                speechRecognizer.start();
             } catch (e) {
-                try {
-                    rec.stop();
-                    setTimeout(() => {
-                        try { rec.start(); } catch (err) { stopVoiceSearch(); }
-                    }, 80);
-                } catch (err2) {
-                    stopVoiceSearch();
-                }
+                stopVoiceSearch();
+            }
+        }
+
+        function openGlobalSearch(startWithVoice = false) {
+            const modal = document.getElementById('globalSearchModal');
+            const input = document.getElementById('globalSearchInput');
+            if (!modal) return;
+            modal.classList.add('open');
+            renderGlobalSearchResults();
+            if (input) {
+                setTimeout(() => input.focus(), 50);
+            }
+            if (startWithVoice) {
+                setTimeout(() => toggleVoiceSearch(), 100);
             }
         }
 
         function closeGlobalSearch() {
             stopVoiceSearch();
-            document.getElementById('globalSearchModal').classList.remove('open');
+            const modal = document.getElementById('globalSearchModal');
+            if (modal) modal.classList.remove('open');
         }
 
-        function openFolderFromGlobalSearch(catName, targetType) {
-            const folderType = targetType || 'live';
+        function openFolderFromGlobalSearch(catName, streamType) {
             closeGlobalSearch();
-            if (currentView !== folderType) {
-                switchView(folderType);
-            }
-            const catId = (catName || "OTHER").replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + folderType;
+            switchView(streamType || 'live');
+            const catId = (catName || 'OTHER').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + (streamType || 'live');
             const folderContent = document.getElementById('folder-' + catId);
             const folderIcon = document.getElementById('icon-' + catId);
-            if (folderContent) {
+            if (folderContent && !folderContent.classList.contains('open')) {
                 folderContent.classList.add('open');
                 if (folderIcon) folderIcon.className = "fa-solid fa-folder-open";
-                const parentFolder = folderContent.closest('.category-folder');
-                if (parentFolder) {
-                    parentFolder.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
+            }
+            if (folderContent && folderContent.parentElement) {
+                folderContent.parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
         }
 
         function playItemFromGlobalSearch(index) {
             if (index < 0 || index >= savedChannels.length) return;
             const ch = savedChannels[index];
-            const targetType = ch.streamType || 'live';
+            const st = ch.streamType || 'live';
+            const catName = ch.category || 'OTHER';
             closeGlobalSearch();
-            if (currentView !== targetType) {
-                switchView(targetType);
-            }
-            const catId = (ch.category || "OTHER").replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + targetType;
+            switchView(st);
+            const catId = catName.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-' + st;
             const folderContent = document.getElementById('folder-' + catId);
             const folderIcon = document.getElementById('icon-' + catId);
             if (folderContent && !folderContent.classList.contains('open')) {
@@ -2961,6 +2969,7 @@
                     hideEndScreenOverlay();
                     isYouTubeEnded = false;
                     isYouTubePaused = false;
+                    ytAutoNextTriggeredForCurrentVideo = false;
                     nudgeYouTubePlayerKeepControlsHidden(
                         () => {
                             if (ytApiPlayer && typeof ytApiPlayer.seekTo === 'function') ytApiPlayer.seekTo(0, true);
