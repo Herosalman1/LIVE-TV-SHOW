@@ -3206,8 +3206,32 @@
             if (event) event.stopPropagation();
 
             if (!isAnyFullScreenActive()) {
-                // Use full-viewport theater fullscreen so browser's "To exit full screen, press Esc" popup never appears on Mobile, PC, or TV
-                enterMobilePseudoFS();
+                const reqFs = videoContainer.requestFullscreen ||
+                    videoContainer.webkitRequestFullscreen ||
+                    videoContainer.mozRequestFullScreen ||
+                    videoContainer.msRequestFullscreen;
+
+                if (reqFs) {
+                    try {
+                        const fsPromise = reqFs.call(videoContainer, { navigationUI: 'hide' });
+                        if (fsPromise && typeof fsPromise.then === 'function') {
+                            fsPromise.then(() => {
+                                lockLandscape();
+                                setTimeout(syncYouTubeFullscreenSize, 80);
+                                setTimeout(syncYouTubeFullscreenSize, 260);
+                            }).catch(() => {
+                                enterMobilePseudoFS();
+                            });
+                        } else {
+                            lockLandscape();
+                            setTimeout(syncYouTubeFullscreenSize, 80);
+                        }
+                    } catch (e) {
+                        enterMobilePseudoFS();
+                    }
+                } else {
+                    enterMobilePseudoFS();
+                }
             } else {
                 if (isMobilePseudoFullScreen) {
                     exitMobilePseudoFS();
