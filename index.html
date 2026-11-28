@@ -163,19 +163,43 @@
         .video-container.yt-clean-mode .yt-player-frame {
             overflow: hidden;
         }
-        /* Keep YouTube player centered and full-frame without pushing video off-center */
+        /* Keep YouTube player centered and full-frame while masking top/bottom YouTube chrome */
         .video-container.yt-clean-mode .yt-player-frame > div,
         .video-container.yt-clean-mode .yt-player-frame iframe {
             width: 100% !important;
             height: 100% !important;
             margin: 0 !important;
+            pointer-events: none !important;
         }
         .video-container.yt-clean-mode.yt-controls-settled .yt-player-frame {
             z-index: 6;
         }
         .video-container.yt-clean-mode.yt-touch-active .yt-player-frame > div,
         .video-container.yt-clean-mode.yt-touch-active .yt-player-frame iframe {
-            filter: brightness(0.75) contrast(1.05);
+            filter: brightness(0.82) contrast(1.04);
+        }
+        .yt-chrome-shield {
+            position: absolute;
+            left: 0;
+            right: 0;
+            background: #000000;
+            display: none;
+            z-index: 22;
+            pointer-events: none;
+        }
+        .video-container.yt-clean-mode .yt-chrome-shield.top-shield {
+            display: block;
+            top: 0;
+            height: 13%;
+            min-height: 44px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.65) 75%, rgba(0, 0, 0, 0) 100%);
+        }
+        .video-container.yt-clean-mode .yt-chrome-shield.bottom-shield {
+            display: block;
+            bottom: 0;
+            height: 14%;
+            min-height: 48px;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 75%, rgba(0, 0, 0, 0) 100%);
         }
 
         .stream-timer {
@@ -270,14 +294,55 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.55);
+            background: rgba(0, 0, 0, 0.45);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             opacity: 0;
+            visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.2s ease;
-            z-index: 25;
+            transition: opacity 0.18s ease, visibility 0.18s ease;
+            z-index: 28;
+        }
+        .custom-overlay.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .overlay-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            pointer-events: none;
+            position: relative;
+            z-index: 36;
+        }
+        .overlay-btn {
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            filter: drop-shadow(0 2px 10px rgba(0,0,0,0.85));
+            pointer-events: auto;
+            position: relative;
+            z-index: 38;
+        }
+        .overlay-btn:active { transform: scale(0.9); color: #e50914; }
+        .play-pause-btn { font-size: 60px; }
+        .overlay-bottom {
+            padding: 25px 30px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.92));
+            pointer-events: auto;
+            width: 100%;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 38;
         }
         .custom-overlay.show {
             opacity: 1;
@@ -815,6 +880,8 @@
             <div class="video-container" id="videoContainer">
                 <video id="tvPlayer" autoplay playsinline></video>
                 <div id="ytPlayerHost" class="yt-player-frame"></div>
+                <div class="yt-chrome-shield top-shield" id="ytTopShield"></div>
+                <div class="yt-chrome-shield bottom-shield" id="ytBottomShield"></div>
                 <div class="stream-timer" id="popTimer"></div>
                 <div class="error-overlay" id="popError">
                     <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1219,6 +1286,15 @@
                         ifr.contentWindow.postMessage(JSON.stringify(postMessagePayload), '*');
                     } catch (e) {}
                 }
+            }
+            // Refocus container/catcher so YouTube's internal hover/control bar stays suppressed
+            if (videoContainer) {
+                videoContainer.classList.add('yt-clean-mode');
+                videoContainer.classList.add('yt-controls-settled');
+            }
+            if (touchCatcher) {
+                touchCatcher.style.display = 'block';
+                touchCatcher.style.pointerEvents = 'auto';
             }
             if (ytControlsSettled) {
                 markYouTubeControlsSettled();
@@ -2589,38 +2665,61 @@
 
         function showOverlay() {
             customOverlay.classList.add('show');
+            if (videoContainer && isYouTubeActive) {
+                videoContainer.classList.add('yt-touch-active');
+            }
             if (touchCatcher) {
-                touchCatcher.style.zIndex = '20';
+                touchCatcher.style.zIndex = '24';
             }
             clearTimeout(overlayTimer);
             const isPausedNow = isYouTubeActive ? isYouTubePaused : video.paused;
             if (!isPausedNow) {
-                overlayTimer = setTimeout(() => { hideOverlay(); }, 1800);
+                overlayTimer = setTimeout(() => { hideOverlay(); }, 2000);
             }
         }
 
         function hideOverlay() {
+            clearTimeout(overlayTimer);
+            overlayTimer = null;
             customOverlay.classList.remove('show');
+            if (videoContainer) {
+                videoContainer.classList.remove('yt-touch-active');
+            }
             if (touchCatcher) {
-                touchCatcher.style.zIndex = '30';
+                touchCatcher.style.zIndex = '32';
             }
         }
 
+        // Single click/tap cleanly hides when visible or shows when hidden; double-tap seeks -10s / +10s
         touchCatcher.addEventListener('click', function(e) {
+            e.preventDefault();
             e.stopPropagation();
             const currentTime = new Date().getTime();
             const tapDelay = currentTime - lastClickTime;
 
-            if (tapDelay < 350 && tapDelay > 0) {
+            if (tapDelay < 320 && tapDelay > 0) {
+                clearTimeout(overlayTimer);
                 const rect = touchCatcher.getBoundingClientRect();
                 const tapX = e.clientX - rect.left;
                 if (tapX > rect.width / 2) { safeSeek(10); }
                 else { safeSeek(-10); }
                 lastClickTime = 0;
             } else {
-                if (customOverlay.classList.contains('show')) { hideOverlay(); }
-                else { showOverlay(); }
+                if (customOverlay.classList.contains('show')) {
+                    hideOverlay();
+                } else {
+                    showOverlay();
+                }
                 lastClickTime = currentTime;
+            }
+        });
+
+        // Clicking empty backdrop of customOverlay also toggles/hides cleanly
+        customOverlay.addEventListener('click', function(e) {
+            if (e.target === customOverlay || e.target.closest('.overlay-center') === e.target) {
+                e.preventDefault();
+                e.stopPropagation();
+                hideOverlay();
             }
         });
 
