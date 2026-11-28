@@ -72,7 +72,7 @@
         .video-container {
             width: 100%; max-width: 900px; aspect-ratio: 16/9; background: #000; border-radius: 8px;
             overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.6); border: 1px solid var(--border-color);
-            position: relative; touch-action: none; --pinch-scale: 1; --pinch-tx: 0px; --pinch-ty: 0px;
+            position: relative; touch-action: none;
         }
         .video-container.pinch-zoomed .yt-player-frame > div,
         .video-container.pinch-zoomed .yt-player-frame iframe {
@@ -163,27 +163,15 @@
         .video-container.yt-clean-mode .yt-player-frame {
             overflow: hidden;
         }
-        /* Overscan YouTube frame cleanly without dark gradient bars so video stays bright and YT chrome stays outside */
+        /* Keep YouTube player at normal 1:1 scale without zooming the screen; keep pointer-events off on iframe so controls don't pop back up */
         .video-container.yt-clean-mode .yt-player-frame > div,
         .video-container.yt-clean-mode .yt-player-frame iframe {
             width: 100% !important;
             height: 100% !important;
             margin: 0 !important;
-            transform: scale(1.16);
-            transform-origin: center center;
-            transition: transform 0.2s ease, filter 0.2s ease;
+            transform: none !important;
+            filter: none !important;
             pointer-events: none !important;
-        }
-        .video-container.yt-clean-mode.yt-touch-active .yt-player-frame > div,
-        .video-container.yt-clean-mode.yt-touch-active .yt-player-frame iframe {
-            transform: scale(1.24);
-            filter: brightness(0.95);
-        }
-        .video-container.yt-clean-mode.pinch-zoomed .yt-player-frame > div,
-        .video-container.yt-clean-mode.pinch-zoomed .yt-player-frame iframe {
-            transform: translate(var(--pinch-tx, 0px), var(--pinch-ty, 0px)) scale(calc(var(--pinch-scale, 1) * 1.16));
-            transform-origin: center center;
-            transition: none;
         }
         .yt-chrome-shield {
             display: none !important;
@@ -1248,11 +1236,12 @@
             }
             if (touchCatcher) {
                 touchCatcher.style.display = 'block';
-                touchCatcher.style.zIndex = '30';
+                touchCatcher.style.zIndex = '32';
+                touchCatcher.style.pointerEvents = 'auto';
             }
         }
 
-        function scheduleYouTubeControlsSettle(delayMs = 5500) {
+        function scheduleYouTubeControlsSettle(delayMs = 6000) {
             clearTimeout(ytControlsSettleTimer);
             ytControlsSettleTimer = setTimeout(() => {
                 if (!isYouTubeActive) return;
@@ -1280,9 +1269,7 @@
                 touchCatcher.style.display = 'block';
                 touchCatcher.style.pointerEvents = 'auto';
             }
-            if (ytControlsSettled) {
-                markYouTubeControlsSettled();
-            }
+            scheduleYouTubeControlsSettle(6000);
         }
 
         function renderDirectYouTubeIframe(ytId) {
@@ -1313,7 +1300,7 @@
             ifr.style.display = 'block';
             ifr.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=0&controls=0&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=1&enablejsapi=1${originParam}`;
             ytPlayerHost.appendChild(ifr);
-            scheduleYouTubeControlsSettle(5500);
+            scheduleYouTubeControlsSettle(6000);
         }
 
         function mountYouTubePlayer(ytId, originalUrl) {
@@ -1388,7 +1375,7 @@
                             } catch (err) {}
                             disableYouTubeCaptions(e.target);
                             startYouTubeProgressTimer();
-                            scheduleYouTubeControlsSettle(5500);
+                            scheduleYouTubeControlsSettle(6000);
                             try { e.target.playVideo(); } catch (err) {}
                         },
                         onApiChange: function(e) {
@@ -1408,7 +1395,7 @@
                                     isYouTubePaused = false;
                                     hideEndScreenOverlay();
                                     disableYouTubeCaptions(e.target);
-                                    scheduleYouTubeControlsSettle(5500);
+                                    scheduleYouTubeControlsSettle(6000);
                                     playPauseIcon.className = "fa-solid fa-pause";
                                     playPauseText.innerText = "Pause";
                                     overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
@@ -1439,7 +1426,6 @@
                 videoContainer.classList.remove('yt-controls-settled');
             }
             if (touchCatcher) touchCatcher.style.zIndex = '30';
-            applyPinchScale(1, 0, 0);
             isScrubbingSeekBar = false;
             ytAutoNextTriggeredForCurrentVideo = false;
             ytControlsSettled = false;
@@ -2649,9 +2635,6 @@
 
         function showOverlay() {
             customOverlay.classList.add('show');
-            if (videoContainer && isYouTubeActive) {
-                videoContainer.classList.add('yt-touch-active');
-            }
             if (touchCatcher) {
                 touchCatcher.style.zIndex = '24';
             }
@@ -2666,9 +2649,6 @@
             clearTimeout(overlayTimer);
             overlayTimer = null;
             customOverlay.classList.remove('show');
-            if (videoContainer) {
-                videoContainer.classList.remove('yt-touch-active');
-            }
             if (touchCatcher) {
                 touchCatcher.style.zIndex = '32';
             }
@@ -3073,99 +3053,6 @@
             if (savedChannels.length === 0 || currentPlayingIndex === -1) return;
             showEndScreenOverlay();
         });
-
-        // Two-finger pinch zoom and pan
-        let pinchStartDist = 0;
-        let pinchCurrentScale = 1;
-        let pinchBaseScale = 1;
-        let pinchTx = 0;
-        let pinchTy = 0;
-        let pinchStartTx = 0;
-        let pinchStartTy = 0;
-        let pinchStartMidX = 0;
-        let pinchStartMidY = 0;
-        let isPinchingTwoFingers = false;
-
-        function getTouchDistance(t1, t2) {
-            const dx = t1.clientX - t2.clientX;
-            const dy = t1.clientY - t2.clientY;
-            return Math.hypot(dx, dy);
-        }
-
-        function getTouchMidpoint(t1, t2) {
-            return {
-                x: (t1.clientX + t2.clientX) / 2,
-                y: (t1.clientY + t2.clientY) / 2
-            };
-        }
-
-        function applyPinchScale(sc, tx, ty) {
-            const clamped = Math.max(1, Math.min(3, Number(sc.toFixed(2))));
-            pinchCurrentScale = clamped;
-            if (clamped <= 1.01) {
-                pinchTx = 0;
-                pinchTy = 0;
-            } else {
-                const rect = videoContainer.getBoundingClientRect();
-                const maxOffsetX = (rect.width * (clamped - 1)) / 2;
-                const maxOffsetY = (rect.height * (clamped - 1)) / 2;
-                pinchTx = Math.max(-maxOffsetX, Math.min(maxOffsetX, Number((tx !== undefined ? tx : pinchTx).toFixed(1))));
-                pinchTy = Math.max(-maxOffsetY, Math.min(maxOffsetY, Number((ty !== undefined ? ty : pinchTy).toFixed(1))));
-            }
-            videoContainer.style.setProperty('--pinch-scale', String(clamped));
-            videoContainer.style.setProperty('--pinch-tx', pinchTx + 'px');
-            videoContainer.style.setProperty('--pinch-ty', pinchTy + 'px');
-            if (clamped > 1.01 || Math.abs(pinchTx) > 0.5 || Math.abs(pinchTy) > 0.5) {
-                videoContainer.classList.add('pinch-zoomed');
-            } else {
-                videoContainer.classList.remove('pinch-zoomed');
-            }
-            if (!isYouTubeActive) {
-                video.style.transform = clamped > 1.01 ? `translate(${pinchTx}px, ${pinchTy}px) scale(${clamped})` : '';
-                video.style.transformOrigin = 'center center';
-            }
-        }
-
-        videoContainer.addEventListener('touchstart', function(e) {
-            if (e.touches && e.touches.length === 2) {
-                e.preventDefault();
-                e.stopPropagation();
-                isPinchingTwoFingers = true;
-                pinchBaseScale = pinchCurrentScale || 1;
-                pinchStartTx = pinchTx || 0;
-                pinchStartTy = pinchTy || 0;
-                pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
-                const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
-                pinchStartMidX = mid.x;
-                pinchStartMidY = mid.y;
-                clearTimeout(overlayTimer);
-            }
-        }, { passive: false });
-
-        videoContainer.addEventListener('touchmove', function(e) {
-            if (isPinchingTwoFingers && e.touches && e.touches.length === 2) {
-                e.preventDefault();
-                e.stopPropagation();
-                const dist = getTouchDistance(e.touches[0], e.touches[1]);
-                const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
-                if (pinchStartDist > 0) {
-                    const nextScale = pinchBaseScale * (dist / pinchStartDist);
-                    const nextTx = pinchStartTx + (mid.x - pinchStartMidX);
-                    const nextTy = pinchStartTy + (mid.y - pinchStartMidY);
-                    applyPinchScale(nextScale, nextTx, nextTy);
-                }
-            }
-        }, { passive: false });
-
-        function handlePinchEnd(e) {
-            if (!e.touches || e.touches.length < 2) {
-                isPinchingTwoFingers = false;
-                pinchStartDist = 0;
-            }
-        }
-
-        videoContainer.addEventListener('touchend', handlePinchEnd, { passive: false });
-        videoContainer.addEventListener('touchcancel', handlePinchEnd, { passive: false });
 
         function checkIsActuallyFullScreen() {
             if (isMobilePseudoFullScreen) return true;
