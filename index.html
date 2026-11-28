@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>HeroSalman1 Live TV</title>
+    <!-- Preconnect & DNS-Prefetch for instant YouTube & HLS startup -->
+    <link rel="preconnect" href="https://www.youtube.com" crossorigin>
+    <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+    <link rel="preconnect" href="https://s.ytimg.com" crossorigin>
+    <link rel="preconnect" href="https://googlevideo.com" crossorigin>
+    <link rel="dns-prefetch" href="https://www.youtube.com">
+    <link rel="dns-prefetch" href="https://i.ytimg.com">
+    <link rel="dns-prefetch" href="https://s.ytimg.com">
+    <link rel="dns-prefetch" href="https://googlevideo.com">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://www.youtube.com/iframe_api" async></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
@@ -184,9 +193,15 @@
             height: 100%;
             border: none;
             background: #000;
-            display: none;
+            display: block;
+            opacity: 0;
+            visibility: hidden;
             z-index: 20;
             pointer-events: none !important;
+        }
+        .yt-player-frame.active {
+            opacity: 1;
+            visibility: visible;
         }
         .yt-player-frame > div,
         .yt-player-frame iframe {
@@ -1006,6 +1021,8 @@
         const endScreenOverlay = document.getElementById('endScreenOverlay');
 
         let ytApiPlayer = null;
+        let ytApiPlayerReady = false;
+        let ytApiPlayerCreating = false;
         let ytApiReady = Boolean(window.YT && window.YT.Player);
         let pendingYouTubePlay = null;
         let isYouTubeActive = false;
@@ -1233,7 +1250,6 @@
             if (!isYouTubeActive || ytAutoNextTriggeredForCurrentVideo) return;
             ytAutoNextTriggeredForCurrentVideo = true;
 
-            // Always pick the next song from your saved folder (trending/music folders first, or same category)
             const folderSongs = savedChannels
                 .map((ch, idx) => ({ ch, idx }))
                 .filter(({ ch }) => (ch.streamType || 'live') === 'trending' && extractYouTubeId(ch.url));
@@ -1257,7 +1273,7 @@
                     if (isYouTubeActive) {
                         playChannelByIndex(targetIndex);
                     }
-                }, 250);
+                }, 150);
             } else {
                 isYouTubeEnded = true;
                 isYouTubePaused = true;
@@ -1358,14 +1374,130 @@
             ytProgressTimer = null;
         }
 
+        // Pre-warm a persistent YouTube player instance so song clicks load instantly via loadVideoById
+        function initPersistentYouTubePlayer(initialVideoId = '') {
+            if (!ytPlayerHost || ytApiPlayer || ytApiPlayerCreating) return;
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            if (isSmartTvDevice() || !isHttp || !window.YT || !window.YT.Player) return;
+
+            ytApiPlayerCreating = true;
+            ytPlayerHost.innerHTML = '';
+            const innerDiv = document.createElement('div');
+            innerDiv.id = 'ytPersistentInner';
+            innerDiv.style.width = '100%';
+            innerDiv.style.height = '100%';
+            innerDiv.style.pointerEvents = 'none';
+            ytPlayerHost.appendChild(innerDiv);
+
+            const pVars = {
+                autoplay: initialVideoId ? 1 : 0,
+                rel: 0,
+                playsinline: 1,
+                iv_load_policy: 3,
+                modestbranding: 1,
+                showinfo: 0,
+                fs: 1,
+                controls: 0,
+                disablekb: 1,
+                origin: window.location.origin
+            };
+
+            try {
+                ytApiPlayer = new YT.Player(innerDiv.id, {
+                    width: '100%',
+                    height: '100%',
+                    videoId: initialVideoId || undefined,
+                    host: 'https://www.youtube.com',
+                    playerVars: pVars,
+                    events: {
+                        onReady: function(e) {
+                            ytApiPlayerCreating = false;
+                            ytApiPlayerReady = true;
+                            try {
+                                const ifr = e.target.getIframe();
+                                if (ifr) {
+                                    ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                                    ifr.setAttribute('tabindex', '-1');
+                                    ifr.style.pointerEvents = 'none';
+                                }
+                            } catch (err) {}
+                            disableYouTubeCaptions(e.target);
+
+                            if (pendingYouTubePlay && isYouTubeActive) {
+                                const { ytId } = pendingYouTubePlay;
+                                pendingYouTubePlay = null;
+                                clearTimeout(ytTvFallbackTimer);
+                                try {
+                                    e.target.loadVideoById({ videoId: ytId, startSeconds: 0 });
+                                    e.target.playVideo();
+                                } catch (err) {}
+                                startYouTubeProgressTimer();
+                                scheduleYouTubeControlsSettle();
+                            } else if (initialVideoId && isYouTubeActive) {
+                                clearTimeout(ytTvFallbackTimer);
+                                startYouTubeProgressTimer();
+                                scheduleYouTubeControlsSettle();
+                                try { e.target.playVideo(); } catch (err) {}
+                            }
+                        },
+                        onApiChange: function(e) {
+                            disableYouTubeCaptions(e.target);
+                            if (isYouTubeActive) markYouTubeControlsSettled();
+                        },
+                        onStateChange: function(e) {
+                            if (!isYouTubeActive) return;
+                            markYouTubeControlsSettled();
+                            if (e.data === 0) {
+                                clearTimeout(ytTvFallbackTimer);
+                                autoPlayNextInSameFolder();
+                            } else if (e.data === 1 || e.data === 3) {
+                                clearTimeout(ytTvFallbackTimer);
+                                if (e.data === 1) {
+                                    isYouTubeEnded = false;
+                                    isYouTubePaused = false;
+                                    hideEndScreenOverlay();
+                                    disableYouTubeCaptions(e.target);
+                                    scheduleYouTubeControlsSettle();
+                                    playPauseIcon.className = "fa-solid fa-pause";
+                                    playPauseText.innerText = "Pause";
+                                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                                    updateProgressUI();
+                                }
+                            } else if (e.data === 2) {
+                                isYouTubePaused = true;
+                                playPauseIcon.className = "fa-solid fa-play";
+                                playPauseText.innerText = "Play";
+                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                            }
+                        },
+                        onError: function() {
+                            if (!isYouTubeActive) return;
+                            const activeId = pendingYouTubePlay ? pendingYouTubePlay.ytId : '';
+                            if (activeId) renderDirectYouTubeIframe(activeId);
+                        }
+                    }
+                });
+            } catch (err) {
+                ytApiPlayerCreating = false;
+                ytApiPlayer = null;
+                ytApiPlayerReady = false;
+            }
+        }
+
         window.onYouTubeIframeAPIReady = function() {
             ytApiReady = true;
             if (pendingYouTubePlay && isYouTubeActive) {
                 const { ytId, url } = pendingYouTubePlay;
                 pendingYouTubePlay = null;
                 mountYouTubePlayer(ytId, url);
+            } else {
+                initPersistentYouTubePlayer('');
             }
         };
+
+        if (ytApiReady) {
+            setTimeout(() => initPersistentYouTubePlayer(''), 0);
+        }
 
         function extractYouTubeId(url) {
             if (!url) return null;
@@ -1449,9 +1581,11 @@
             if (ytApiPlayer) {
                 try { ytApiPlayer.destroy(); } catch (e) {}
                 ytApiPlayer = null;
+                ytApiPlayerReady = false;
+                ytApiPlayerCreating = false;
             }
             ytPlayerHost.innerHTML = '';
-            ytPlayerHost.style.display = 'block';
+            ytPlayerHost.classList.add('active');
             ytPlayerHost.style.pointerEvents = 'none';
 
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
@@ -1494,117 +1628,62 @@
             }
             clearTimeout(ytTvFallbackTimer);
             ytTvFallbackTimer = null;
-            if (ytApiPlayer) {
-                try { ytApiPlayer.destroy(); } catch (e) {}
-                ytApiPlayer = null;
-            }
-            ytPlayerHost.innerHTML = '';
-            ytPlayerHost.style.display = 'block';
+
+            ytPlayerHost.classList.add('active');
             ytPlayerHost.style.pointerEvents = 'none';
             markYouTubeControlsSettled();
 
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
             const isTv = isSmartTvDevice();
 
-            if (isTv || !window.YT || !window.YT.Player || !isHttp) {
+            if (isTv || !isHttp) {
                 renderDirectYouTubeIframe(ytId);
-                if (!isTv && isHttp && !ytApiReady) {
-                    pendingYouTubePlay = { ytId, url: originalUrl };
-                }
                 return;
             }
 
-            try {
-                const innerDiv = document.createElement('div');
-                innerDiv.id = 'ytPlayerInner_' + Date.now();
-                innerDiv.style.width = '100%';
-                innerDiv.style.height = '100%';
-                innerDiv.style.pointerEvents = 'none';
-                ytPlayerHost.appendChild(innerDiv);
+            // Fast path: reuse the already-warmed YT.Player instance via loadVideoById (0ms iframe recreation)
+            if (ytApiPlayer && ytApiPlayerReady && typeof ytApiPlayer.loadVideoById === 'function') {
+                pendingYouTubePlay = { ytId, url: originalUrl };
+                try {
+                    ytApiPlayer.loadVideoById({ videoId: ytId, startSeconds: 0 });
+                    ytApiPlayer.playVideo();
+                    startYouTubeProgressTimer();
+                    scheduleYouTubeControlsSettle();
+                    ytTvFallbackTimer = setTimeout(() => {
+                        if (isYouTubeActive && ytApiPlayer && typeof ytApiPlayer.getPlayerState === 'function') {
+                            const st = ytApiPlayer.getPlayerState();
+                            if (st === -1 || st === 5) {
+                                renderDirectYouTubeIframe(ytId);
+                            }
+                        }
+                    }, 3500);
+                    return;
+                } catch (e) {
+                    // Fall through to fresh initialization if instance failed
+                }
+            }
 
-                const pVars = {
-                    autoplay: 1,
-                    rel: 0,
-                    playsinline: 1,
-                    iv_load_policy: 3,
-                    modestbranding: 1,
-                    showinfo: 0,
-                    fs: 1,
-                    controls: 0,
-                    disablekb: 1,
-                    origin: window.location.origin
-                };
-
-                let didStart = false;
+            // If YT API script is still loading or persistent player is initializing, queue for instant playback
+            pendingYouTubePlay = { ytId, url: originalUrl };
+            if (!window.YT || !window.YT.Player) {
                 ytTvFallbackTimer = setTimeout(() => {
-                    if (isYouTubeActive && !didStart) {
+                    if (isYouTubeActive && pendingYouTubePlay) {
+                        pendingYouTubePlay = null;
                         renderDirectYouTubeIframe(ytId);
                     }
-                }, 3500);
-
-                ytApiPlayer = new YT.Player(innerDiv.id, {
-                    width: '100%',
-                    height: '100%',
-                    videoId: ytId,
-                    host: 'https://www.youtube.com',
-                    playerVars: pVars,
-                    events: {
-                        onReady: function(e) {
-                            if (!isYouTubeActive) return;
-                            try {
-                                const ifr = e.target.getIframe();
-                                if (ifr) {
-                                    ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-                                    ifr.setAttribute('tabindex', '-1');
-                                    ifr.style.pointerEvents = 'none';
-                                }
-                            } catch (err) {}
-                            disableYouTubeCaptions(e.target);
-                            startYouTubeProgressTimer();
-                            scheduleYouTubeControlsSettle();
-                            try { e.target.playVideo(); } catch (err) {}
-                        },
-                        onApiChange: function(e) {
-                            disableYouTubeCaptions(e.target);
-                            markYouTubeControlsSettled();
-                        },
-                        onStateChange: function(e) {
-                            if (!isYouTubeActive) return;
-                            markYouTubeControlsSettled();
-                            if (e.data === 0) {
-                                didStart = true;
-                                clearTimeout(ytTvFallbackTimer);
-                                autoPlayNextInSameFolder();
-                            } else if (e.data === 1 || e.data === 3) {
-                                didStart = true;
-                                clearTimeout(ytTvFallbackTimer);
-                                if (e.data === 1) {
-                                    isYouTubeEnded = false;
-                                    isYouTubePaused = false;
-                                    hideEndScreenOverlay();
-                                    disableYouTubeCaptions(e.target);
-                                    scheduleYouTubeControlsSettle();
-                                    playPauseIcon.className = "fa-solid fa-pause";
-                                    playPauseText.innerText = "Pause";
-                                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                                    updateProgressUI();
-                                }
-                            } else if (e.data === 2) {
-                                isYouTubePaused = true;
-                                playPauseIcon.className = "fa-solid fa-play";
-                                playPauseText.innerText = "Play";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                            }
-                        },
-                        onError: function() {
-                            if (!isYouTubeActive) return;
-                            renderDirectYouTubeIframe(ytId);
-                        }
-                    }
-                });
-            } catch (err) {
-                renderDirectYouTubeIframe(ytId);
+                }, 2200);
+                return;
             }
+
+            if (!ytApiPlayerCreating) {
+                initPersistentYouTubePlayer(ytId);
+            }
+            ytTvFallbackTimer = setTimeout(() => {
+                if (isYouTubeActive && !ytApiPlayerReady) {
+                    pendingYouTubePlay = null;
+                    renderDirectYouTubeIframe(ytId);
+                }
+            }, 3000);
         }
 
         function stopYouTubePlayer() {
@@ -1628,13 +1707,12 @@
             isYouTubeActive = false;
             isYouTubePaused = false;
             isYouTubeEnded = false;
-            if (ytApiPlayer) {
-                try { ytApiPlayer.destroy(); } catch (e) {}
-                ytApiPlayer = null;
+            // Keep ytApiPlayer alive & warm; just stop playback and hide host
+            if (ytApiPlayer && ytApiPlayerReady && typeof ytApiPlayer.stopVideo === 'function') {
+                try { ytApiPlayer.stopVideo(); } catch (e) {}
             }
             if (ytPlayerHost) {
-                ytPlayerHost.innerHTML = '';
-                ytPlayerHost.style.display = 'none';
+                ytPlayerHost.classList.remove('active');
             }
             video.style.display = 'block';
             if (touchCatcher) touchCatcher.style.display = 'block';
@@ -1915,6 +1993,9 @@
             document.getElementById('tabOffline').className = type === 'offline' ? 'sidebar-tab active' : 'sidebar-tab';
             document.getElementById('tabTrending').className = type === 'trending' ? 'sidebar-tab active' : 'sidebar-tab';
             renderChannels();
+            if (type === 'trending') {
+                initPersistentYouTubePlayer('');
+            }
         }
 
         function toggleFolder(catId) {
@@ -1977,9 +2058,10 @@
             resetPinchZoom();
             stopYouTubePlayer();
             if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-            video.pause();
-            video.removeAttribute('src');
-            video.load();
+            if (video.getAttribute('src')) {
+                video.pause();
+                video.removeAttribute('src');
+            }
             video.style.display = 'none';
             if (touchCatcher) {
                 touchCatcher.style.display = 'block';
@@ -2610,9 +2692,10 @@
             if (ytId) {
                 nowPlayingText.innerHTML = `<i class="fa-brands fa-youtube" style="color: #ff0000; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-                video.pause();
-                video.removeAttribute('src');
-                video.load();
+                if (video.getAttribute('src')) {
+                    video.pause();
+                    video.removeAttribute('src');
+                }
                 video.style.display = 'none';
                 if (touchCatcher) {
                     touchCatcher.style.display = 'block';
