@@ -90,6 +90,12 @@
     "streamType": "live"
   },
   {
+    "name": "ZEE TV HD",
+    "url": "https://srv5.pxfy.dev/?exp=1796029200&sig=455daf547f8b55f077b43282b2f2af6b400a60448e53c0b3ef41b4cdeffc9383&u=c7cIwprhzro8vg8GUtDjQ8XZSyIZBxG2CJ3OiAqFVMP5fTffcn3YJ2nr4HbGv5VNnvCgUSJQGLQJC-3P5bFqFOzI5uuRqhoRtLj3G1w",
+    "category": "SERIAL EPISODE",
+    "streamType": "live"
+  },
+  {
     "name": "EPIC KIDS",
     "url": "https://cc-t8lqe1o99pszu.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t8lqe1o99pszu/playlist.m3u8",
     "category": "KIDS CARTOON",
@@ -135,6 +141,12 @@
   {
     "name": "SONY YAY KIDS",
     "url": "https://sliv.tgaadi.workers.dev/sonyyaysd.m3u8",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
+    "name": "The Jungle Book",
+    "url": "https://cc-4bhi5osabejc9.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-4bhi5osabejc9/19e5b42d-3e01-450e-9672-c61c114bb16d/0.m3u8",
     "category": "KIDS CARTOON",
     "streamType": "live"
   },
@@ -2017,6 +2029,12 @@
   {
     "name": "COMEDY TADKA",
     "url": "https://streams2.sofast.tv/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/0abe00bb-b6f3-4dcd-bdf6-12e74e08216c/a25a3d56-468f-4c36-a53a-3dc70688e297/1.m3u8",
+    "category": "COMEDY",
+    "streamType": "live"
+  },
+  {
+    "name": "COMEDY TADKA",
+    "url": "https://sofast-yupptv.vgcdn.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/0abe00bb-b6f3-4dcd-bdf6-12e74e08216c/696cd47988c0853e1a13964abdcb9cc6/1.m3u8?ads.network_name=scope",
     "category": "COMEDY",
     "streamType": "live"
   },
