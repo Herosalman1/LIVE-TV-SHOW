@@ -3939,9 +3939,12 @@
   },
   {
     "name": "BIGG BOSS LIVE STREAMING 🔴",
-    "url": "https://livemp-jiol.cdn.hotstar.com/out/v1/hin/1540082116_hindi_51490118/incagbsgallow-biggboss-hin-2026_hls_unencrypted/master-ap.m3u8?a=ns&hdnea=exp=1795941363~acl=/out/v1/hin/1540082116_hindi_51490118/incagbsgallow-biggboss-hin-2026_hls_unencrypted/master-ap~ttl=3600~type=paid~data=ip=M2ztWoYBmYN4HmjeqsU0SJqgU2NXrJxosX3UUfoYNE2sXxJafJgZzrt-userid=QA3FyRYvBUnknkO8wuxweFPs2g2Ef7CJrC0NVu8Nc7BD-did=pPx2FALtdxI2HqQs2mi4ovmmRomypwsgpyyCs6vESARf-cc=in-bl=jhs-ctype=show_live-de=1-pl=web-ap=26.11.20.0-ut=free-fpassv2-smp-chids=o7IWU4M1-~hmac=cbd2fe732ecc3e0666d7691dfadb699ecbab412a1a0fca6ff57805ffbf68c8df",
+    "url": "https://livemp-jiol.cdn.hotstar.com/out/v1/hin/1540082116_hindi_51490118/incagbsgallow-biggboss-hin-2026_hls_unencrypted/master-apmf-360-1.m3u8",
     "category": "BIGG BOSS S20 (2026)",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "LIVE 🔴",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "ALL EPISODE <--",
