@@ -738,23 +738,27 @@
         }
         .global-search-input {
             width: 100%;
-            background: #151b2b;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            padding: 10px 13px;
-            color: #ffffff;
+            background: #080b12 !important;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 10px 76px 10px 16px;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff;
             font-family: 'Inter', 'Poppins', sans-serif;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 400;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
             outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
         .global-search-input::placeholder {
             color: #94a3b8;
             opacity: 1;
         }
         .global-search-input:focus {
-            border-color: rgba(255, 255, 255, 0.24);
-            box-shadow: none;
+            border-color: rgba(255, 255, 255, 0.38);
+            background: #0b101b !important;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.45);
         }
         .global-search-meta {
             padding: 6px 12px;
@@ -882,41 +886,15 @@
             align-items: center;
             min-width: 0;
         }
-        .search-input-box-shell .global-search-input {
-            padding-right: 42px;
-        }
-        .voice-search-btn {
+        .global-search-actions-shell {
             position: absolute;
-            right: 12px;
+            right: 14px;
             top: 50%;
             transform: translateY(-50%);
-            width: auto;
-            height: auto;
-            padding: 4px 6px;
-            border-radius: 0;
-            border: none;
-            background: transparent;
-            color: #94a3b8;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 15px;
-            line-height: 1;
-            transition: color 0.2s ease;
-        }
-        .voice-search-btn:hover {
-            background: transparent;
-            border: none;
-            color: #ffffff;
-            transform: translateY(-50%);
-        }
-        .voice-search-btn.listening {
-            background: transparent;
-            border: none;
-            color: #ff4d4f;
-            transform: translateY(-50%);
-            animation: none;
+            gap: 9px;
+            z-index: 2;
         }
 
         @media (min-width: 900px) {
@@ -927,7 +905,7 @@
             .global-search-title { font-size: 16px; gap: 8px; letter-spacing: 0.5px; }
             .global-search-close { padding: 7px 14px; font-size: 11px; gap: 6px; border-radius: 7px; }
             .global-search-input-wrap { padding: 12px 18px; gap: 10px; }
-            .global-search-input { font-size: 12px; padding: 11px 16px; }
+            .global-search-input { font-size: 12px; padding: 11px 82px 11px 18px; }
             .global-search-meta { padding: 7px 18px; font-size: 11px; }
             .global-search-results { padding: 10px 18px; }
             .search-result-item { padding: 10px 12px; margin-bottom: 7px; gap: 8px; }
@@ -1063,10 +1041,33 @@
             </div>
             <div class="global-search-input-wrap">
                 <div class="search-input-box-shell">
-                    <input type="text" id="globalSearchInput" class="global-search-input" placeholder="जो आपको देखना है वो यहा इस Box में लिखे धन्यवाद !!" oninput="renderGlobalSearchResults()" autocomplete="off">
-                    <button type="button" id="voiceSearchBtn" class="voice-search-btn" title="Bolkar Search Karein" aria-label="Voice Search" onclick="toggleVoiceSearch()">
-                        <i class="fa-solid fa-microphone"></i>
-                    </button>
+                    <input type="text" id="globalSearchInput" class="global-search-input" placeholder="जो आपको देखना है वो यहा इस Box में लिखे धन्यवाद !!" oninput="renderGlobalSearchResults()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); renderGlobalSearchResults(); }" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                    <div class="global-search-actions-shell">
+                        <button type="button" class="yt-clean-icon-btn" title="Search" aria-label="Search" onclick="renderGlobalSearchResults()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <defs>
+                                    <radialGradient id="globalGlassLensGrad" cx="35%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#e0f2fe"/>
+                                        <stop offset="55%" stop-color="#38bdf8"/>
+                                        <stop offset="100%" stop-color="#0284c7"/>
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="10.5" cy="10.5" r="6.5" fill="url(#globalGlassLensGrad)" stroke="#93c5fd" stroke-width="1.8"/>
+                                <path d="M8 8.2a3.2 3.2 0 0 1 3.2-1.7" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                                <line x1="15.4" y1="15.4" x2="20.5" y2="20.5" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                        <span class="yt-search-divider" aria-hidden="true"></span>
+                        <button type="button" id="voiceSearchBtn" class="yt-clean-icon-btn" title="Bolkar Search Karein" aria-label="Voice Search" onclick="toggleVoiceSearch()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="2.5" width="6" height="11" rx="3" fill="#4285f4"/>
+                                <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="#ea4335" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M12 17a6.5 6.5 0 0 0 6.5-6.5" fill="none" stroke="#fbbc05" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="12" y1="17" x2="12" y2="21" stroke="#34a853" stroke-width="2.2" stroke-linecap="round"/>
+                                <line x1="8.8" y1="21" x2="15.2" y2="21" stroke="#34a853" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="global-search-meta" id="globalSearchMetaBar">
@@ -1953,7 +1954,7 @@
                                 <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="#ea4335" stroke-width="2" stroke-linecap="round"/>
                                 <path d="M12 17a6.5 6.5 0 0 0 6.5-6.5" fill="none" stroke="#fbbc05" stroke-width="2" stroke-linecap="round"/>
                                 <line x1="12" y1="17" x2="12" y2="21" stroke="#34a853" stroke-width="2.2" stroke-linecap="round"/>
-                                <line x1="8.8" y1="21" x2="15.2" y2="21" stroke="#34a853" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="8.8" y1="21" x2="15.2" y2="21" stroke="#34a853" stroke-width="2.2" stroke-linecap="round"/>
                             </svg>
                         </button>
                     </div>
@@ -1966,16 +1967,41 @@
             searchTrigger.className = 'search-folder-trigger';
             searchTrigger.setAttribute('role', 'button');
             searchTrigger.setAttribute('tabindex', '0');
+            searchTrigger.style.cursor = 'pointer';
+            searchTrigger.style.padding = '6px 12px';
             searchTrigger.onclick = () => openGlobalSearch(false);
             searchTrigger.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGlobalSearch(false); } };
             searchTrigger.innerHTML = `
-                <div class="search-folder-trigger-left">
-                    <i class="fa-solid fa-magnifying-glass"></i>
+                <div class="search-folder-trigger-left" style="gap:8px;">
+                    <i class="fa-solid fa-tv" style="color:#e50914; font-size:13.5px; margin-right:2px;"></i>
                     <span>Search Live TV, Movies &amp; Songs...</span>
                 </div>
-                <span class="search-trigger-right-cue" onclick="event.stopPropagation(); openGlobalSearch(true);" title="Bolkar Search Karein">
-                    <i class="fa-solid fa-microphone"></i>
-                </span>
+                <div class="yt-search-actions-grid">
+                    <button type="button" class="yt-clean-icon-btn" title="Search" aria-label="Search" onclick="event.stopPropagation(); openGlobalSearch(false);">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <defs>
+                                <radialGradient id="dockGlassLensGrad" cx="35%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#e0f2fe"/>
+                                    <stop offset="55%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#0284c7"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="10.5" cy="10.5" r="6.5" fill="url(#dockGlassLensGrad)" stroke="#93c5fd" stroke-width="1.8"/>
+                            <path d="M8 8.2a3.2 3.2 0 0 1 3.2-1.7" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                            <line x1="15.4" y1="15.4" x2="20.5" y2="20.5" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <span class="yt-search-divider" aria-hidden="true"></span>
+                    <button type="button" class="yt-clean-icon-btn" title="Bolkar Search Karein" aria-label="Voice Search" onclick="event.stopPropagation(); openGlobalSearch(true);">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="9" y="2.5" width="6" height="11" rx="3" fill="#4285f4"/>
+                            <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="#ea4335" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M12 17a6.5 6.5 0 0 0 6.5-6.5" fill="none" stroke="#fbbc05" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="12" y1="17" x2="12" y2="21" stroke="#34a853" stroke-width="2.2" stroke-linecap="round"/>
+                            <line x1="8.8" y1="21" x2="15.2" y2="21" stroke="#34a853" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
             `;
             sidebarBottomDock.appendChild(searchTrigger);
         }
