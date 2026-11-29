@@ -85,12 +85,6 @@
   },
   {
     "name": "ZEE TV HD",
-    "url": "https://srv3.pxfy.dev/?exp=1796018400&sig=40339054c56bc835981fdd8e6524374ea5a54611f77b403ea8090c0c2950ad8b&u=5qmI1xY1neZFS2R6HcnA080-5tRC1pXvi3RxvW9EGrA9PWh-bwhqKyDmYhy3Phqeo0eLI5J474YeUy8PATwLkatytf72XhXKPq-uvrHz-Wk11QKh6H2py1-P0hXpuVj7",
-    "category": "SERIAL EPISODE",
-    "streamType": "live"
-  },
-  {
-    "name": "ZEE TV HD",
     "url": "https://srv5.pxfy.dev/?exp=1796029200&sig=455daf547f8b55f077b43282b2f2af6b400a60448e53c0b3ef41b4cdeffc9383&u=c7cIwprhzro8vg8GUtDjQ8XZSyIZBxG2CJ3OiAqFVMP5fTffcn3YJ2nr4HbGv5VNnvCgUSJQGLQJC-3P5bFqFOzI5uuRqhoRtLj3G1w",
     "category": "SERIAL EPISODE",
     "streamType": "live"
@@ -128,7 +122,7 @@
   },
   {
     "name": "Nickelodeon SD",
-    "url": "https://srv1.pxfy.dev/?exp=1796029200&sig=c43363990463bd07ed2088e90a1eafd52b175eb980e8d4fc252faa62aac9468c&u=UjwgN59tAEc_SxD1TdB3YwjLAfrtRXJ6h7xZUXynhhB_0p81ytFzRuyJcItUtert9sBQsn_JqRjdraDVd-HQGX1657gy43h7hFmVMklHnnXZz7GkkNAAvJ7IaL1-SvTEAflMFR5VEkvGI4AowYj362NmXW6oXoPApAC5V5ubTBpJ",
+    "url": "https://srv3.pxfy.dev/?exp=1796029200&h=K1XxXWTgp4N9SNc4x_iPHpYc0TxCKoCC3pwB4Gw-cOOLa_DmO7SuPbOB59qtJ0mYmPf3NoN5v6DowNyaCjhsL2k1T4SG0vDwIW6iTVPRmblw5RQpI0JbNiQoYHdq9w8MbZu16j3Cy6y2VSoolJDJfRH7Sz_8VU0yiJ-WjsMeSBrNcaF7CDJQ83_MNaY&sig=243b3a8492754a9e75fd3751d6fee94d0dc75baeebe10dc409486d89d91c3889&u=QsEWkTemxRqRltWdleHbV_pBrS4y0d4WDrUGT85cTxEJE-TVZZi1dAqoBsmAZCQ9SnkvdLs7qRCcWzZGmxYAN5eu7iPqeXIelaL-6H6fK4iuNZxPZw",
     "category": "KIDS CARTOON",
     "streamType": "live"
   },
