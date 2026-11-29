@@ -78,26 +78,8 @@
     "streamType": "live"
   },
   {
-    "name": "ZEE TV : 1",
-    "url": "https://webiptvplayer.com/proxy.php?url=http%3A%2F%2F103.151.60.162%3A2122%2Fplay%2Fa01u%2F70290462.m3u8",
-    "category": "SERIAL EPISODE",
-    "streamType": "live"
-  },
-  {
-    "name": "ZEE TV : 2",
-    "url": "https://webiptvplayer.com/proxy.php?url=https%3A%2F%2Fcorsproxy.io%2F%3Furl%3Dhttp%3A%2F%2F41.205.93.154%2FZEE-TV%2Findex.m3u8",
-    "category": "SERIAL EPISODE",
-    "streamType": "live"
-  },
-  {
-    "name": "ZEE TV : 3",
-    "url": "https://d1rc86nwwc9fag.cloudfront.net/260723/zeetvapachd_2500/chunks.m3u8",
-    "category": "SERIAL EPISODE",
-    "streamType": "live"
-  },
-  {
-    "name": "ZEE TV : 4",
-    "url": "https://d1rc86nwwc9fag.cloudfront.net/260723/zeetvapachd_800/chunks.m3u8",
+    "name": "ZEE TV HD",
+    "url": "https://srv3.pxfy.dev/?exp=1796018400&sig=40339054c56bc835981fdd8e6524374ea5a54611f77b403ea8090c0c2950ad8b&u=5qmI1xY1neZFS2R6HcnA080-5tRC1pXvi3RxvW9EGrA9PWh-bwhqKyDmYhy3Phqeo0eLI5J474YeUy8PATwLkatytf72XhXKPq-uvrHz-Wk11QKh6H2py1-P0hXpuVj7",
     "category": "SERIAL EPISODE",
     "streamType": "live"
   },
