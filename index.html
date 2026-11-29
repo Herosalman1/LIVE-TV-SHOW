@@ -2934,14 +2934,7 @@
 
                 let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
                 if (isMobile) {
-                    let isAndroid = /Android/i.test(navigator.userAgent);
-                    if (isAndroid) {
-                        let cleanUrl = url.replace(/^https?:\/\//i, '');
-                        let scheme = url.startsWith('https') ? 'https' : 'http';
-                        window.location.href = `intent://${cleanUrl}#Intent;package=org.videolan.vlc;type=video/*;scheme=${scheme};end;`;
-                    } else {
-                        window.location.href = "vlc://" + url;
-                    }
+                    window.location.href = "vlc://" + url;
                 } else {
                     const playerWindow = window.open('about:blank', '_blank');
                     setTimeout(() => {
