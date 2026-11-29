@@ -127,6 +127,12 @@
     "streamType": "live"
   },
   {
+    "name": "Nickelodeon SD",
+    "url": "https://srv1.pxfy.dev/?exp=1796029200&sig=c43363990463bd07ed2088e90a1eafd52b175eb980e8d4fc252faa62aac9468c&u=UjwgN59tAEc_SxD1TdB3YwjLAfrtRXJ6h7xZUXynhhB_0p81ytFzRuyJcItUtert9sBQsn_JqRjdraDVd-HQGX1657gy43h7hFmVMklHnnXZz7GkkNAAvJ7IaL1-SvTEAflMFR5VEkvGI4AowYj362NmXW6oXoPApAC5V5ubTBpJ",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
     "name": "PowerKids TV",
     "url": "https://srv3.pxfy.dev/?u=OFgguuvOnBk-ECvuD9mv0n9lM6W_aiEVtfqcOufRQhDujlGWE9CLVAENTxil81JZiwkxpV_8r7FcRegF&exp=1795600173&sig=53ff21feccfa4a30b36d7c3efb12cad04a6b0a05394b78234819cfbffa616067",
     "category": "KIDS CARTOON",
