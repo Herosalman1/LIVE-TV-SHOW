@@ -165,7 +165,11 @@
             display: block;
             pointer-events: none !important;
         }
-
+        .yt-player-frame.tvivu-mode,
+        .yt-player-frame.tvivu-mode iframe {
+            pointer-events: auto !important;
+            z-index: 40;
+        }
         /* Dedicated YouTube fullscreen mode so TV fits 100vw x 100vh without shrinking in center */
         .video-container.yt-pseudo-fs {
             position: fixed !important;
@@ -2895,6 +2899,18 @@
             overlayTime.innerText = "0:00 / 0:00";
             hideOverlay();
             hideEndScreenOverlay();
+
+         if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode');
+
+            if (typeof url === 'string' && /tvivu\.com\/(watch|embed)\//i.test(url)) {
+                const embedUrl = url.replace('/watch/', '/embed/');
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-tv" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                ytPlayerHost.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>`;
+                ytPlayerHost.classList.add('active', 'tvivu-mode');
+                return;
+            }   
 
             const ytId = extractYouTubeId(url);
             if (ytId) {
