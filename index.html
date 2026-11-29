@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="referrer" content="no-referrer">
     <title>HeroSalman1 Live TV</title>
     <!-- Preconnect & DNS-Prefetch for instant YouTube & HLS startup -->
     <link rel="preconnect" href="https://www.youtube.com" crossorigin>
@@ -106,12 +106,6 @@
             overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.6); border: 1px solid var(--border-color);
             position: relative; touch-action: none;
         }
-        @supports not (aspect-ratio: 16 / 9) {
-            .video-container {
-                height: 0;
-                padding-bottom: 56.25%;
-            }
-        }
         .video-container.pinch-zoomed video,
         .video-container.pinch-zoomed .yt-player-frame > div,
         .video-container.pinch-zoomed .yt-player-frame iframe {
@@ -128,7 +122,19 @@
         .video-container:-ms-fullscreen { max-width: 100% !important; max-height: 100% !important; width: 100vw !important; height: 100vh !important; border-radius: 0 !important; margin: 0 !important; }
         .video-container:fullscreen { max-width: 100% !important; max-height: 100% !important; width: 100vw !important; height: 100vh !important; border-radius: 0 !important; margin: 0 !important; }
 
-        video { width: 100%; height: 100%; outline: none; background: #000; object-fit: fill; display: block; pointer-events: none; }
+        video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            outline: none;
+            background: #000;
+            object-fit: fill;
+            display: block;
+            pointer-events: none;
+            z-index: 5;
+        }
         video::-webkit-media-controls { display: none !important; }
         video::-webkit-media-controls-enclosure { display: none !important; }
 
@@ -143,15 +149,12 @@
             height: 100%;
             border: none;
             background: #000;
-            display: block;
-            opacity: 0;
-            visibility: hidden;
-            z-index: 20;
+            display: none;
+            z-index: 25;
             pointer-events: none !important;
         }
         .yt-player-frame.active {
-            opacity: 1;
-            visibility: visible;
+            display: block;
         }
         .yt-player-frame > div,
         .yt-player-frame iframe {
@@ -1445,12 +1448,14 @@
         }
 
         function initPersistentYouTubePlayer(initialVideoId = '') {
-            if (!ytPlayerHost || ytApiPlayer || ytApiPlayerCreating) return;
+            if (!ytPlayerHost || !isYouTubeActive || !initialVideoId) return;
+            if (ytApiPlayer || ytApiPlayerCreating) return;
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
             if (isSmartTvDevice() || !isHttp || !window.YT || !window.YT.Player) return;
 
             ytApiPlayerCreating = true;
             ytPlayerHost.innerHTML = '';
+            ytPlayerHost.classList.add('active');
             const innerDiv = document.createElement('div');
             innerDiv.id = 'ytPersistentInner';
             innerDiv.style.width = '100%';
@@ -1459,7 +1464,7 @@
             ytPlayerHost.appendChild(innerDiv);
 
             const pVars = {
-                autoplay: initialVideoId ? 1 : 0,
+                autoplay: 1,
                 rel: 0,
                 playsinline: 1,
                 iv_load_policy: 3,
@@ -1475,7 +1480,7 @@
                 ytApiPlayer = new YT.Player(innerDiv.id, {
                     width: '100%',
                     height: '100%',
-                    videoId: initialVideoId || undefined,
+                    videoId: initialVideoId,
                     host: 'https://www.youtube.com',
                     playerVars: pVars,
                     events: {
@@ -1503,7 +1508,7 @@
                                 startYouTubeProgressTimer();
                                 scheduleYouTubeControlsSettle();
                                 syncYouTubeFullscreenSize();
-                            } else if (initialVideoId && isYouTubeActive) {
+                            } else if (isYouTubeActive) {
                                 clearTimeout(ytTvFallbackTimer);
                                 startYouTubeProgressTimer();
                                 scheduleYouTubeControlsSettle();
@@ -1544,7 +1549,7 @@
                         },
                         onError: function() {
                             if (!isYouTubeActive) return;
-                            const activeId = pendingYouTubePlay ? pendingYouTubePlay.ytId : '';
+                            const activeId = pendingYouTubePlay ? pendingYouTubePlay.ytId : initialVideoId;
                             if (activeId) renderDirectYouTubeIframe(activeId);
                         }
                     }
@@ -1562,14 +1567,8 @@
                 const { ytId, url } = pendingYouTubePlay;
                 pendingYouTubePlay = null;
                 mountYouTubePlayer(ytId, url);
-            } else {
-                initPersistentYouTubePlayer('');
             }
         };
-
-        if (ytApiReady) {
-            setTimeout(() => initPersistentYouTubePlayer(''), 0);
-        }
 
         function extractYouTubeId(url) {
             if (!url) return null;
@@ -2159,9 +2158,6 @@
             document.getElementById('tabOffline').className = type === 'offline' ? 'sidebar-tab active' : 'sidebar-tab';
             document.getElementById('tabTrending').className = type === 'trending' ? 'sidebar-tab active' : 'sidebar-tab';
             renderChannels();
-            if (type === 'trending') {
-                initPersistentYouTubePlayer('');
-            }
         }
 
         function toggleFolder(catId) {
