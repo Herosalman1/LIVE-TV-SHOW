@@ -2929,7 +2929,7 @@
                 return;
             }
 
-            if (url.includes('workers.dev')) {
+            if (url.includes('workers.dev') || url.includes('hotstar.com')) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Redirecting: <span style="margin-left: 8px;">${name}</span>`;
 
                 let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -2943,7 +2943,316 @@
                         window.location.href = "vlc://" + url;
                     }
                 } else {
-                    window.open(url, '_blank');
+                    const playerWindow = window.open('about:blank', '_blank');
+                    setTimeout(() => {
+                        if (!playerWindow) return;
+                        const htmlContent = `<!DOCTYPE html>
+                        <html>
+                        <head>
+                            <title>${name} - Live Stream</title>
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+                            <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"><\/script>
+                            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+                            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+                            <style>
+                                html, body { background: #000; margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; font-family: 'Poppins', sans-serif; }
+                                *, *:focus, *:focus-visible { outline: none !important; }
+                                .video-container { width: 100vw; height: 100vh; position: relative; touch-action: none; }
+                                video { width: 100%; height: 100%; object-fit: fill; outline: none; background: #000; pointer-events: none; }
+                                video::-webkit-media-controls { display: none !important; }
+                                
+                                /* VIP POPUP TIMER & PLEASE WAIT */
+                                .stream-timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: transparent; color: #ffffff; text-align: center; font-weight: 500; font-size: 14px; z-index: 50; display: none; letter-spacing: 2px; font-family: 'Poppins', sans-serif; text-shadow: 0 4px 15px rgba(0,0,0,0.9); white-space: nowrap;}
+                                .error-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #ff4d4f; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 60; font-size: 24px; font-weight: 800; letter-spacing: 1px; font-family: 'Poppins', sans-serif; text-align: center; padding: 20px;}
+                                .error-overlay i { font-size: 55px; margin-bottom: 15px; text-shadow: 0 0 15px rgba(229, 9, 20, 0.5); }
+
+                                .touch-catcher { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; cursor: pointer; }
+                                .custom-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; justify-content: space-between; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 20; }
+                                .custom-overlay.show { opacity: 1; pointer-events: none; }
+                                .overlay-center { display: flex; justify-content: center; align-items: center; flex: 1; pointer-events: none; }
+                                .overlay-btn { background: transparent; border: none; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.2s; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.8)); pointer-events: auto; }
+                                .overlay-btn:active { transform: scale(0.9); color: #e50914; }
+                                .play-pause-btn { font-size: 60px; }
+                                .overlay-bottom { padding: 25px 30px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); pointer-events: auto; width: 100%; box-sizing: border-box; }
+                                .progress-container { width: 100%; display: flex; align-items: center; margin-bottom: 12px; }
+                                .seek-bar { -webkit-appearance: none; width: 100%; height: 5px; background: rgba(255,255,255,0.3); border-radius: 5px; outline: none; cursor: pointer; }
+                                .seek-bar::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; cursor: pointer; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+                                .time-volume-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+                                .time-text { color: #fff; font-size: 15px; font-weight: 500; font-family: 'Inter', sans-serif; letter-spacing: 0.5px;}
+                                .vol-btn { background: transparent; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 5px;}
+                                @media (min-width: 900px) { .stream-timer { font-size: 18px; letter-spacing: 3px; } }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="video-container" id="videoContainer">
+                                <video id="video" autoplay playsinline></video>
+                                <div class="stream-timer" id="popTimer"></div>
+                                <div class="error-overlay" id="popError">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>STREAM ERROR 404 ...</span>
+                                </div>
+                                <div class="touch-catcher" id="touchCatcher"></div>
+                                <div class="custom-overlay" id="customOverlay">
+                                    <div style="flex:0.2;"></div>
+                                    <div class="overlay-center">
+                                        <button class="overlay-btn play-pause-btn" id="overlayPlayBtn"><i class="fa-solid fa-pause"></i></button>
+                                    </div>
+                                    <div class="overlay-bottom" id="overlayBottom">
+                                        <div class="progress-container"><input type="range" class="seek-bar" id="overlaySeekBar" value="0" step="0.1" tabindex="0"></div>
+                                        <div class="time-volume-row">
+                                            <span class="time-text" id="overlayTime">0:00 / 0:00</span>
+                                            <div>
+                                                <button class="vol-btn" id="overlayMuteBtn"><i class="fa-solid fa-volume-high"></i></button>
+                                                <button class="vol-btn" id="fullScreenBtn" style="margin-left:25px;"><i class="fa-solid fa-expand"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <script>
+                                const video = document.getElementById('video'); 
+                                const videoSrc = "${url}"; 
+                                const videoContainer = document.getElementById('videoContainer');
+                                const touchCatcher = document.getElementById('touchCatcher');
+                                const customOverlay = document.getElementById('customOverlay');
+                                const overlayPlayBtn = document.getElementById('overlayPlayBtn');
+                                const overlaySeekBar = document.getElementById('overlaySeekBar');
+                                const overlayTime = document.getElementById('overlayTime');
+                                const overlayMuteBtn = document.getElementById('overlayMuteBtn');
+                                const fullScreenBtn = document.getElementById('fullScreenBtn');
+                                const overlayBottom = document.getElementById('overlayBottom');
+                                
+                                const popTimer = document.getElementById('popTimer');
+                                const popError = document.getElementById('popError');
+                                let pTime = null;
+                                let urlProbeController = null;
+
+                                function startPTimer() {
+                                    clearInterval(pTime);
+                                    if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; }
+                                    if(popError) popError.style.display = 'none';
+                                    let tl = 20;
+                                    if(popTimer) {
+                                        popTimer.innerHTML = '⏱ TIMER : ' + tl + ' SEC';
+                                        popTimer.style.display = 'block';
+                                    }
+
+                                    pTime = setInterval(() => {
+                                        tl--;
+                                        if(tl > 0) { 
+                                            if(popTimer) popTimer.innerHTML = '⏱ TIMER : ' + tl + ' SEC'; 
+                                        } else { 
+                                            clearInterval(pTime); 
+                                            if(popTimer) {
+                                                popTimer.innerHTML = '⏱ Please Wait ..';
+                                                popTimer.style.display = 'block';
+                                            }
+                                        }
+                                    }, 1000);
+                                }
+                                function popErr() { clearInterval(pTime); if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; } if(popTimer) popTimer.style.display = 'none'; if(popError) popError.style.display = 'flex'; }
+
+                                startPTimer();
+
+                                video.addEventListener('playing', () => { clearInterval(pTime); if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; } if(popTimer) popTimer.style.display = 'none'; if(popError) popError.style.display = 'none'; });
+                                video.addEventListener('error', () => { popErr(); });
+
+                                let overlayTimer;
+                                let lastClickTime = 0;
+                                let seekInterval = null;
+                                let holdMultiplier = 0;
+
+                                if (window.Hls && Hls.isSupported()) { 
+                                    var hls = new Hls(); hls.loadSource(videoSrc); hls.attachMedia(video); 
+                                    hls.on(Hls.Events.MANIFEST_PARSED, function() { video.play().catch(e=>console.log(e)); }); 
+                                    hls.on(Hls.Events.ERROR, function(e, data) {
+                                        if(data.fatal) {
+                                            switch(data.type) {
+                                                case Hls.ErrorTypes.NETWORK_ERROR: hls.destroy(); popErr(); break;
+                                                case Hls.ErrorTypes.MEDIA_ERROR: hls.recoverMediaError(); break;
+                                                default: hls.destroy(); popErr(); break;
+                                            }
+                                        }
+                                    });
+                                } else if (video.canPlayType('application/vnd.apple.mpegurl')) { 
+                                    video.src = videoSrc; video.addEventListener('loadedmetadata', function() { video.play().catch(e=>console.log(e)); }); 
+                                } else {
+                                    video.src = videoSrc; video.play().catch(e=>popErr());
+                                }
+
+                                function formatTime(sec) {
+                                    if (isNaN(sec) || sec === Infinity) return "LIVE";
+                                    let h = Math.floor(sec / 3600); let m = Math.floor((sec % 3600) / 60); let s = Math.floor(sec % 60);
+                                    if (h > 0) return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+                                    return m + ':' + (s < 10 ? '0' : '') + s;
+                                }
+
+                                function updateProgressUI() {
+                                    if (!video.duration || isNaN(video.duration)) return;
+                                    if (video.duration === Infinity) { overlaySeekBar.value = 100; overlayTime.innerText = "LIVE"; } 
+                                    else { overlaySeekBar.value = (video.currentTime / video.duration) * 100; overlayTime.innerText = formatTime(video.currentTime) + ' / ' + formatTime(video.duration); }
+                                }
+
+                                video.addEventListener('timeupdate', updateProgressUI);
+                                video.addEventListener('seeking', updateProgressUI);
+
+                                function safeSeek(seconds) {
+                                    let newTime = video.currentTime + seconds;
+                                    if (!isNaN(video.duration) && video.duration !== Infinity && video.duration > 0) {
+                                        newTime = Math.min(newTime, video.duration);
+                                    }
+                                    video.currentTime = Math.max(0, newTime);
+                                    updateProgressUI(); 
+                                    showOverlay();
+                                }
+
+                                function showOverlay() { 
+                                    customOverlay.classList.add('show'); 
+                                    clearTimeout(overlayTimer);
+                                    if (!video.paused) {
+                                        overlayTimer = setTimeout(() => { hideOverlay(); }, 1000); 
+                                    }
+                                }
+                                function hideOverlay() { customOverlay.classList.remove('show'); }
+
+                                function togglePausePlay() { 
+                                    if (video.paused) { video.play(); } 
+                                    else { video.pause(); showOverlay(); } 
+                                }
+
+                                if ('mediaSession' in navigator) {
+                                    try {
+                                        navigator.mediaSession.setActionHandler('play', () => { video.play(); });
+                                        navigator.mediaSession.setActionHandler('pause', () => { video.pause(); showOverlay(); });
+                                    } catch (e) {}
+                                }
+
+                                overlayPlayBtn.addEventListener('click', function(e) { e.stopPropagation(); togglePausePlay(); });
+                                video.addEventListener('play', () => { overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; });
+                                video.addEventListener('pause', () => { overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; });
+
+                                touchCatcher.addEventListener('click', function(e) {
+                                    const currentTime = new Date().getTime(); const tapDelay = currentTime - lastClickTime;
+                                    if (tapDelay < 350 && tapDelay > 0) {
+                                        const rect = touchCatcher.getBoundingClientRect(); const tapX = e.clientX - rect.left;
+                                        if (tapX > rect.width / 2) { safeSeek(10); } else { safeSeek(-10); } 
+                                        lastClickTime = 0; 
+                                    } else {
+                                        if (customOverlay.classList.contains('show')) { hideOverlay(); } else { showOverlay(); }
+                                        lastClickTime = currentTime;
+                                    }
+                                });
+
+                                overlaySeekBar.addEventListener('input', () => { if (video.duration && video.duration !== Infinity && !isNaN(video.duration)) { video.currentTime = (overlaySeekBar.value / 100) * video.duration; updateProgressUI(); } showOverlay(); });
+                                document.getElementById('overlayBottom').addEventListener('click', function(e) { e.stopPropagation(); });
+                                
+                                overlayMuteBtn.addEventListener('click', function(e) { e.stopPropagation(); video.muted = !video.muted; if(video.muted) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; showOverlay(); });
+
+                                function toggleFullScreen() {
+                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+                                    if (!isFullScreen) {
+                                        if (videoContainer.requestFullscreen) { videoContainer.requestFullscreen().then(lockLandscape).catch(e=>console.log(e)); } 
+                                        else if (videoContainer.webkitRequestFullscreen) { videoContainer.webkitRequestFullscreen(); lockLandscape(); } 
+                                    } else {
+                                        if (document.exitFullscreen) { document.exitFullscreen().then(unlockOrientation).catch(e=>console.log(e)); } 
+                                        else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); unlockOrientation(); }
+                                    }
+                                    showOverlay();
+                                }
+                                fullScreenBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleFullScreen(); });
+
+                                function lockLandscape() { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(e=>console.log(e)); } }
+                                function unlockOrientation() { if (screen.orientation && screen.orientation.unlock) { screen.orientation.unlock(); } }
+
+                                document.addEventListener('keydown', function(event) {
+                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+                                    if (isFullScreen) {
+                                        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                                            event.preventDefault();
+                                        }
+                                        
+                                        // TV REMOTE & KEYBOARD PLAY/PAUSE (Space, MediaPlayPause, Enter, Select)
+                                        const k = event.key || '';
+                                        const c = event.code || '';
+                                        const kc = event.keyCode || 0;
+                                        if (c === 'Space' || k === ' ' || k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause' || k === 'Pause' || k === 'Enter' || k === 'Select' || kc === 179 || kc === 19 || kc === 13 || kc === 32) {
+                                            event.preventDefault();
+                                            event.stopPropagation();
+                                            togglePausePlay();
+                                            return;
+                                        }
+                                        
+                                        // VOLUME CONTROL: + / - / F2 / F3
+                                        if (event.key === '+' || event.key === '=' || event.key === 'F3') {
+                                            event.preventDefault();
+                                            video.volume = Math.min(1, video.volume + 0.05);
+                                            if (video.volume > 0) { video.muted = false; overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; }
+                                            showOverlay();
+                                            return;
+                                        }
+                                        if (event.key === '-' || event.key === '_' || event.key === 'F2') {
+                                            event.preventDefault();
+                                            video.volume = Math.max(0, video.volume - 0.05);
+                                            if (video.volume === 0) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                                            showOverlay();
+                                            return;
+                                        }
+                                        if (k === 'AudioVolumeMute' || k === 'VolumeMute' || kc === 173) {
+                                            event.preventDefault();
+                                            video.muted = !video.muted;
+                                            if(video.muted) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                                            else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                                            showOverlay();
+                                            return;
+                                        }
+
+                                        if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && !event.repeat) {
+                                            if (seekInterval) clearInterval(seekInterval);
+                                            holdMultiplier = 0;
+                                            
+                                            const direction = event.key === 'ArrowRight' ? 1 : -1;
+                                            safeSeek(10 * direction); 
+                                            
+                                            seekInterval = setInterval(() => { 
+                                                holdMultiplier++;
+                                                let skipAmount = 10;
+                                                if (holdMultiplier > 4) skipAmount = 20; 
+                                                if (holdMultiplier > 10) skipAmount = 30; 
+                                                safeSeek(skipAmount * direction); 
+                                            }, 150);
+                                        }
+                                    }
+                                });
+
+                                document.addEventListener('keyup', function(event) {
+                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+                                    if (isFullScreen) {
+                                        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                                            if (seekInterval) { clearInterval(seekInterval); seekInterval = null; }
+                                            holdMultiplier = 0;
+                                            event.preventDefault();
+                                        }
+                                    }
+                                });
+
+                                document.addEventListener('wheel', function(event) {
+                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+                                    if (isFullScreen || videoContainer.contains(event.target)) {
+                                        event.preventDefault(); let currentVolume = video.volume;
+                                        if (event.deltaY < 0) { currentVolume = Math.min(1, currentVolume + 0.05); } else if (event.deltaY > 0) { currentVolume = Math.max(0, currentVolume - 0.05); }
+                                        video.volume = currentVolume;
+                                        if (currentVolume === 0) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                                    }
+                                }, { passive: false });
+                            <\/script>
+                        </body>
+                        </html>`;
+                        
+                        playerWindow.document.open();
+                        playerWindow.document.write(htmlContent);
+                        playerWindow.document.close();
+                    }, 200);
                 }
                 return;
             }
