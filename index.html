@@ -487,6 +487,87 @@
 
         .play-btn { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border-color); padding: 4px 7px; border-radius: 4px; font-size: 8.5px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
 
+        /* Circular 10-to-0 radar countdown timer for SONG search */
+        .yt-countdown-wrap {
+            flex: 1;
+            min-height: 170px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 10px;
+            user-select: none;
+        }
+        .yt-countdown-wrap.active {
+            display: flex;
+            animation: ytCountdownFadeIn 0.2s ease;
+        }
+        @keyframes ytCountdownFadeIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .yt-countdown-ring-box {
+            position: relative;
+            width: 118px;
+            height: 118px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .yt-countdown-radar {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(0, 174, 255, 0.34) 0deg, rgba(0, 174, 255, 0.08) 55deg, transparent 95deg, transparent 360deg);
+            animation: ytRadarSpin 1s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes ytRadarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .yt-countdown-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            filter: drop-shadow(0 0 8px rgba(0, 174, 255, 0.55));
+        }
+        .yt-countdown-track {
+            fill: none;
+            stroke: rgba(0, 174, 255, 0.14);
+            stroke-width: 3.5;
+        }
+        .yt-countdown-progress {
+            fill: none;
+            stroke: #00aeff;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            stroke-dasharray: 314.16;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.25s linear;
+        }
+        .yt-countdown-num {
+            position: relative;
+            z-index: 2;
+            font-family: 'Inter', 'Poppins', sans-serif;
+            font-size: 42px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 14px rgba(0, 174, 255, 0.45);
+        }
+        .yt-countdown-label {
+            margin-top: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #94a3b8;
+            letter-spacing: 0.4px;
+            text-align: center;
+        }
+
         .yt-search-actions-grid {
             display: inline-flex;
             align-items: center;
@@ -1976,8 +2057,28 @@
                 const statusDiv = document.createElement('div');
                 statusDiv.id = 'ytSongSearchStatus';
                 statusDiv.style.display = 'none';
+                statusDiv.style.textAlign = 'center';
+                statusDiv.style.color = '#94a3b8';
+                statusDiv.style.fontSize = '12px';
+                statusDiv.style.padding = '16px 10px';
                 statusDiv.innerHTML = '<span></span>';
                 channelListEl.appendChild(statusDiv);
+
+                const countdownDiv = document.createElement('div');
+                countdownDiv.id = 'ytSongCountdownBox';
+                countdownDiv.className = 'yt-countdown-wrap';
+                countdownDiv.innerHTML = `
+                    <div class="yt-countdown-ring-box">
+                        <div class="yt-countdown-radar"></div>
+                        <svg class="yt-countdown-svg" viewBox="0 0 112 112" aria-hidden="true">
+                            <circle class="yt-countdown-track" cx="56" cy="56" r="50"></circle>
+                            <circle class="yt-countdown-progress" id="ytSongCountdownCircle" cx="56" cy="56" r="50"></circle>
+                        </svg>
+                        <div class="yt-countdown-num" id="ytSongCountdownNum">10</div>
+                    </div>
+                    <div class="yt-countdown-label" id="ytSongCountdownText">Searching songs...</div>
+                `;
+                channelListEl.appendChild(countdownDiv);
 
                 const resultsDiv = document.createElement('div');
                 resultsDiv.id = 'ytSongSearchResults';
@@ -2016,6 +2117,61 @@
         let ytDirectSearchResults = [];
         let ytDirectPlayingIndex = -1;
         let ytLastSearchedQuery = '';
+        let ytSearchCountdownTimer = null;
+        let ytSearchHideTimer = null;
+        let ytActiveSearchToken = 0;
+
+        function startYtSearchCountdown(labelText = 'Searching songs...') {
+            stopYtSearchCountdown(true);
+            const box = document.getElementById('ytSongCountdownBox');
+            const numEl = document.getElementById('ytSongCountdownNum');
+            const circleEl = document.getElementById('ytSongCountdownCircle');
+            const textEl = document.getElementById('ytSongCountdownText');
+            const statusEl = document.getElementById('ytSongSearchStatus');
+            if (statusEl) statusEl.style.display = 'none';
+            if (!box || !numEl || !circleEl) return;
+
+            const circumference = 314.16;
+            let count = 10;
+            numEl.textContent = String(count);
+            circleEl.style.strokeDashoffset = '0';
+            if (textEl) textEl.textContent = labelText;
+            box.classList.add('active');
+
+            ytSearchCountdownTimer = setInterval(() => {
+                count--;
+                if (count >= 0) {
+                    numEl.textContent = String(count);
+                    const progressFraction = (10 - count) / 10;
+                    circleEl.style.strokeDashoffset = String((circumference * progressFraction).toFixed(2));
+                }
+                if (count <= 0) {
+                    clearInterval(ytSearchCountdownTimer);
+                    ytSearchCountdownTimer = null;
+                    if (textEl) textEl.textContent = 'Almost ready...';
+                }
+            }, 1000);
+        }
+
+        function stopYtSearchCountdown(immediate = false) {
+            clearInterval(ytSearchCountdownTimer);
+            ytSearchCountdownTimer = null;
+            clearTimeout(ytSearchHideTimer);
+            ytSearchHideTimer = null;
+            const box = document.getElementById('ytSongCountdownBox');
+            if (!box) return;
+            if (immediate) {
+                box.classList.remove('active');
+            } else {
+                const numEl = document.getElementById('ytSongCountdownNum');
+                const circleEl = document.getElementById('ytSongCountdownCircle');
+                if (numEl) numEl.textContent = '0';
+                if (circleEl) circleEl.style.strokeDashoffset = '314.16';
+                ytSearchHideTimer = setTimeout(() => {
+                    box.classList.remove('active');
+                }, 180);
+            }
+        }
 
         function getYtApiKey() {
             try {
@@ -2039,6 +2195,7 @@
         }
 
         function clearSongSearchResultsAfterPlay() {
+            stopYtSearchCountdown(true);
             const resultsBox = document.getElementById('ytSongSearchResults');
             const statusEl = document.getElementById('ytSongSearchStatus');
             if (resultsBox) {
@@ -2092,9 +2249,10 @@
         }
 
         function setYtStatusText(text) {
+            stopYtSearchCountdown(true);
             const statusEl = document.getElementById('ytSongSearchStatus');
             if (!statusEl) return;
-            statusEl.style.display = 'none';
+            statusEl.style.display = text ? 'block' : 'none';
             const labelSpan = statusEl.querySelector('span');
             if (labelSpan) labelSpan.textContent = text;
             else statusEl.textContent = text;
@@ -2116,6 +2274,7 @@
                 if (channelListEl) channelListEl.scrollTop = prevScrollTop;
                 return;
             }
+            stopYtSearchCountdown(false);
             if (statusEl) statusEl.style.display = 'none';
             resultsBox.style.display = 'flex';
             list.forEach((song, i) => {
@@ -2320,18 +2479,20 @@
                 return;
             }
             ytLastSearchedQuery = q;
+            const searchToken = ++ytActiveSearchToken;
 
             const directId = extractYouTubeId(q) || (/^[a-zA-Z0-9_-]{11}$/.test(q) ? q : null);
             if (directId) {
+                stopYtSearchCountdown(true);
                 ytDirectSearchResults = [{ videoId: directId, title: q, channel: 'YouTube' }];
                 ytDirectPlayingIndex = 0;
-                setYtStatusText('Playing YouTube link...');
                 playDirectYouTubeSearchItem(0, q);
                 return;
             }
 
-            setYtStatusText('Searching all types...');
             resultsBox.innerHTML = '';
+            resultsBox.style.display = 'none';
+            startYtSearchCountdown(`Searching "${q}"...`);
             restoreScrollSafely();
 
             const apiKey = getYtApiKey();
@@ -2340,6 +2501,7 @@
                     const apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=14&q=${encodeURIComponent(q)}&key=${encodeURIComponent(apiKey)}`;
                     const res = await fetch(apiUrl);
                     const data = await res.json();
+                    if (searchToken !== ytActiveSearchToken) return;
 
                     if (res.ok && !data.error) {
                         const items = Array.isArray(data.items) ? data.items : [];
@@ -2366,6 +2528,7 @@
             }
 
             const fallbackList = await searchViaPublicPipedFallback(q);
+            if (searchToken !== ytActiveSearchToken) return;
             if (fallbackList.length > 0) {
                 renderYtDirectResults(fallbackList, `${fallbackList.length} results mile`);
                 restoreScrollSafely();
