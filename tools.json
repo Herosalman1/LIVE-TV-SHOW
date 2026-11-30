@@ -854,67 +854,130 @@
     "streamType": "live"
   },
   {
+    "name": "GUCCI",
+    "url": "https://youtu.be/lTzEtoRXLXo?si=OA59LkHzsMDF1f6k",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 1
+  },
+  {
+    "name": "Sau Tarah Ke",
+    "url": "https://youtu.be/PIyf0hMc498?si=hpcPA3B_7Dqt1lzk",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 2
+  },
+  {
+    "name": "Subha Hone Na De",
+    "url": "https://youtu.be/EiqEA6u9oyc?si=XNK9IIOpTe_KfNcL",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 3
+  },
+  {
+    "name": "Dil Ka Jo Haal Hai",
+    "url": "https://youtu.be/6bPyhc1cdao?si=dRbPKMfr9MKtp70I",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 4
+  },
+  {
+    "name": "Malang: Humraah 8K",
+    "url": "https://youtu.be/VN94oQp_8MQ?si=JamGeWtv3-K41o4-",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 5
+  },
+  {
+    "name": "Aaye Haaye",
+    "url": "https://youtu.be/avMKnkhr_-8?si=Es2PlwgrHbJuITJx",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 6
+  },
+  {
+    "name": "Sher Khul Gaye",
+    "url": "https://youtu.be/exdsbFvhocI?si=T-EUlyb6ZykWlQZr",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 7
+  },
+  {
+    "name": "Ghungroo",
+    "url": "https://youtu.be/qFkNATtc3mc?si=_IuB4GRKSVox1Yt1",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 8
+  },
+  {
+    "name": "Daddy Cool (KING Version)",
+    "url": "https://youtu.be/__JLmclHJBo?si=C5wl05pM624Khys2",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending",
+    "pinOrder": 9
+  },
+  {
     "name": "Maria Maria",
     "url": "https://youtu.be/IwBba-TJCKw?si=2reMuGiTwq81BqDP",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 1
+    "pinOrder": 10
   },
   {
     "name": "Mujhse Shadi Karogi",
     "url": "https://youtu.be/GoLgkx0p-Xs?si=_yDYALcIX1RzAiE9",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 2
+    "pinOrder": 11
   },
   {
     "name": "Pyar Dilon Ka Mela Hai",
     "url": "https://youtu.be/dc5bEPnBZEk?si=Q7pdHcveX9AenK1f",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 3
+    "pinOrder": 12
   },
   {
     "name": "Oh Oh Jane Jaana",
     "url": "https://youtu.be/x_elT6zkqN0?si=sS3VWN6SPTOVd-0o",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 4
+    "pinOrder": 13
   },
   {
     "name": "Chunnari Chunnari",
     "url": "https://youtu.be/QDlTrLkdeng?si=RVcI3cPGDirnde9J",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 5
+    "pinOrder": 14
   },
   {
     "name": "Aisa Pehli Baar Hua Hai",
     "url": "https://youtu.be/JIfjkUOr1I0?si=WmzVafssCLqXlaRK",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 6
+    "pinOrder": 15
   },
   {
     "name": "Laga Prem Rog",
     "url": "https://youtu.be/CQN2UQ5trmY?si=SZzlo2jTmnwzwy_W",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 7
+    "pinOrder": 16
   },
   {
     "name": "O Jaana Na Jaana",
     "url": "https://youtu.be/wBw9EPtDLw8?si=06xRxIiSJ9KdKJAm",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 8
+    "pinOrder": 17
   },
   {
     "name": "Jab Pyaar Kisi se Hota Hai",
     "url": "https://youtu.be/RKkEsyzjUjM?si=XMG4QjKbHkWI0TSz",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending",
-    "pinOrder": 9
+    "pinOrder": 18
   },
   {
     "name": "AADAT",
@@ -953,8 +1016,26 @@
     "streamType": "trending"
   },
   {
+    "name": "Aashiqon Ki Colony",
+    "url": "https://youtu.be/08XZ9x4M7Z4?si=ZmGnWp48kSISbW0H",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Aayi Nai",
+    "url": "https://youtu.be/nFgsBxw-zWQ?si=OG-FwLnT3AwVMvBN",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Abhi Toh Party Shuru Hui Hai",
     "url": "https://youtu.be/8LZgzAZ2lpQ?si=_HDRdnLj1l57hC-a",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Afghan Jalebi",
+    "url": "https://youtu.be/uQ5JzXlioWQ?si=UQ2d8OJBoGOZEJ0d",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -971,8 +1052,32 @@
     "streamType": "trending"
   },
   {
+    "name": "Akeli Laila",
+    "url": "https://youtu.be/OUkmLbySAjc?si=y7iRMss6g2JMRzJ8",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Akhiyaan Gulaab",
+    "url": "https://youtu.be/GvXDq-P1NB8?si=WDzmsN_lkO7Jykha",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Allah Maaf Kare",
     "url": "https://youtu.be/WtQaaDPqv34?si=zspmVIHsQW2FaXzY",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "AZUL",
+    "url": "https://youtu.be/vB0V3iCSzQw?si=TP5soHBQR4G71f8Q",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Bang Bang",
+    "url": "https://youtu.be/jZyAB2KFDls?si=FqvCgTD93QcU_Gsj",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -989,8 +1094,20 @@
     "streamType": "trending"
   },
   {
+    "name": "Bekaar Dil",
+    "url": "https://youtu.be/wDTnR8_QWt8?si=7xfZ32OEnWPESZPj",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Besharam",
     "url": "https://youtu.be/huxhqphtDrM?si=AsFw98kQ7ill2WD-",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Besharmi Ki Height",
+    "url": "https://youtu.be/IFYJNLZT_B0?si=AGxmXWD_DkPmJW91",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1001,8 +1118,26 @@
     "streamType": "trending"
   },
   {
+    "name": "Boom Boom - 8K/4K",
+    "url": "https://youtu.be/ZKFeodUKkxw?si=Pj6zqgI3SnH2wo78",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Bukhaar",
+    "url": "https://youtu.be/mXv5f03Wne4?si=MIPfXh_hM5nFy1YJ",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Casa Tupka Anthemo",
     "url": "https://youtu.be/vRjaGgDsWSo?si=O1HOB8jHH4nV7ltW",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Chalti Hai Kya नो Se बारह",
+    "url": "https://youtu.be/UVbcaG2tfSE?si=uvaRah6fWb-aR9xV",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1037,6 +1172,18 @@
     "streamType": "trending"
   },
   {
+    "name": "CRAKK: Jeena Haraam",
+    "url": "https://youtu.be/NxfzbXTBE2Y?si=J9l8Rpm7O3mQfoBj",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Crazy Habibi",
+    "url": "https://youtu.be/of49PrAvou0?si=gukAuNq09ASzj8zg",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Daddy Cool",
     "url": "https://youtu.be/2pIRdpQhvpU?si=OZj5pILtSEAr7Y2I",
     "category": "TRANDING NEW SONG ♪",
@@ -1045,6 +1192,12 @@
   {
     "name": "Daddy Mummy",
     "url": "https://youtu.be/Fg_9gLeVV2E?si=0mva3gU1Z4zBBG2a",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Dard - E - Disco",
+    "url": "https://youtu.be/9HSxYztyXTY?si=tU4jsY2-EHIkRQf3",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1091,14 +1244,86 @@
     "streamType": "trending"
   },
   {
+    "name": "Ek Din Teri Raahon Mein",
+    "url": "https://youtu.be/vQchZx9MvJ8?si=z66G5fb5x65-8jOF",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Ek Pal Ka Jeena",
+    "url": "https://youtu.be/_fP7l9tEnRk?si=wOSOVKeSlB8QVE7x",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "FINE SHYT",
+    "url": "https://youtu.be/9wG4C42JhN4?si=d_vV46pEOR0kMw__",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "FOSHO",
+    "url": "https://youtu.be/RXFA6LT7osw?si=zuX53RVJI5fjUNHI",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "GALAT BAAT HAI",
+    "url": "https://youtu.be/MwVobP0QFic?si=_g_BqOTfuUtwxa5D",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Gale Lag Ja",
     "url": "https://youtu.be/prrmQ4RtMpA?si=x6-cI8qNN9BjpOMI",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
   {
+    "name": "Gehra Hua",
+    "url": "https://youtu.be/8kNV3B-xtS8?si=XPGzqfTQMjkGK7MF",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "GUZARISH",
     "url": "https://youtu.be/CEbB9kdu8ng?si=P1090qCppcYF65j9",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Haan Tu Hain",
+    "url": "https://youtu.be/dnND99uRz5o?si=zpBkHTxTN7a0mHnu",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Hui Malang",
+    "url": "https://youtu.be/cd-ozdPSAIA?si=wm-a0qI7hXdkIm4o",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "IJAZAT",
+    "url": "https://youtu.be/Ob4wvIHUmnA?si=cCpTSyCrwyV-2Pas",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Ik Kahani Song",
+    "url": "https://youtu.be/Qsn7w0WS7HQ?si=MIWZY-96VIx4KPfQ",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "ISHARE TERE Song",
+    "url": "https://youtu.be/8nGFWWJLHio?si=VdVVHfdUplSzhhBX",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Ishq Jaisa Kuch 8K",
+    "url": "https://youtu.be/QAUE-sQVoSc?si=S2zSp8dSQeujjtEt",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1121,6 +1346,18 @@
     "streamType": "trending"
   },
   {
+    "name": "Jo Tere Sang",
+    "url": "https://youtu.be/ShPTaCJqeFo?si=a3Ws2Ilf6h59GYWk",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Jugnu",
+    "url": "https://youtu.be/ksY3wb4vtlA?si=pvDO8kmwP2gMAMfC",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Just Chill",
     "url": "https://youtu.be/AGqouGFfMLw?si=wVS08DiR4ZLCbjNl",
     "category": "TRANDING NEW SONG ♪",
@@ -1135,6 +1372,12 @@
   {
     "name": "Kufar",
     "url": "https://youtu.be/WVq1siHnPxI?si=HotazmHiYX8VNvV9",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Lat Lag Gayee",
+    "url": "https://youtu.be/KxCjVIFxZNo?si=GF2P5yOo9_cwqzYq",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1181,8 +1424,14 @@
     "streamType": "trending"
   },
   {
-    "name": "Naina",
-    "url": "https://youtu.be/3u6lLWGjFLY?si=qn7ckt0XZ2UkANAr",
+    "name": "Naina 8K",
+    "url": "https://youtu.be/KPUqnTWKnO8?si=LRtmDPGCHNongB8E",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Oh Lala Re",
+    "url": "https://youtu.be/6NAGAEYFzjI?si=kltXLteKyZTGH0q7",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1193,8 +1442,44 @@
     "streamType": "trending"
   },
   {
+    "name": "PAN INDIA",
+    "url": "https://youtu.be/oLTe_ZXIEdE?si=7sq-RBImTpNQjahh",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "PERFECT",
+    "url": "https://youtu.be/8e1S7Y5KAFM?si=fgQWcJ5ZM3iyoj6x",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Piya More Full Song",
+    "url": "https://youtu.be/F6wn3Cw-o0g?si=TcOnobVcJ_INGua7",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Pungi",
+    "url": "https://youtu.be/rrhiFrEcaqQ?si=JPq9R3e7H78h-Vsz",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "QATAL",
+    "url": "https://youtu.be/c-FKlE3_kHo?si=ATRQw3al3sOXbUZQ",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Rana Ji 2.0",
     "url": "https://youtu.be/hPZcZpNn3KY?si=Vlvvjd8Df-k4l8TV",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Saadi Farmaish",
+    "url": "https://youtu.be/maA9iz3vLgI?si=CF0iD-uGBy4fBu9Y",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1205,8 +1490,20 @@
     "streamType": "trending"
   },
   {
+    "name": "Sahiba",
+    "url": "https://youtu.be/n2dVFdqMYGA?si=MtcmnuDXwmgwrf4_",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "SAIYAAN JI",
     "url": "https://youtu.be/NekyrLZIhlU?si=F8GjGyWtrNyBxXug",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Sawan Mein Lag Gayi Aag",
+    "url": "https://youtu.be/7iAmXLrLizM?si=Yzg4txT9FhoT4Vtd",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1223,8 +1520,44 @@
     "streamType": "trending"
   },
   {
+    "name": "Shanivaar Raati",
+    "url": "https://youtu.be/Ee_9J9lGgS0?si=d9jqci8n-vuhxIcw",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Shararat",
+    "url": "https://youtu.be/YyepU5ztLf4?si=zD1Ele21v4iGRW67",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Shut Up & Bounce 8K/4K",
+    "url": "https://youtu.be/7kQRQpV60pg?si=QeHQbSuvEnYJBdQe",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "SIRRA",
+    "url": "https://youtu.be/knGCfzm4jWs?si=f39IulaJgOA3PqQw",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Sooraj Dooba Hain 8K",
+    "url": "https://youtu.be/-IlIRjtlLKg?si=pEY-euscwu-1OP6R",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Swag Se Swagat",
     "url": "https://youtu.be/7TRFf7uUfhQ?si=Pooyh9GMjnCTOwyk",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Tabahi",
+    "url": "https://youtu.be/0cbXeXP2Wgg?si=vJX7kUlh8lvnawlY",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1241,6 +1574,12 @@
     "streamType": "trending"
   },
   {
+    "name": "Teri Baaton Mein Aisa Uljha Jiya",
+    "url": "https://youtu.be/XLqmL9cPN1E?si=GGzcFm6jRDw03Gl0",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
     "name": "Thug Le",
     "url": "https://youtu.be/LEYXdZ_rVbo?si=FCraUqQq7i9xCoTl",
     "category": "TRANDING NEW SONG ♪",
@@ -1249,6 +1588,18 @@
   {
     "name": "Tose Pyar Karte Hai",
     "url": "https://youtu.be/SoQ2q4rlAAo?si=TTaH-chYvzhWC1XJ",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Touch Me",
+    "url": "https://youtu.be/TWcSSDtSz0o?si=EW5gr3esv1WfYlm6",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "Tu Meri",
+    "url": "https://youtu.be/RhXKk-d2kUg?si=6mNE3GbISJPGhIwz",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
@@ -1285,6 +1636,18 @@
   {
     "name": "Yeh Jism",
     "url": "https://youtu.be/xycd6Kgk27c?si=3QocX5uEecsrDsew",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "ZAALIM",
+    "url": "https://youtu.be/3rWL1mavaKQ?si=wQUXeA1O5REdY3Bk",
+    "category": "TRANDING NEW SONG ♪",
+    "streamType": "trending"
+  },
+  {
+    "name": "जीने लगा हूँ",
+    "url": "https://youtu.be/rK0bRok0jPA?si=ncKjKB9dABi5HVaM",
     "category": "TRANDING NEW SONG ♪",
     "streamType": "trending"
   },
