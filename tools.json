@@ -1378,7 +1378,10 @@
     "url": "https://bcdnt.hakunaymatata.com/resource/bf98d23c057e5a338551ca3b1765771d.mp4?sign=1e35d77e202282ed826342067c449080&t=1796018631",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 1
+    "pinOrder": 1,
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Gunmaaster G9 (2026)",
@@ -1846,10 +1849,22 @@
     "badgeColor": "#ffffff"
   },
   {
+    "name": "RAMAYANA 4K (2026)",
+    "url": "https://noisy-feather-adb6.ryklcd0086.workers.dev/vr/v1.6HAXwxbm6PUf8wtS.rpy5zZu_GX5itb4Sw0DyxD9aTVKNvgXVASKEudwI6KUpEBEmqodnquvyTw2cOx-l33aPD0Qcp0M5NhhC-z-pR_hujmzwFVkeW1sr5a6HS9uFWTbg-IkzaPvTaSPlTbaEl2SVC_ITRBKSThFfETuLQOH9G8by8we0w4vHaG1B-W2XopgaiPE9_QwWCZ2ZkWzrIeGOdfbt9f4-pQzIBIfwyYyagbXpllMs1r0PSCr6sr3E0HrF6YUJ6FSVTaxPid9EumWcCYS6ipkOo6orsvgiCJTSgqyMat9NeQJHUusUJOGuQtjwH93CmiUSUyc4cMZKaA7m-WE6Yot5aA",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
     "name": "RAMAYANA HD PRINT (2026)",
     "url": "https://andromeda.nexa.mov/hls/eyJrIjoibS02NTY5MDgiLCJpIjoiMjQwOTo0MGQyOjEwM2M6OWQ4OjhkZTo4MGI0OmE2MGE6MTczYyIsImUiOjE3OTYwNDIxNTAsImciOjF9.BpexW4HaGawuAce06AeZf9bAVFpafYcaYdA1LQ3Ctko/video.m3u8",
     "category": "2026 NEW MOVIE'S",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Sarpanch (2026)",
