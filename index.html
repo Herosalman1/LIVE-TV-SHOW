@@ -115,7 +115,7 @@
         }
 
         /* =========================================================
-           1. CLASSIC PERSONAL STREAM FULLSCREEN
+           1. CLASSIC PERSONAL STREAM FULLSCREEN (index_2.html exact)
            ========================================================= */
         .video-container:-webkit-full-screen { max-width: 100% !important; max-height: 100% !important; width: 100vw !important; height: 100vh !important; padding-bottom: 0 !important; border-radius: 0 !important; margin: 0 !important; }
         .video-container:-moz-full-screen { max-width: 100% !important; max-height: 100% !important; width: 100vw !important; height: 100vh !important; padding-bottom: 0 !important; border-radius: 0 !important; margin: 0 !important; }
@@ -346,6 +346,9 @@
             pointer-events: none;
             position: relative;
             z-index: 36;
+        }
+        .video-container.yt-active .overlay-center {
+            display: none !important;
         }
         .overlay-btn {
             background: transparent;
@@ -1119,8 +1122,6 @@
         let ytVolumeLevel = 100;
 
         let pTime = null;
-        let deadLinkWatchdog = null;
-        let streamConfirmedAlive = false;
         let urlProbeController = null;
         let currentStreamToken = 0;
         let hlsInstance = null;
@@ -1765,6 +1766,7 @@
 
         function stopYouTubePlayer() {
             if (videoContainer) {
+                videoContainer.classList.remove('yt-active');
                 videoContainer.classList.remove('yt-controls-settled');
                 videoContainer.classList.remove('yt-fullscreen-mode');
                 videoContainer.classList.remove('yt-pseudo-fs');
@@ -1826,10 +1828,7 @@
         function stopHtmlVideoPlayer() {
             activePlayUrl = '';
             hlsRetryCount = 0;
-            streamConfirmedAlive = false;
             clearInterval(pTime);
-            clearTimeout(deadLinkWatchdog);
-            deadLinkWatchdog = null;
             if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; }
             if (popTimer) popTimer.style.display = 'none';
             if (popError) popError.style.display = 'none';
@@ -1855,130 +1854,8 @@
             return "";
         }
 
-        function markStreamAlive(token) {
-            if (token !== currentStreamToken) return;
-            streamConfirmedAlive = true;
-            clearTimeout(deadLinkWatchdog);
-            deadLinkWatchdog = null;
-        }
-
-        function showStreamError404(reasonText = 'STREAM ERROR 404 ...') {
+        function startPTimer() {
             clearInterval(pTime);
-            clearTimeout(deadLinkWatchdog);
-            deadLinkWatchdog = null;
-            streamConfirmedAlive = false;
-            if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; }
-            if (hlsInstance) {
-                try { hlsInstance.destroy(); } catch (e) {}
-                hlsInstance = null;
-            }
-            try {
-                video.pause();
-                video.removeAttribute('src');
-                video.load();
-            } catch (e) {}
-            if (popTimer) popTimer.style.display = 'none';
-            if (popError) {
-                const spanEl = popError.querySelector('span');
-                if (spanEl) spanEl.textContent = reasonText;
-                popError.style.display = 'flex';
-            }
-        }
-
-        function extractArchiveOrgIdentifier(url) {
-            if (!url) return null;
-            const m = String(url).match(/archive\.org\/(?:serve|download|details|\d+\/items)\/([^\/?#]+)/i);
-            return m && m[1] ? decodeURIComponent(m[1]) : null;
-        }
-
-        // Fast parallel probe: detects dead/removed Archive.org items ("Item not available") & HTTP 404/403/410/HTML within 1-4.5s
-        async function probeStreamHealth(url, token) {
-            if (urlProbeController) {
-                try { urlProbeController.abort(); } catch (e) {}
-            }
-            const controller = new AbortController();
-            urlProbeController = controller;
-            const abortTimer = setTimeout(() => controller.abort(), 4500);
-
-            try {
-                // 1. Archive.org metadata check (catches removed/darked "Item not available" & missing files immediately)
-                const archiveId = extractArchiveOrgIdentifier(url);
-                if (archiveId) {
-                    try {
-                        const metaRes = await fetch(`https://archive.org/metadata/${encodeURIComponent(archiveId)}`, {
-                            signal: controller.signal,
-                            cache: 'no-store'
-                        });
-                        if (token !== currentStreamToken) return;
-                        if (metaRes.status === 404 || metaRes.status === 403 || metaRes.status === 410) {
-                            showStreamError404('STREAM ERROR 404 ...');
-                            return;
-                        }
-                        if (metaRes.ok) {
-                            const meta = await metaRes.json();
-                            if (token !== currentStreamToken) return;
-                            const isEmpty = !meta || Object.keys(meta).length === 0;
-                            const isDark = Boolean(meta && (meta.is_dark === true || meta.darked === true || meta.error));
-                            const noFiles = !Array.isArray(meta.files) || meta.files.length === 0;
-                            if (isEmpty || isDark || noFiles) {
-                                showStreamError404('STREAM ERROR 404 ...');
-                                return;
-                            }
-                            const urlPathParts = String(url).split('?')[0].split('#')[0].split('/');
-                            const rawFile = urlPathParts[urlPathParts.length - 1];
-                            if (rawFile && rawFile !== archiveId) {
-                                let decodedFile = rawFile;
-                                try { decodedFile = decodeURIComponent(rawFile); } catch (e) {}
-                                const fileMatch = meta.files.some(f => {
-                                    if (!f || !f.name) return false;
-                                    return f.name === decodedFile || f.name.endsWith('/' + decodedFile) || f.name.toLowerCase() === decodedFile.toLowerCase();
-                                });
-                                if (!fileMatch) {
-                                    showStreamError404('STREAM ERROR 404 ...');
-                                    return;
-                                }
-                            }
-                            markStreamAlive(token);
-                            return;
-                        }
-                    } catch (e) {
-                        if (token !== currentStreamToken) return;
-                    }
-                }
-
-                // 2. Generic fast HEAD probe for direct/HLS URLs (catches 404/403/410/5xx & HTML error pages)
-                try {
-                    const headRes = await fetch(url, {
-                        method: 'HEAD',
-                        signal: controller.signal,
-                        cache: 'no-store'
-                    });
-                    if (token !== currentStreamToken) return;
-                    const ct = (headRes.headers.get('content-type') || '').toLowerCase();
-                    if (headRes.status === 404 || headRes.status === 410 || headRes.status === 403 || headRes.status === 401 || headRes.status >= 500) {
-                        showStreamError404('STREAM ERROR 404 ...');
-                        return;
-                    }
-                    if (headRes.ok) {
-                        if (ct.includes('text/html')) {
-                            showStreamError404('STREAM ERROR 404 ...');
-                            return;
-                        }
-                        markStreamAlive(token);
-                        return;
-                    }
-                } catch (e) {
-                    // CORS or network error: let <video>/HLS + 5-sec watchdog decide
-                }
-            } finally {
-                clearTimeout(abortTimer);
-            }
-        }
-
-        function startPTimer(url) {
-            clearInterval(pTime);
-            clearTimeout(deadLinkWatchdog);
-            streamConfirmedAlive = false;
             currentStreamToken++;
             const token = currentStreamToken;
 
@@ -1988,21 +1865,6 @@
                 popTimer.innerHTML = '⏱ TIMER : ' + tl + ' SEC';
                 popTimer.style.display = 'block';
             }
-
-            if (url) {
-                probeStreamHealth(url, token);
-            }
-
-            // 5-second dead/broken URL watchdog:
-            // If URL is NOT confirmed alive and video has loaded nothing within 5 sec -> show 404 immediately!
-            // If URL IS working (alive/metadata/manifest/progress received) -> watchdog is cancelled and player waits patiently.
-            deadLinkWatchdog = setTimeout(() => {
-                if (token !== currentStreamToken || !activePlayUrl) return;
-                const hasMediaProgress = video.readyState >= 1 || (video.buffered && video.buffered.length > 0) || video.currentTime > 0;
-                if (!streamConfirmedAlive && !hasMediaProgress) {
-                    showStreamError404('STREAM ERROR 404 ...');
-                }
-            }, 5000);
 
             pTime = setInterval(() => {
                 if (token !== currentStreamToken) { clearInterval(pTime); return; }
@@ -2021,9 +1883,6 @@
 
         function clearAllPopups() {
             clearInterval(pTime);
-            clearTimeout(deadLinkWatchdog);
-            deadLinkWatchdog = null;
-            streamConfirmedAlive = true;
             if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; }
             if (popTimer) popTimer.style.display = 'none';
             if (popError) popError.style.display = 'none';
@@ -2040,25 +1899,13 @@
 
         function triggerError() {
             if (!activePlayUrl) return;
-            showStreamError404('STREAM ERROR 404 ...');
+            showPleaseWaitState();
         }
 
-        video.addEventListener('loadedmetadata', () => {
-            if (activePlayUrl) markStreamAlive(currentStreamToken);
-        });
-        video.addEventListener('loadeddata', () => {
-            if (activePlayUrl) markStreamAlive(currentStreamToken);
-        });
-        video.addEventListener('progress', () => {
-            if (activePlayUrl && video.buffered && video.buffered.length > 0) {
-                markStreamAlive(currentStreamToken);
-            }
-        });
         video.addEventListener('playing', clearAllPopups);
         video.addEventListener('canplay', () => {
-            if (activePlayUrl) {
-                markStreamAlive(currentStreamToken);
-                if (!video.paused) clearAllPopups();
+            if (activePlayUrl && !video.paused) {
+                clearAllPopups();
             }
         });
         video.addEventListener('timeupdate', () => {
@@ -2069,7 +1916,7 @@
         video.addEventListener('error', () => {
             if (!activePlayUrl || hlsInstance) return;
             if (!video.getAttribute('src')) return;
-            showStreamError404('STREAM ERROR 404 ...');
+            showPleaseWaitState();
         });
 
         async function loadChannelsData() {
@@ -2446,6 +2293,7 @@
             isYouTubeActive = true;
             isYouTubePaused = false;
             isYouTubeEnded = false;
+            if (videoContainer) videoContainer.classList.add('yt-active');
             playPauseIcon.className = "fa-solid fa-pause";
             playPauseText.innerText = "Pause";
             overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
@@ -3057,7 +2905,7 @@
             hideOverlay();
             hideEndScreenOverlay();
 
-            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode');
+         if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode');
 
             if (typeof url === 'string' && /tvivu\.com\/(watch|embed)\//i.test(url)) {
                 const embedUrl = url.replace('/watch/', '/embed/');
@@ -3067,7 +2915,7 @@
                 ytPlayerHost.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>`;
                 ytPlayerHost.classList.add('active', 'tvivu-mode');
                 return;
-            }
+            }   
 
             const ytId = extractYouTubeId(url);
             if (ytId) {
@@ -3080,6 +2928,7 @@
 
                 isYouTubeActive = true;
                 isYouTubePaused = false;
+                if (videoContainer) videoContainer.classList.add('yt-active');
                 playPauseIcon.className = "fa-solid fa-pause";
                 playPauseText.innerText = "Pause";
                 overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
@@ -3089,7 +2938,7 @@
                 return;
             }
 
-            if (url && (url.includes('t.me/') || url.includes('telegram.dog/'))) {
+            if (url.includes('t.me/') || url.includes('telegram.dog/')) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-paper-plane" style="color: #0088cc; margin-right: 8px;"></i> Opening Telegram: <span style="margin-left: 8px;">${name}</span>`;
 
                 let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -3102,7 +2951,7 @@
                 return;
             }
 
-            if (url && (url.includes('workers.dev') || url.includes('hotstar.com'))) {
+            if (url.includes('workers.dev') || url.includes('hotstar.com')) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Redirecting: <span style="margin-left: 8px;">${name}</span>`;
 
                 let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -3345,6 +3194,7 @@
                                             event.preventDefault();
                                         }
                                         
+                                        // TV REMOTE & KEYBOARD PLAY/PAUSE (Space, MediaPlayPause, Enter, Select)
                                         const k = event.key || '';
                                         const c = event.code || '';
                                         const kc = event.keyCode || 0;
@@ -3355,6 +3205,7 @@
                                             return;
                                         }
                                         
+                                        // VOLUME CONTROL: + / - / F2 / F3
                                         if (event.key === '+' || event.key === '=' || event.key === 'F3') {
                                             event.preventDefault();
                                             video.volume = Math.min(1, video.volume + 0.05);
@@ -3436,15 +3287,8 @@
                 touchCatcher.style.zIndex = '32';
             }
 
-            // Immediately catch invalid / placeholder links like "add link"
-            if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {
-                showStreamError404('STREAM ERROR 404 ...');
-                return;
-            }
-
             activePlayUrl = url;
-            const streamToken = currentStreamToken + 1;
-            startPTimer(url);
+            startPTimer();
 
             const lowerUrl = url.toLowerCase();
             const isDirectFile = /\.(mp4|mkv|webm|mov|avi|mp3|aac|ogg)(\?|#|$)/i.test(lowerUrl);
@@ -3457,7 +3301,7 @@
                     if (fallbackToHls && Hls.isSupported()) {
                         startHlsPlayback(false);
                     } else {
-                        showStreamError404('STREAM ERROR 404 ...');
+                        triggerError();
                     }
                 };
                 video.addEventListener('error', onNativeErr, { once: true });
@@ -3476,48 +3320,36 @@
                 }
                 hlsInstance = new Hls({
                     xhrSetup: function (xhr) { xhr.withCredentials = false; },
-                    manifestLoadingTimeOut: 4500,
-                    manifestLoadingMaxRetry: 1,
-                    manifestLoadingRetryDelay: 500,
-                    levelLoadingTimeOut: 5000,
-                    levelLoadingMaxRetry: 1,
-                    fragLoadingMaxRetry: 2
+                    manifestLoadingMaxRetry: 3,
+                    levelLoadingMaxRetry: 3,
+                    fragLoadingMaxRetry: 3
                 });
                 hlsInstance.loadSource(url);
                 hlsInstance.attachMedia(video);
-                hlsInstance.on(Hls.Events.MANIFEST_LOADED, () => {
-                    if (activePlayUrl === url) markStreamAlive(streamToken);
-                });
                 hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-                    if (activePlayUrl === url) markStreamAlive(streamToken);
                     video.play().catch(() => {});
                 });
                 hlsInstance.on(Hls.Events.ERROR, function (event, data) {
                     if (activePlayUrl !== url) return;
                     if (data.fatal) {
-                        const statusCode = data.response && typeof data.response.code === 'number' ? data.response.code : 0;
-                        if (statusCode === 404 || statusCode === 403 || statusCode === 410 || statusCode === 401 || statusCode >= 500) {
-                            showStreamError404('STREAM ERROR 404 ...');
-                            return;
-                        }
-                        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && hlsRetryCount < 1) {
-                            hlsRetryCount++;
+                        if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
                             hlsInstance.recoverMediaError();
                             return;
                         }
-                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && hlsRetryCount < 1 && streamConfirmedAlive) {
+                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && hlsRetryCount < 2) {
                             hlsRetryCount++;
                             hlsInstance.startLoad();
                             return;
                         }
-                        if (hlsInstance) {
-                            try { hlsInstance.destroy(); } catch (e) {}
-                            hlsInstance = null;
-                        }
-                        if (fallbackToNative && !streamConfirmedAlive) {
-                            startNativePlayback(false);
-                        } else {
-                            showStreamError404('STREAM ERROR 404 ...');
+                        showPleaseWaitState();
+                        try {
+                            if (hlsInstance) {
+                                hlsInstance.startLoad();
+                            } else if (fallbackToNative) {
+                                startNativePlayback(false);
+                            }
+                        } catch (err) {
+                            showPleaseWaitState();
                         }
                     }
                 });
@@ -3881,7 +3713,9 @@
         }
 
         /* =========================================================
-           SEPARATE FULLSCREEN CONTROLLERS
+           SEPARATE FULLSCREEN CONTROLLERS:
+           1) togglePersonalFullScreen() -> exact index_2.html logic
+           2) toggleYouTubeFullScreen()  -> dedicated YT TV/Mobile logic
            ========================================================= */
         let isYtPseudoFullScreen = false;
 
