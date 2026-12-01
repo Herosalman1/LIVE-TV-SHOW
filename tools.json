@@ -84,6 +84,12 @@
     "streamType": "live"
   },
   {
+    "name": "ZEE TV English",
+    "url": "https://c27f5265.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1hdF9aZWVUVkhEVUtHZXJtYW55X0hMUw/d9135c9b-afc5-423c-84ae-b0b122001b7b/3.m3u8",
+    "category": "SERIAL EPISODE",
+    "streamType": "live"
+  },
+  {
     "name": "ZEE TV HD",
     "url": "https://srv3.pxfy.dev/?u=JTU1OFiDFH922aXq90AsuDPd8ytI11Pf8XrnQ6avZfQ85_IqlyLdWA701xQtS8rw-P4HT61yBT1jI3ZOlyVznUwz&exp=1796219447&sig=713ca0e105aaafc3472dc2c2ebff64000ff4214265a1a200965033c6cf66ad59",
     "category": "SERIAL EPISODE",
@@ -213,12 +219,6 @@
   {
     "name": "WOW KIDZ",
     "url": "https://yuppparoriglin.akamaized.net/181224/smil:wowkidzhindi.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
-    "category": "KIDS CARTOON",
-    "streamType": "live"
-  },
-  {
-    "name": "ZEE TV SUBTITLE",
-    "url": "https://c27f5265.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1hdF9aZWVUVkhEVUtHZXJtYW55X0hMUw/d9135c9b-afc5-423c-84ae-b0b122001b7b/3.m3u8",
     "category": "KIDS CARTOON",
     "streamType": "live"
   },
