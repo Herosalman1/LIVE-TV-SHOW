@@ -1899,6 +1899,13 @@
 
         function triggerError() {
             if (!activePlayUrl) return;
+            if (/archive\.org/i.test(activePlayUrl)) {
+                clearInterval(pTime);
+                if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; }
+                if (popTimer) popTimer.style.display = 'none';
+                if (popError) popError.style.display = 'flex';
+                return;
+            }
             showPleaseWaitState();
         }
 
@@ -1907,6 +1914,16 @@
             if (activePlayUrl && !video.paused) {
                 clearAllPopups();
             }
+        });
+        video.addEventListener('timeupdate', () => {
+            if (activePlayUrl && video.currentTime > 0 && !video.paused) {
+                clearAllPopups();
+            }
+        });
+        video.addEventListener('error', () => {
+            if (!activePlayUrl || hlsInstance) return;
+            if (!video.getAttribute('src')) return;
+            triggerError();
         });
         video.addEventListener('timeupdate', () => {
             if (activePlayUrl && video.currentTime > 0 && !video.paused) {
