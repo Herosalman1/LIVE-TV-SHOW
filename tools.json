@@ -103,6 +103,12 @@
     "streamType": "live"
   },
   {
+    "name": "BABY SHARK TV",
+    "url": "https://dfnr1xf8ime7q.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-t96ijnmvcugpj/eeed6aa6-c5df-4db0-a422-c930cf86ae89/2.m3u8",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
     "name": "Cartoon Network",
     "url": "https://cdn4.skygo.mn/live/disk1/Cartoon_Network/HLSv3-FTA/Cartoon_Network.m3u8",
     "category": "KIDS CARTOON",
@@ -135,6 +141,12 @@
   {
     "name": "Hooray Rhymes Live",
     "url": "https://vglivessai.akamaized.net/sg/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/ec031d1f-2217-4dd0-9c8a-ca8f00a8c31f/5df682c187ca89cb00de4b287b8d1e68/2.m3u8?ads.network_name=yupptv",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
+    "name": "KidDo MATIX",
+    "url": "https://d2b72bugawe8zk.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-e9s03ateecsl4/d4e38cb4-9d28-4235-8ccb-393a41d4bb8e/2.m3u8",
     "category": "KIDS CARTOON",
     "streamType": "live"
   },
@@ -201,6 +213,12 @@
   {
     "name": "WOW KIDZ",
     "url": "https://yuppparoriglin.akamaized.net/181224/smil:wowkidzhindi.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
+    "name": "ZEE TV SUBTITLE",
+    "url": "https://c27f5265.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1hdF9aZWVUVkhEVUtHZXJtYW55X0hMUw/d9135c9b-afc5-423c-84ae-b0b122001b7b/3.m3u8",
     "category": "KIDS CARTOON",
     "streamType": "live"
   },
