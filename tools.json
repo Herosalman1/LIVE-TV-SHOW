@@ -2556,6 +2556,13 @@
     "streamType": "live"
   },
   {
+    "name": "EPIC CRIMES",
+    "url": "https://cc-wsuyg2uxeak04.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-wsuyg2uxeak04/master.m3u8",
+    "category": "CRIME INVESTIGATION",
+    "streamType": "live",
+    "pinOrder": 1
+  },
+  {
     "name": "Investigation Discovery",
     "url": "https://drk6xq0vhn.gpcdn.net/live/id_hd_abr/index.m3u8",
     "category": "CRIME INVESTIGATION",
@@ -4600,7 +4607,7 @@
   },
   {
     "name": "Justice League (2017)",
-    "url": "https://archive.org/serve/justice-league-2017_202611/Justice%20League%202017.mp4",
+    "url": "https://greyboxtv.duckdns.org/api/player/river/media?u=https%3A%2F%2Fimg1.hscow.com%2Fmyhls_mps%2F2025%2F3%2FHindi%2Findex_287.m3u8%3FExpires%3D1796234134%26KeyName%3DSignature%26Signature%3D-AQ2b5riH4QxPfxnAxowmVq0xgrX7dPwy0pMjcS65ZhA8noaFfRXRZudkco4DyC5oBeErjxv3Nk8mP3MVdfgDw%3D%3D&s=5dfa742c90e5360e57cbee1ac8ae71bf6a4e18d20a7b63d7f97230f42bf47de4",
     "category": "HOLLYWOOD MOVIES",
     "streamType": "offline"
   },
@@ -4762,13 +4769,13 @@
   },
   {
     "name": "Wonder Woman (2017)",
-    "url": "https://archive.org/serve/wonder-woman-2017_202611/Wonder%20Woman%202017.mp4",
+    "url": "https://greyboxtv.duckdns.org/api/player/river/media?u=https%3A%2F%2Fimg1.hscow.com%2Fmyhls_mps%2F2023_10yue%2FWonderWoman%2FHindi_720%2Findex_287.m3u8%3FExpires%3D1796234514%26KeyName%3DSignature%26Signature%3DCDLDbHvr_LRJ8vjKPX5weddkwqEWq_grM_awfHHL_pUnxceodSagbKE2THYesKcQVgFUTYKcGeisLyYfTeZAAg%3D%3D&s=7d388b40abc88375fd0dc5c36fdb1f2daa3750ebebb897a460b08851de5f69f6",
     "category": "HOLLYWOOD MOVIES",
     "streamType": "offline"
   },
   {
     "name": "Wonder Woman 1984 (2020)",
-    "url": "https://archive.org/serve/wonder-woman-1984-2020_202611/Wonder%20Woman%201984%20%20%282020%29.mp4",
+    "url": "https://greyboxtv.duckdns.org/api/player/river/media?u=https%3A%2F%2Fimg.hscow.com%2Fhls%2Ff17f5e312a278a60221e1b0d72c2a4c9%2F720%2Fs_911.jpg%3Ft%3D1777027514&s=cde9a4aed95721ba70ac9ce4ed4bb1607950c3b1d7cae89e9a996157290c9c50",
     "category": "HOLLYWOOD MOVIES",
     "streamType": "offline"
   },
