@@ -4775,7 +4775,7 @@
   },
   {
     "name": "Wonder Woman 1984 (2020)",
-    "url": "https://greyboxtv.duckdns.org/api/player/river/media?u=https%3A%2F%2Fimg1.hscow.com%2Fhls%2Ff17f5e312a278a60221e1b0d72c2a4c9%2F720%2Findex_287.m3u8%3FExpires%3D1796236760%26KeyName%3DSignature%26Signature%3DllsAagQZxMqwXlCQCzUz_hR6Wv5C8aBdnxfpiN9hSbwH025Nw0KkSOFedWCMgU43x_Ns9sI0UtI4TPhtSWvPDw%3D%3D&s=87f8601343a9ea032d58524ddca9701270fc773a85714393db8714484b2d339f",
+    "url": "https://streak-stream-proxy.bharat93065.workers.dev/hls-proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls%2Ff17f5e312a278a60221e1b0d72c2a4c9%2F720%2Findex_287.m3u8%3FExpires%3D1796240267%26KeyName%3DSignature%26Signature%3DxvX_uy_zYwcz1PSC_AaZTXgACHkopFwLsXv5quyNvfzSJgFLP7nwBgbIfEQsz3yg5wdUL0g7b5dvnJvUerFCCQ%3D%3D&audio=hi&audioIndex=0&key=streak_stream_secret_2026",
     "category": "HOLLYWOOD MOVIES",
     "streamType": "offline"
   },
