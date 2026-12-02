@@ -1,5 +1,13 @@
 [
   {
+    "id": 1796044193938,
+    "name": "web.nxsha.app",
+    "url": "https://web.nxsha.app",
+    "site": "web.nxsha.app",
+    "pinned": true,
+    "pinnedAt": 1796230923654
+  },
+  {
     "id": 1796023063911,
     "name": "7REELS",
     "url": "https://7reels.cc",
@@ -108,12 +116,6 @@
     "name": "cineruv.website",
     "url": "https://cineruv.website/movies",
     "site": "cineruv.website"
-  },
-  {
-    "id": 1796044193938,
-    "name": "web.nxsha.app",
-    "url": "https://web.nxsha.app",
-    "site": "web.nxsha.app"
   },
   {
     "id": 1796044183548,
