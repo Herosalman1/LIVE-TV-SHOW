@@ -115,6 +115,18 @@
     "streamType": "live"
   },
   {
+    "name": "Boing",
+    "url": "https://boing.akamaized.net/6380392800112/eu-central-1/6284318116001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0Ijoib3dwbnN1LmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjI4NDMxODExNjAwMSIsImVobiI6ImJvaW5nLmFrYW1haXplZC5uZXQiLCJpc3MiOiJibGl2ZS1wbGF5YmFjay1zb3VyY2UtYXBpIiwic3ViIjoicGF0aG1hcHRva2VuIiwiYXVkIjpbIjYyODQzMTgxMTYwMDEiXSwianRpIjoiNjM4MDM5MjgwMDExMiJ9.0RWQ0yZrauU0cHSnbpBYhgyRPeq1Lyw6nOn_fo7_cg0/media_hls720p_299365201.mp4",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
+    "name": "Boomerang",
+    "url": "https://teater.id/hls?u=aHR0cDovLzQxLjIwNS45My4xNTQvQk9PTUVSQU5HL3RyYWNrcy12MWExL21vbm8ubTN1OA&s=9a8135d2a496b63bb706c0a21ecc59cd61feea74ed8dd2736dae9e4dc38d751d",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
     "name": "Cartoon Network",
     "url": "https://cdn4.skygo.mn/live/disk1/Cartoon_Network/HLSv3-FTA/Cartoon_Network.m3u8",
     "category": "KIDS CARTOON",
@@ -129,6 +141,12 @@
   {
     "name": "Disney Channel",
     "url": "http://88.212.7.14/live/disney_channel_hun/index.m3u8",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
+    "name": "Disney XD",
+    "url": "https://teater.id/hls?u=aHR0cDovLzE4NS4yMjcuMzQuMTc5OjgwODAvZGlzbmV5LXhkL3RyYWNrcy12MWExL21vbm8ubTN1OA&s=9d9fb4c66090cee7ca23282a35a82b820569c0524b60cfcd2f7da444c2de1781",
     "category": "KIDS CARTOON",
     "streamType": "live"
   },
@@ -153,6 +171,18 @@
   {
     "name": "KidDo MATIX",
     "url": "https://d2b72bugawe8zk.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-e9s03ateecsl4/d4e38cb4-9d28-4235-8ccb-393a41d4bb8e/2.m3u8",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
+    "name": "Manoranjan Grand",
+    "url": "https://streams.tangotv.in/MANORANJANGRAND/ORIGIN/index.m3u8",
+    "category": "KIDS CARTOON",
+    "streamType": "live"
+  },
+  {
+    "name": "Manoranjan TV",
+    "url": "https://streams.tangotv.in/MANORANJANTV/ORIGIN/index.m3u8",
     "category": "KIDS CARTOON",
     "streamType": "live"
   },
@@ -536,6 +566,12 @@
     "streamType": "live"
   },
   {
+    "name": "Bollywood Classic",
+    "url": "https://hls02ns.antenaplay.ro/hls/bollywood-sd/index.m3u8",
+    "category": "MOVIE",
+    "streamType": "live"
+  },
+  {
     "name": "Bollywood HD",
     "url": "https://xykt-fix.github.io/cinerama_edge01/hls/BOLLYWOOD_RU/Movie009.m3u8",
     "category": "MOVIE",
@@ -740,8 +776,8 @@
     "streamType": "live"
   },
   {
-    "name": "8XM MUSIC",
-    "url": "https://cdn4.mjunoon.tv:8087/streamtest/131M/chunks.m3u8",
+    "name": "8XM",
+    "url": "https://cdn4.mjunoon.tv:8087/streamtest/135M/chunks.m3u8",
     "category": "MUSIC",
     "streamType": "live"
   },
@@ -771,25 +807,19 @@
   },
   {
     "name": "B4U Bhojpuri",
-    "url": "https://cc-t2mudtkmuz4wb.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t2mudtkmuz4wb/234a5ead-980d-4e1c-9f23-ec6583761a38/3.m3u8",
+    "url": "https://cc-t2mudtkmuz4wb.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t2mudtkmuz4wb/d1637c83-fc28-469e-b081-b35559c359a9/1.m3u8",
     "category": "MUSIC",
     "streamType": "live"
   },
   {
     "name": "B4U MUSIC",
-    "url": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/1080p/index.m3u8",
+    "url": "https://mumbai-edge.smartplaytv.in/B4uMusic/index.m3u8",
     "category": "MUSIC",
     "streamType": "live"
   },
   {
     "name": "BALLE BALLE",
     "url": "https://mcncdndigital.com/balleballetv/index.m3u8",
-    "category": "MUSIC",
-    "streamType": "live"
-  },
-  {
-    "name": "Bollywood Classic",
-    "url": "https://hls02ns.antenaplay.ro/hls/bollywood-sd/index.m3u8",
     "category": "MUSIC",
     "streamType": "live"
   },
@@ -868,12 +898,6 @@
   {
     "name": "Shemaroo Filmi Gaane",
     "url": "https://prod-runn.cdn.runn.tv/shemaroo/stream/smrfgn/playlist.m3u8",
-    "category": "MUSIC",
-    "streamType": "live"
-  },
-  {
-    "name": "Steelbird Music",
-    "url": "https://cdn2.in/SteelbirdMusicTVhls/live.m3u8",
     "category": "MUSIC",
     "streamType": "live"
   },
@@ -2496,24 +2520,6 @@
     "streamType": "live"
   },
   {
-    "name": "COMEDY TADKA",
-    "url": "https://sofast-yupptv.vgcdn.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/0abe00bb-b6f3-4dcd-bdf6-12e74e08216c/696cd47988c0853e1a13964abdcb9cc6/1.m3u8?ads.network_name=scope",
-    "category": "COMEDY",
-    "streamType": "live"
-  },
-  {
-    "name": "Manoranjan Grand",
-    "url": "https://streams.tangotv.in/MANORANJANGRAND/ORIGIN/index.m3u8",
-    "category": "COMEDY",
-    "streamType": "live"
-  },
-  {
-    "name": "Manoranjan TV",
-    "url": "https://streams.tangotv.in/MANORANJANTV/ORIGIN/index.m3u8",
-    "category": "COMEDY",
-    "streamType": "live"
-  },
-  {
     "name": "Pitaara Comedy 1080p",
     "url": "https://janya-pitaaralive.akamaized.net/ptnr-monitoring/v1/vglive-sk-217489/live/PitaaraComedy_15/chunks.m3u8",
     "category": "COMEDY",
@@ -2557,7 +2563,7 @@
   },
   {
     "name": "Shemaroo Umang",
-    "url": "https://vodaapp.shemaroome.com/shemarooumang/smil:shemarooumangadp.smil/chunklist_b1628000_sleng.m3u8?hdnts=st%3D1792821898%7Eexp%3D1792832698%7Eacl%3D*%7Edata%3Dtestdata%7Ehmac%3De229d684d238ebe7ca299706e02ab8a4e4a0e845a4e195a366f591a63e5db116",
+    "url": "https://airtelapp.shemaroo.com/shemarooumang/smil:shemarooumangadp.smil/chunklist_b1628000_sleng.m3u8",
     "category": "CRIME INVESTIGATION",
     "streamType": "live"
   },
