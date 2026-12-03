@@ -11,13 +11,11 @@
     <link rel="preconnect" href="https://s.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://googlevideo.com" crossorigin>
     <link rel="preconnect" href="https://www.facebook.com" crossorigin>
-    <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
     <link rel="dns-prefetch" href="https://www.youtube.com">
     <link rel="dns-prefetch" href="https://i.ytimg.com">
     <link rel="dns-prefetch" href="https://s.ytimg.com">
     <link rel="dns-prefetch" href="https://googlevideo.com">
     <link rel="dns-prefetch" href="https://www.facebook.com">
-    <link rel="dns-prefetch" href="https://connect.facebook.net">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://www.youtube.com/iframe_api" async></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
@@ -170,18 +168,11 @@
             pointer-events: none !important;
         }
         .yt-player-frame.tvivu-mode,
-        .yt-player-frame.tvivu-mode iframe {
+        .yt-player-frame.tvivu-mode iframe,
+        .yt-player-frame.fb-mode,
+        .yt-player-frame.fb-mode iframe {
             pointer-events: auto !important;
             z-index: 40;
-        }
-        .yt-player-frame.fb-mode,
-        .yt-player-frame.fb-mode > div,
-        .yt-player-frame.fb-mode span,
-        .yt-player-frame.fb-mode iframe {
-            width: 100% !important;
-            height: 100% !important;
-            pointer-events: none !important;
-            display: block !important;
         }
         .video-container.yt-pseudo-fs {
             position: fixed !important;
@@ -231,6 +222,41 @@
             max-height: none !important;
             margin: 0 !important;
             padding: 0 !important;
+        }
+
+        /* Facebook Fullscreen Floating Exit & Zoom Controls */
+        .fb-fs-controls {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .video-container.yt-fullscreen-mode .fb-fs-controls.fb-visible,
+        .video-container:fullscreen .fb-fs-controls.fb-visible,
+        .video-container:-webkit-full-screen .fb-fs-controls.fb-visible {
+            display: flex;
+        }
+        .fb-fs-btn {
+            background: rgba(10, 14, 24, 0.85);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+        }
+        .fb-fs-btn:active {
+            transform: scale(0.95);
+            border-color: var(--accent-red);
         }
 
         .stream-timer {
@@ -973,6 +999,10 @@
             <div class="video-container" id="videoContainer">
                 <video id="tvPlayer" autoplay playsinline></video>
                 <div id="ytPlayerHost" class="yt-player-frame"></div>
+                <div class="fb-fs-controls" id="fbFsControls">
+                    <button type="button" class="fb-fs-btn" onclick="toggleFbScaleZoom(event)" id="fbZoomStepBtn"><i class="fa-solid fa-magnifying-glass-plus"></i> Zoom</button>
+                    <button type="button" class="fb-fs-btn" onclick="toggleFullScreen(event)"><i class="fa-solid fa-compress"></i> Exit</button>
+                </div>
                 <div class="stream-timer" id="popTimer"></div>
                 <div class="error-overlay" id="popError">
                     <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1106,6 +1136,8 @@
         const overlayMuteBtn = document.getElementById('overlayMuteBtn');
         const fullScreenBtn = document.getElementById('fullScreenBtn');
         const overlayBottom = document.getElementById('overlayBottom');
+        const fbFsControls = document.getElementById('fbFsControls');
+        const fbZoomStepBtn = document.getElementById('fbZoomStepBtn');
 
         const popTimer = document.getElementById('popTimer');
         const popError = document.getElementById('popError');
@@ -1125,15 +1157,10 @@
         let ytControlsSettleTimer = null;
         let ytControlsSettled = false;
 
-        let fbApiPlayer = null;
+        /* FACEBOOK PLAYER STATE */
         let isFacebookActive = false;
         let isFacebookPaused = false;
-        let isFacebookEnded = false;
-        let isFacebookMutedState = false;
-        let fbVolumeLevel = 1;
-        let fbProgressTimer = null;
-        let fbAutoNextTriggered = false;
-        let pendingFacebookUrl = null;
+        let activeFacebookEmbedUrl = '';
 
         let isScrubbingSeekBar = false;
         let ytReportedDuration = 0;
@@ -1196,6 +1223,11 @@
                 videoContainer.style.setProperty('--pinch-tx', `${Math.round(pinchTx)}px`);
                 videoContainer.style.setProperty('--pinch-ty', `${Math.round(pinchTy)}px`);
             }
+            if (fbZoomStepBtn) {
+                fbZoomStepBtn.innerHTML = pinchScale > 1.05
+                    ? `<i class="fa-solid fa-magnifying-glass-minus"></i> ${pinchScale.toFixed(1)}x`
+                    : `<i class="fa-solid fa-magnifying-glass-plus"></i> Zoom`;
+            }
         }
 
         function resetPinchZoom() {
@@ -1205,6 +1237,20 @@
             isPinchActive = false;
             pinchStartDist = 0;
             pinchStartMid = null;
+            applyPinchTransform();
+        }
+
+        function toggleFbScaleZoom(event) {
+            if (event) event.stopPropagation();
+            if (pinchScale < 1.3) {
+                pinchScale = 1.35;
+            } else if (pinchScale < 1.7) {
+                pinchScale = 1.75;
+            } else {
+                pinchScale = 1;
+                pinchTx = 0;
+                pinchTy = 0;
+            }
             applyPinchTransform();
         }
 
@@ -1314,20 +1360,6 @@
             if (event) event.stopPropagation();
             hideEndScreenOverlay();
             if (currentPlayingIndex !== -1 && savedChannels[currentPlayingIndex]) {
-                if (isFacebookActive) {
-                    isFacebookEnded = false;
-                    isFacebookPaused = false;
-                    fbAutoNextTriggered = false;
-                    playPauseIcon.className = "fa-solid fa-pause";
-                    playPauseText.innerText = "Pause";
-                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                    if (fbApiPlayer) {
-                        try { fbApiPlayer.seek(0); fbApiPlayer.play(); } catch (e) {}
-                    } else {
-                        playChannelByIndex(currentPlayingIndex);
-                    }
-                    return;
-                }
                 if (isYouTubeActive) {
                     isYouTubeEnded = false;
                     isYouTubePaused = false;
@@ -1629,221 +1661,18 @@
         }
 
         /* =========================================================
-           FACEBOOK VIDEO EMBED PARSER & SDK CONTROLLER
+           FACEBOOK VIDEO EMBED PARSER (Videos, Reels, Watch, fb.watch)
            ========================================================= */
-        function extractFacebookCanonicalUrl(url) {
+        function getFacebookEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
             if (/facebook\.com\/plugins\/video\.php/i.test(trimmed)) {
-                try {
-                    const u = new URL(trimmed);
-                    const hrefParam = u.searchParams.get('href');
-                    if (hrefParam) return hrefParam;
-                } catch (e) {}
                 return trimmed;
             }
             if (/^https?:\/\/(?:www\.|m\.|mbasic\.|web\.)?(?:facebook\.com|fb\.watch)\//i.test(trimmed)) {
-                return trimmed;
+                return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}&show_text=false&autoplay=true&allowfullscreen=true`;
             }
             return null;
-        }
-
-        function startFacebookProgressTimer() {
-            clearInterval(fbProgressTimer);
-            fbProgressTimer = setInterval(() => {
-                if (!isFacebookActive || !fbApiPlayer) return;
-                try {
-                    const d = fbApiPlayer.getDuration();
-                    const c = fbApiPlayer.getCurrentPosition();
-                    if (d > 1 && c >= d - 0.5 && !isFacebookPaused && !fbAutoNextTriggered) {
-                        autoPlayNextFacebookInSameFolder();
-                        return;
-                    }
-                    updateProgressUI();
-                } catch (e) {}
-            }, 350);
-        }
-
-        function stopFacebookProgressTimer() {
-            clearInterval(fbProgressTimer);
-            fbProgressTimer = null;
-        }
-
-        function autoPlayNextFacebookInSameFolder() {
-            if (!isFacebookActive || fbAutoNextTriggered) return;
-            fbAutoNextTriggered = true;
-            if (currentPlayingIndex !== -1 && savedChannels[currentPlayingIndex]) {
-                const { nextIndex } = getCategoryNeighbors();
-                if (typeof nextIndex === 'number' && nextIndex !== -1 && nextIndex !== currentPlayingIndex) {
-                    setTimeout(() => {
-                        if (isFacebookActive) playChannelByIndex(nextIndex);
-                    }, 150);
-                    return;
-                }
-            }
-            isFacebookEnded = true;
-            isFacebookPaused = true;
-            playPauseIcon.className = "fa-solid fa-play";
-            playPauseText.innerText = "Play";
-            overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-            showEndScreenOverlay();
-        }
-
-        function renderFallbackFacebookIframe(canonicalUrl) {
-            if (!ytPlayerHost) return;
-            const embedSrc = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonicalUrl)}&show_text=false&autoplay=true&allowfullscreen=true`;
-            ytPlayerHost.innerHTML = `<iframe src="${embedSrc}" style="width:100%;height:100%;border:none;overflow:hidden;pointer-events:none;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
-            ytPlayerHost.classList.add('active', 'fb-mode');
-            ytPlayerHost.style.pointerEvents = 'none';
-            syncYouTubeFullscreenSize();
-        }
-
-        window.fbAsyncInit = function() {
-            if (!window.FB) return;
-            try {
-                window.FB.init({
-                    xfbml: false,
-                    version: 'v20.0'
-                });
-                window.FB.Event.subscribe('xfbml.ready', function(msg) {
-                    if (msg && msg.type === 'video' && isFacebookActive) {
-                        fbApiPlayer = msg.instance;
-                        const ifr = ytPlayerHost ? ytPlayerHost.querySelector('iframe') : null;
-                        if (ifr) {
-                            ifr.style.pointerEvents = 'none';
-                            ifr.setAttribute('tabindex', '-1');
-                        }
-                        try {
-                            fbApiPlayer.unmute();
-                            fbApiPlayer.play();
-                        } catch (e) {}
-
-                        try {
-                            fbApiPlayer.subscribe('startedPlaying', function() {
-                                if (!isFacebookActive) return;
-                                isFacebookPaused = false;
-                                isFacebookEnded = false;
-                                hideEndScreenOverlay();
-                                playPauseIcon.className = "fa-solid fa-pause";
-                                playPauseText.innerText = "Pause";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                                updateProgressUI();
-                            });
-                            fbApiPlayer.subscribe('paused', function() {
-                                if (!isFacebookActive) return;
-                                isFacebookPaused = true;
-                                playPauseIcon.className = "fa-solid fa-play";
-                                playPauseText.innerText = "Play";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                            });
-                            fbApiPlayer.subscribe('finishedPlaying', function() {
-                                if (!isFacebookActive) return;
-                                autoPlayNextFacebookInSameFolder();
-                            });
-                        } catch (e) {}
-
-                        startFacebookProgressTimer();
-                        syncYouTubeFullscreenSize();
-                    }
-                });
-            } catch (e) {}
-        };
-
-        function mountFacebookPlayer(canonicalUrl) {
-            if (!ytPlayerHost) return;
-            pendingFacebookUrl = canonicalUrl;
-            fbApiPlayer = null;
-            fbAutoNextTriggered = false;
-            isFacebookEnded = false;
-            isFacebookPaused = false;
-            isFacebookMutedState = false;
-
-            ytPlayerHost.innerHTML = '';
-            ytPlayerHost.classList.add('active', 'fb-mode');
-            ytPlayerHost.style.pointerEvents = 'none';
-
-            if (!document.getElementById('fb-root')) {
-                const fbRoot = document.createElement('div');
-                fbRoot.id = 'fb-root';
-                document.body.insertBefore(fbRoot, document.body.firstChild);
-            }
-
-            const rect = videoContainer.getBoundingClientRect();
-            const w = Math.max(320, Math.round(rect.width || 900));
-
-            const fbVideoDiv = document.createElement('div');
-            fbVideoDiv.className = 'fb-video';
-            fbVideoDiv.id = 'hsFbVideoWidget';
-            fbVideoDiv.setAttribute('data-href', canonicalUrl);
-            fbVideoDiv.setAttribute('data-width', String(w));
-            fbVideoDiv.setAttribute('data-show-text', 'false');
-            fbVideoDiv.setAttribute('data-autoplay', 'true');
-            fbVideoDiv.setAttribute('data-allowfullscreen', 'true');
-            fbVideoDiv.style.width = '100%';
-            fbVideoDiv.style.height = '100%';
-            fbVideoDiv.style.pointerEvents = 'none';
-            ytPlayerHost.appendChild(fbVideoDiv);
-
-            const ensureFbSdkLoaded = () => {
-                if (!document.getElementById('facebook-jssdk')) {
-                    const js = document.createElement('script');
-                    js.id = 'facebook-jssdk';
-                    js.async = true;
-                    js.defer = true;
-                    js.crossOrigin = 'anonymous';
-                    js.src = 'https://connect.facebook.net/en_US/sdk.js';
-                    document.head.appendChild(js);
-                }
-            };
-
-            const parseFbWidget = () => {
-                if (!isFacebookActive || pendingFacebookUrl !== canonicalUrl) return;
-                if (window.FB && window.FB.XFBML) {
-                    try {
-                        window.FB.XFBML.parse(ytPlayerHost, () => {
-                            const ifr = ytPlayerHost.querySelector('iframe');
-                            if (ifr) {
-                                ifr.style.pointerEvents = 'none';
-                                ifr.setAttribute('tabindex', '-1');
-                            }
-                            syncYouTubeFullscreenSize();
-                        });
-                    } catch (e) {
-                        renderFallbackFacebookIframe(canonicalUrl);
-                    }
-                } else {
-                    ensureFbSdkLoaded();
-                    let attempts = 0;
-                    const waitSdk = setInterval(() => {
-                        attempts++;
-                        if (!isFacebookActive || pendingFacebookUrl !== canonicalUrl) {
-                            clearInterval(waitSdk);
-                            return;
-                        }
-                        if (window.FB && window.FB.XFBML) {
-                            clearInterval(waitSdk);
-                            parseFbWidget();
-                        } else if (attempts >= 12) {
-                            clearInterval(waitSdk);
-                            renderFallbackFacebookIframe(canonicalUrl);
-                        }
-                    }, 250);
-                }
-            };
-
-            parseFbWidget();
-            syncYouTubeFullscreenSize();
-        }
-
-        function stopFacebookPlayer() {
-            stopFacebookProgressTimer();
-            pendingFacebookUrl = null;
-            fbApiPlayer = null;
-            isFacebookActive = false;
-            isFacebookPaused = false;
-            isFacebookEnded = false;
-            isFacebookMutedState = false;
-            fbAutoNextTriggered = false;
         }
 
         function disableYouTubeCaptions(player) {
@@ -2018,13 +1847,13 @@
         }
 
         function stopYouTubePlayer() {
-            stopFacebookPlayer();
             if (videoContainer) {
                 videoContainer.classList.remove('yt-active');
                 videoContainer.classList.remove('yt-controls-settled');
                 videoContainer.classList.remove('yt-fullscreen-mode');
                 videoContainer.classList.remove('yt-pseudo-fs');
             }
+            if (fbFsControls) fbFsControls.classList.remove('fb-visible');
             if (touchCatcher) touchCatcher.style.zIndex = '32';
             isScrubbingSeekBar = false;
             ytAutoNextTriggeredForCurrentVideo = false;
@@ -2042,6 +1871,9 @@
             isYouTubeActive = false;
             isYouTubePaused = false;
             isYouTubeEnded = false;
+            isFacebookActive = false;
+            isFacebookPaused = false;
+            activeFacebookEmbedUrl = '';
 
             if (ytApiPlayer) {
                 try {
@@ -3179,26 +3011,22 @@
                 return;
             }
 
-            /* FACEBOOK VIDEO EMBED HANDLER (100% TOUCH SHIELDED + FULL CUSTOM CONTROLS) */
-            const fbCanonicalUrl = extractFacebookCanonicalUrl(url);
-            if (fbCanonicalUrl) {
+            /* FACEBOOK VIDEO EMBED HANDLER */
+            const fbEmbedUrl = getFacebookEmbedUrl(url);
+            if (fbEmbedUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-brands fa-facebook" style="color: #1877f2; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
-                if (touchCatcher) {
-                    touchCatcher.style.display = 'block';
-                    touchCatcher.style.zIndex = '32';
-                    touchCatcher.style.pointerEvents = 'auto';
-                }
-
+                if (touchCatcher) touchCatcher.style.display = 'none';
                 isFacebookActive = true;
                 isFacebookPaused = false;
-                isFacebookEnded = false;
-                if (videoContainer) videoContainer.classList.add('yt-active');
+                activeFacebookEmbedUrl = fbEmbedUrl;
                 playPauseIcon.className = "fa-solid fa-pause";
                 playPauseText.innerText = "Pause";
                 overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-
-                mountFacebookPlayer(fbCanonicalUrl);
+                if (fbFsControls) fbFsControls.classList.add('fb-visible');
+                ytPlayerHost.innerHTML = `<iframe src="${fbEmbedUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
+                ytPlayerHost.classList.add('active', 'fb-mode');
+                syncYouTubeFullscreenSize();
                 return;
             }
 
@@ -3658,18 +3486,6 @@
         }
 
         function updateProgressUI() {
-            if (isFacebookActive && fbApiPlayer) {
-                try {
-                    const dur = fbApiPlayer.getDuration();
-                    const cur = fbApiPlayer.getCurrentPosition();
-                    if (!dur || isNaN(dur) || dur <= 0) return;
-                    if (!isScrubbingSeekBar) {
-                        overlaySeekBar.value = Math.max(0, Math.min(100, (cur / dur) * 100));
-                    }
-                    overlayTime.innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
-                } catch (e) {}
-                return;
-            }
             if (isYouTubeActive) {
                 let dur = 0;
                 let cur = 0;
@@ -3708,22 +3524,6 @@
         function safeSeek(seconds, event) {
             if (event) event.stopPropagation();
             hideEndScreenOverlay();
-
-            if (isFacebookActive) {
-                if (fbApiPlayer) {
-                    try {
-                        const dur = fbApiPlayer.getDuration() || 0;
-                        const cur = fbApiPlayer.getCurrentPosition() || 0;
-                        let newTime = cur + seconds;
-                        if (dur > 0) newTime = Math.min(newTime, dur);
-                        newTime = Math.max(0, newTime);
-                        fbApiPlayer.seek(newTime);
-                        updateProgressUI();
-                    } catch (e) {}
-                }
-                showOverlay(1000);
-                return;
-            }
 
             if (isYouTubeActive) {
                 const dur = (ytApiPlayer && typeof ytApiPlayer.getDuration === 'function' && ytApiPlayer.getDuration() > 0)
@@ -3766,7 +3566,7 @@
                 touchCatcher.style.zIndex = '24';
             }
             clearTimeout(overlayTimer);
-            const isPausedNow = isFacebookActive ? isFacebookPaused : (isYouTubeActive ? isYouTubePaused : video.paused);
+            const isPausedNow = isYouTubeActive ? isYouTubePaused : video.paused;
             if (!isPausedNow) {
                 overlayTimer = setTimeout(() => { hideOverlay(); }, autoHideMs);
             }
@@ -3816,20 +3616,6 @@
 
         function applySeekFromBar() {
             const pct = parseFloat(overlaySeekBar.value) || 0;
-            if (isFacebookActive) {
-                if (fbApiPlayer) {
-                    try {
-                        const dur = fbApiPlayer.getDuration() || 0;
-                        if (dur > 0) {
-                            const seekSec = (pct / 100) * dur;
-                            fbApiPlayer.seek(seekSec);
-                            overlayTime.innerText = `${formatTime(seekSec)} / ${formatTime(dur)}`;
-                        }
-                    } catch (e) {}
-                }
-                showOverlay(1000);
-                return;
-            }
             if (isYouTubeActive) {
                 const dur = (ytApiPlayer && typeof ytApiPlayer.getDuration === 'function' && ytApiPlayer.getDuration() > 0)
                     ? ytApiPlayer.getDuration()
@@ -3889,23 +3675,6 @@
 
         function toggleMute(event) {
             if (event) event.stopPropagation();
-            if (isFacebookActive) {
-                let currentlyMuted = isFacebookMutedState;
-                if (fbApiPlayer && typeof fbApiPlayer.isMuted === 'function') {
-                    try { currentlyMuted = Boolean(fbApiPlayer.isMuted()); } catch (e) {}
-                }
-                if (currentlyMuted) {
-                    try { if (fbApiPlayer) fbApiPlayer.unmute(); } catch (e) {}
-                    isFacebookMutedState = false;
-                    overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-                } else {
-                    try { if (fbApiPlayer) fbApiPlayer.mute(); } catch (e) {}
-                    isFacebookMutedState = true;
-                    overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-                }
-                showOverlay(1000);
-                return;
-            }
             if (isYouTubeActive) {
                 let currentlyMuted = isYouTubeMutedState;
                 if (ytApiPlayer && typeof ytApiPlayer.isMuted === 'function') {
@@ -3941,48 +3710,46 @@
 
         function togglePausePlay(event) {
             if (event) event.stopPropagation();
+
+            /* FACEBOOK PAUSE / PLAY HANDLER */
+            if (isFacebookActive && ytPlayerHost) {
+                const fbIframe = ytPlayerHost.querySelector('iframe');
+                if (!isFacebookPaused) {
+                    if (fbIframe) {
+                        try {
+                            fbIframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+                            fbIframe.contentWindow.postMessage('{"method":"pause"}', '*');
+                        } catch (e) {}
+                        fbIframe.src = 'about:blank';
+                    }
+                    isFacebookPaused = true;
+                    playPauseIcon.className = "fa-solid fa-play";
+                    playPauseText.innerText = "Play";
+                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                } else {
+                    if (fbIframe && activeFacebookEmbedUrl) {
+                        fbIframe.src = activeFacebookEmbedUrl;
+                    } else if (activeFacebookEmbedUrl) {
+                        ytPlayerHost.innerHTML = `<iframe src="${activeFacebookEmbedUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
+                        syncYouTubeFullscreenSize();
+                    }
+                    isFacebookPaused = false;
+                    playPauseIcon.className = "fa-solid fa-pause";
+                    playPauseText.innerText = "Pause";
+                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                }
+                return;
+            }
+
             const hasActiveStream = Boolean(
-                isFacebookActive ||
                 isYouTubeActive ||
+                isFacebookActive ||
                 activePlayUrl ||
                 video.currentSrc ||
                 video.src ||
                 (savedChannels.length > 0 && currentPlayingIndex !== -1)
             );
             if (!hasActiveStream) return;
-
-            if (isFacebookActive) {
-                if (isFacebookEnded) {
-                    hideEndScreenOverlay();
-                    isFacebookEnded = false;
-                    isFacebookPaused = false;
-                    fbAutoNextTriggered = false;
-                    try {
-                        if (fbApiPlayer) { fbApiPlayer.seek(0); fbApiPlayer.play(); }
-                    } catch (e) {}
-                    playPauseIcon.className = "fa-solid fa-pause";
-                    playPauseText.innerText = "Pause";
-                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                    showOverlay(1000);
-                    return;
-                }
-                if (isFacebookPaused) {
-                    try { if (fbApiPlayer) fbApiPlayer.play(); } catch (e) {}
-                    isFacebookPaused = false;
-                    playPauseIcon.className = "fa-solid fa-pause";
-                    playPauseText.innerText = "Pause";
-                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                    showOverlay(1000);
-                } else {
-                    try { if (fbApiPlayer) fbApiPlayer.pause(); } catch (e) {}
-                    isFacebookPaused = true;
-                    playPauseIcon.className = "fa-solid fa-play";
-                    playPauseText.innerText = "Play";
-                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                    showOverlay(1000);
-                }
-                return;
-            }
 
             if (isYouTubeActive) {
                 if (isYouTubeEnded) {
@@ -4075,6 +3842,13 @@
 
         function playNextChannel() {
             if (savedChannels.length === 0) return;
+            if (isFacebookActive && currentPlayingIndex !== -1) {
+                const { nextIndex } = getCategoryNeighbors();
+                if (nextIndex !== -1) {
+                    playChannelByIndex(nextIndex);
+                    return;
+                }
+            }
             let nextIndex = currentPlayingIndex + 1;
             if (nextIndex >= savedChannels.length) nextIndex = 0;
             playChannelByIndex(nextIndex);
@@ -4082,6 +3856,13 @@
 
         function playPrevChannel() {
             if (savedChannels.length === 0) return;
+            if (isFacebookActive && currentPlayingIndex !== -1) {
+                const { prevIndex } = getCategoryNeighbors();
+                if (prevIndex !== -1) {
+                    playChannelByIndex(prevIndex);
+                    return;
+                }
+            }
             let prevIndex = currentPlayingIndex - 1;
             if (prevIndex < 0) prevIndex = savedChannels.length - 1;
             playChannelByIndex(prevIndex);
@@ -4136,7 +3917,7 @@
             if (!nativeFs && !isYtPseudoFullScreen) {
                 if (isSmartTvDevice()) {
                     enterYouTubePseudoFS();
-                    showOverlay(1000);
+                    if (!isFacebookActive) showOverlay(1000);
                     return;
                 }
                 const reqFs = videoContainer.requestFullscreen || videoContainer.webkitRequestFullscreen || videoContainer.msRequestFullscreen;
@@ -4178,7 +3959,7 @@
                 }
                 syncYouTubeFullscreenSize();
             }
-            showOverlay(1000);
+            if (!isFacebookActive) showOverlay(1000);
         }
 
         function toggleFullScreen(event) {
@@ -4224,7 +4005,7 @@
                     ifr.setAttribute('width', String(w));
                     ifr.setAttribute('height', String(h));
                 }
-                if (ytApiPlayer && typeof ytApiPlayer.setSize === 'function') {
+                if (isYouTubeActive && ytApiPlayer && typeof ytApiPlayer.setSize === 'function') {
                     try { ytApiPlayer.setSize(w, h); } catch (e) {}
                 }
             } else {
@@ -4245,7 +4026,7 @@
                     const h = Math.max(1, Math.round(rect.height || 506));
                     ifr.setAttribute('width', String(w));
                     ifr.setAttribute('height', String(h));
-                    if (ytApiPlayer && typeof ytApiPlayer.setSize === 'function') {
+                    if (isYouTubeActive && ytApiPlayer && typeof ytApiPlayer.setSize === 'function') {
                         try { ytApiPlayer.setSize(w, h); } catch (e) {}
                     }
                 }
@@ -4260,6 +4041,7 @@
             }
             if (!isFullScreen) {
                 videoContainer.classList.remove('yt-fullscreen-mode');
+                resetPinchZoom();
                 unlockOrientation();
                 if (seekInterval) { clearInterval(seekInterval); seekInterval = null; }
                 holdMultiplier = 0;
@@ -4330,16 +4112,7 @@
 
                 if (event.key === '+' || event.key === '=' || event.key === 'F3') {
                     event.preventDefault();
-                    if (isFacebookActive) {
-                        const baseVol = (fbApiPlayer && typeof fbApiPlayer.getVolume === 'function') ? (fbApiPlayer.getVolume() || 0) : fbVolumeLevel;
-                        const nv = Math.min(1, baseVol + 0.05);
-                        fbVolumeLevel = nv;
-                        try {
-                            if (fbApiPlayer) { fbApiPlayer.unmute(); fbApiPlayer.setVolume(nv); }
-                        } catch (e) {}
-                        isFacebookMutedState = nv === 0;
-                        overlayMuteBtn.innerHTML = nv === 0 ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
-                    } else if (isYouTubeActive) {
+                    if (isYouTubeActive) {
                         const baseVol = (ytApiPlayer && typeof ytApiPlayer.getVolume === 'function') ? (ytApiPlayer.getVolume() || 0) : ytReportedVolume;
                         const nv = Math.min(100, baseVol + 5);
                         ytReportedVolume = nv;
@@ -4361,16 +4134,7 @@
                 }
                 if (event.key === '-' || event.key === '_' || event.key === 'F2') {
                     event.preventDefault();
-                    if (isFacebookActive) {
-                        const baseVol = (fbApiPlayer && typeof fbApiPlayer.getVolume === 'function') ? (fbApiPlayer.getVolume() || 0) : fbVolumeLevel;
-                        const nv = Math.max(0, baseVol - 0.05);
-                        fbVolumeLevel = nv;
-                        try {
-                            if (fbApiPlayer) fbApiPlayer.setVolume(nv);
-                        } catch (e) {}
-                        isFacebookMutedState = nv === 0;
-                        overlayMuteBtn.innerHTML = nv === 0 ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
-                    } else if (isYouTubeActive) {
+                    if (isYouTubeActive) {
                         const baseVol = (ytApiPlayer && typeof ytApiPlayer.getVolume === 'function') ? (ytApiPlayer.getVolume() || 0) : ytReportedVolume;
                         const nv = Math.max(0, baseVol - 5);
                         ytReportedVolume = nv;
@@ -4445,21 +4209,6 @@
         document.addEventListener('wheel', function(event) {
             if (checkIsActuallyFullScreen() || videoContainer.contains(event.target)) {
                 event.preventDefault();
-                if (isFacebookActive) {
-                    let v = (fbApiPlayer && typeof fbApiPlayer.getVolume === 'function')
-                        ? (fbApiPlayer.getVolume() || 0)
-                        : fbVolumeLevel;
-                    if (event.deltaY < 0) v = Math.min(1, v + 0.05);
-                    else if (event.deltaY > 0) v = Math.max(0, v - 0.05);
-                    fbVolumeLevel = v;
-                    isFacebookMutedState = v === 0;
-                    try {
-                        if (v > 0 && fbApiPlayer) fbApiPlayer.unmute();
-                        if (fbApiPlayer) fbApiPlayer.setVolume(v);
-                    } catch (e) {}
-                    overlayMuteBtn.innerHTML = v === 0 ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
-                    return;
-                }
                 if (isYouTubeActive) {
                     let v = (ytApiPlayer && typeof ytApiPlayer.getVolume === 'function')
                         ? (ytApiPlayer.getVolume() || 0)
