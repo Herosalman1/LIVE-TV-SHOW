@@ -10,10 +10,12 @@
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://s.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://googlevideo.com" crossorigin>
+    <link rel="preconnect" href="https://www.facebook.com" crossorigin>
     <link rel="dns-prefetch" href="https://www.youtube.com">
     <link rel="dns-prefetch" href="https://i.ytimg.com">
     <link rel="dns-prefetch" href="https://s.ytimg.com">
     <link rel="dns-prefetch" href="https://googlevideo.com">
+    <link rel="dns-prefetch" href="https://www.facebook.com">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://www.youtube.com/iframe_api" async></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
@@ -115,7 +117,7 @@
         }
 
         /* =========================================================
-           1. CLASSIC PERSONAL STREAM FULLSCREEN (index_2.html exact)
+           1. CLASSIC PERSONAL STREAM FULLSCREEN
            ========================================================= */
         .video-container:-webkit-full-screen { max-width: 100% !important; max-height: 100% !important; width: 100vw !important; height: 100vh !important; padding-bottom: 0 !important; border-radius: 0 !important; margin: 0 !important; }
         .video-container:-moz-full-screen { max-width: 100% !important; max-height: 100% !important; width: 100vw !important; height: 100vh !important; padding-bottom: 0 !important; border-radius: 0 !important; margin: 0 !important; }
@@ -139,7 +141,7 @@
         video::-webkit-media-controls-enclosure { display: none !important; }
 
         /* =========================================================
-           2. SEPARATE YOUTUBE PLAYER & FULLSCREEN SYSTEM (TV + Mobile)
+           2. SEPARATE YOUTUBE & FACEBOOK EMBED PLAYER SYSTEM
            ========================================================= */
         .yt-player-frame {
             position: absolute;
@@ -166,11 +168,12 @@
             pointer-events: none !important;
         }
         .yt-player-frame.tvivu-mode,
-        .yt-player-frame.tvivu-mode iframe {
+        .yt-player-frame.tvivu-mode iframe,
+        .yt-player-frame.fb-mode,
+        .yt-player-frame.fb-mode iframe {
             pointer-events: auto !important;
             z-index: 40;
         }
-        /* Dedicated YouTube fullscreen mode so TV fits 100vw x 100vh without shrinking in center */
         .video-container.yt-pseudo-fs {
             position: fixed !important;
             inset: 0 !important;
@@ -421,7 +424,6 @@
         .channel-name { font-weight: 500; font-size: 11.5px; color: var(--text-muted); flex: 1 1 auto; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; min-width: 0; max-width: 100%; }
         .channel-name i { color: var(--accent-red); margin-right: 5px; }
 
-        /* Exact same spacing as header-brand TV icon (margin-right: 12px) so Smart TVs never stick Badge & PLAY together */
         .item-right-actions {
             display: flex;
             align-items: center;
@@ -1593,6 +1595,21 @@
             return null;
         }
 
+        /* =========================================================
+           FACEBOOK VIDEO EMBED PARSER (Videos, Reels, Watch, fb.watch)
+           ========================================================= */
+        function getFacebookEmbedUrl(url) {
+            if (!url || typeof url !== 'string') return null;
+            const trimmed = url.trim();
+            if (/facebook\.com\/plugins\/video\.php/i.test(trimmed)) {
+                return trimmed;
+            }
+            if (/^https?:\/\/(?:www\.|m\.|mbasic\.|web\.)?(?:facebook\.com|fb\.watch)\//i.test(trimmed)) {
+                return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}&show_text=false&autoplay=true&allowfullscreen=true`;
+            }
+            return null;
+        }
+
         function disableYouTubeCaptions(player) {
             if (!player) return;
             try { player.unloadModule('captions'); } catch (e) {}
@@ -1818,7 +1835,8 @@
                 ytPlayerHost.style.left = '';
                 ytPlayerHost.style.width = '';
                 ytPlayerHost.style.height = '';
-                ytPlayerHost.classList.remove('active');
+                ytPlayerHost.style.pointerEvents = '';
+                ytPlayerHost.classList.remove('active', 'tvivu-mode', 'fb-mode');
             }
 
             video.style.display = 'block';
@@ -1924,16 +1942,6 @@
             if (!activePlayUrl || hlsInstance) return;
             if (!video.getAttribute('src')) return;
             triggerError();
-        });
-        video.addEventListener('timeupdate', () => {
-            if (activePlayUrl && video.currentTime > 0 && !video.paused) {
-                clearAllPopups();
-            }
-        });
-        video.addEventListener('error', () => {
-            if (!activePlayUrl || hlsInstance) return;
-            if (!video.getAttribute('src')) return;
-            showPleaseWaitState();
         });
 
         async function loadChannelsData() {
@@ -2922,7 +2930,7 @@
             hideOverlay();
             hideEndScreenOverlay();
 
-         if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode');
+            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode');
 
             if (typeof url === 'string' && /tvivu\.com\/(watch|embed)\//i.test(url)) {
                 const embedUrl = url.replace('/watch/', '/embed/');
@@ -2932,7 +2940,18 @@
                 ytPlayerHost.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>`;
                 ytPlayerHost.classList.add('active', 'tvivu-mode');
                 return;
-            }   
+            }
+
+            /* FACEBOOK VIDEO EMBED HANDLER */
+            const fbEmbedUrl = getFacebookEmbedUrl(url);
+            if (fbEmbedUrl) {
+                nowPlayingText.innerHTML = `<i class="fa-brands fa-facebook" style="color: #1877f2; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                ytPlayerHost.innerHTML = `<iframe src="${fbEmbedUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
+                ytPlayerHost.classList.add('active', 'fb-mode');
+                return;
+            }
 
             const ytId = extractYouTubeId(url);
             if (ytId) {
@@ -3000,7 +3019,6 @@
                                 video { width: 100%; height: 100%; object-fit: fill; outline: none; background: #000; pointer-events: none; }
                                 video::-webkit-media-controls { display: none !important; }
                                 
-                                /* VIP POPUP TIMER & PLEASE WAIT */
                                 .stream-timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: transparent; color: #ffffff; text-align: center; font-weight: 500; font-size: 14px; z-index: 50; display: none; letter-spacing: 2px; font-family: 'Poppins', sans-serif; text-shadow: 0 4px 15px rgba(0,0,0,0.9); white-space: nowrap;}
                                 .error-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #ff4d4f; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 60; font-size: 24px; font-weight: 800; letter-spacing: 1px; font-family: 'Poppins', sans-serif; text-align: center; padding: 20px;}
                                 .error-overlay i { font-size: 55px; margin-bottom: 15px; text-shadow: 0 0 15px rgba(229, 9, 20, 0.5); }
@@ -3211,7 +3229,6 @@
                                             event.preventDefault();
                                         }
                                         
-                                        // TV REMOTE & KEYBOARD PLAY/PAUSE (Space, MediaPlayPause, Enter, Select)
                                         const k = event.key || '';
                                         const c = event.code || '';
                                         const kc = event.keyCode || 0;
@@ -3222,7 +3239,6 @@
                                             return;
                                         }
                                         
-                                        // VOLUME CONTROL: + / - / F2 / F3
                                         if (event.key === '+' || event.key === '=' || event.key === 'F3') {
                                             event.preventDefault();
                                             video.volume = Math.min(1, video.volume + 0.05);
@@ -3730,9 +3746,7 @@
         }
 
         /* =========================================================
-           SEPARATE FULLSCREEN CONTROLLERS:
-           1) togglePersonalFullScreen() -> exact index_2.html logic
-           2) toggleYouTubeFullScreen()  -> dedicated YT TV/Mobile logic
+           SEPARATE FULLSCREEN CONTROLLERS
            ========================================================= */
         let isYtPseudoFullScreen = false;
 
