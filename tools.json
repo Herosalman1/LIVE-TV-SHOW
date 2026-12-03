@@ -1884,13 +1884,13 @@
   },
   {
     "name": "Blind Game (2026)",
-    "url": "https://archive.org/serve/sijjhub-media-2942041982-1794654945/Blind_Game_Bollywood_Hindi_Movie_2026_480p_2942041982.ia.mp4",
+    "url": "https://img1.fcxmb.com/hls_mps/377c084eaf984c0241dc1b1efca55a8df078e639/720/index_266.m3u8?Expires=1796322734&KeyName=Signature&Signature=ymV9yYtvb3I-Aqx1bBTV4SreWBUyNudwWhLjIf7fGv-itbHakgQqE2XZhnOLeKKIqxEbsabXPmO8Oslq4TEIDw==",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 9,
     "badge": "NEW",
     "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
+    "badgeColor": "#ffffff",
+    "pinOrder": 9
   },
   {
     "name": "Ranabaali (2026)",
@@ -4807,12 +4807,24 @@
   },
   {
     "name": "Journey To The West (2013)",
-    "url": "https://archive.org/serve/journey-to-the-west-2013-hd-012347/Journey%20to%20the%20West%202013.mp4",
+    "url": "https://youtu.be/RsFNEazqDo4?si=SnMcgFT3LsvF92ZK",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
+  },
+  {
+    "name": "MUMMY RETURNS",
+    "url": "https://youtu.be/A8DL3owLvyc?si=2qd0_HCdMA20YtNP",
+    "category": "ADVENTURE MOVIES",
+    "streamType": "offline"
+  },
+  {
+    "name": "Mummy's Treasure (2022)",
+    "url": "https://youtu.be/RHL1G6XauaU?si=LSrllX7zD6rf7gi3",
+    "category": "ADVENTURE MOVIES",
+    "streamType": "offline"
   },
   {
     "name": "Naksha (2006)",
@@ -4825,7 +4837,7 @@
   },
   {
     "name": "T-M Tomb of the Dragon Emperor (2008)",
-    "url": "https://archive.org/serve/the-mummy-tomb-of-the-dragon-emperor-2008-HD/The%20Mummy_%20Tomb%20of%20the%20Dragon%20Emperor%202008.mp4",
+    "url": "https://beta.cno.to/screen/pl/movie/1735/aHR0cHM6Ly92Lmx1bWVuYm94LnRvcC92L2JlYjYyNjRmZGI4YWI3ZGI3YmNlMTJlMy8zODQweDIxNjAvaW5kZXgubTN1OA.m3u8?g=tpkv6n.prUJO6EbKiuh.ra49eKgggHB2NiDL",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
@@ -4843,7 +4855,7 @@
   },
   {
     "name": "The Monkey King 1 (2014)",
-    "url": "https://archive.org/serve/the-monkey-king-2014-hd-012349/The%20Monkey%20King%202014.mp4",
+    "url": "https://youtu.be/7ALZ2r_d1CM?si=sORNRW3vbM-1LogU",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
@@ -4870,7 +4882,7 @@
   },
   {
     "name": "The Mummy (1999)",
-    "url": "https://ia600406.us.archive.org/30/items/the-mummy-1999-720p-2026/The.Mummy.1999.720p.BluRay.English.Hindi.DD.5.1.x264.ESubs.mp4",
+    "url": "https://beta.cno.to/screen/pl/movie/564/aHR0cHM6Ly92Lmx1bWVuYm94LnRvcC92L2YyY2ZmYTU0YzRjOWZmOWRiNjA1ODNmZS8zODMyeDE2MjgvaW5kZXgubTN1OA.m3u8?g=tpkv6n.prUJO6EbKiuh.ra49eKgggHB2NiDL",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
@@ -4879,7 +4891,7 @@
   },
   {
     "name": "The Mummy (2017)",
-    "url": "https://archive.org/serve/the-mummy-2017-HD/The%20Mummy%202017.mp4",
+    "url": "https://beta.cno.to/screen/pl/movie/282035/aHR0cHM6Ly92Lmx1bWVuYm94LnRvcC92LzAyN2M5ZGU5ZjM5ZjdjZGQ0Y2FhYThlNC8zODQweDE2MDAvaW5kZXgubTN1OA.m3u8?g=tpkv6n.prUJO6EbKiuh.ra49eKgggHB2NiDL",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
@@ -4887,8 +4899,14 @@
     "badgeColor": "#ffffff"
   },
   {
+    "name": "THE MUMMY AWAKENS (2026)",
+    "url": "https://youtu.be/R40rjX0pVmM?si=yxMkJi2ANz5MkV6L",
+    "category": "ADVENTURE MOVIES",
+    "streamType": "offline"
+  },
+  {
     "name": "The Mummy Returns (2001)",
-    "url": "https://archive.org/serve/the-mummy-returns-2001-2026/The%20Mummy%20Return%202001.mp4",
+    "url": "https://beta.cno.to/screen/pl/movie/1734/aHR0cHM6Ly92Lmx1bWVuYm94LnRvcC92Lzc1OGUzNmY0ZTZmZmQ0YmY1YWE3M2I1Yi8xNjkyeDcyMC9pbmRleC5tM3U4.m3u8?g=tpkv6n.prUJO6EbKiuh.ra49eKgggHB2NiDL",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
