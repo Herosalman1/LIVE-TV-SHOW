@@ -1803,14 +1803,34 @@
     "streamType": "live"
   },
   {
-    "name": "Eetha (2026)",
-    "url": "https://lizer123.site/stream/bTN1OC80MS8wZWQ5OWNlNzIzMzhhYjJjNzg1MzUzNmRkMTdiOGU1ZC8zNjBwLzM2MHAubTN1OD9pZD0=",
+    "name": "Maatrubhumi (2026)",
+    "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
     "pinOrder": 1
+  },
+  {
+    "name": "EETHA 2026 HD",
+    "url": "https://s12-s501740.s1q2105.com/hls/eET14PpTWpzF4kdTTSKu7sfd5rtW4Fix/index_1920x800.m3u8",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff",
+    "pinOrder": 2
+  },
+  {
+    "name": "EETHA (2026)",
+    "url": "https://lizer123.site/stream/bTN1OC80MS8wZWQ5OWNlNzIzMzhhYjJjNzg1MzUzNmRkMTdiOGU1ZC8zNjBwLzM2MHAubTN1OD9pZD0=",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff",
+    "pinOrder": 3
   },
   {
     "name": "Gunmaaster G9 (2026)",
@@ -1820,7 +1840,7 @@
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 2
+    "pinOrder": 4
   },
   {
     "name": "Yeh Prem Mol Liya (2026)",
@@ -1830,7 +1850,7 @@
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 3
+    "pinOrder": 5
   },
   {
     "name": "Kaali Kheti (2026)",
@@ -1840,14 +1860,14 @@
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 4
+    "pinOrder": 6
   },
   {
     "name": "Alpha (2026)",
     "url": "https://ia903203.us.archive.org/8/items/alpha-hindi-2k/Alpha%20%28%20Hindi%202k%20%29.ia.mp4",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 5,
+    "pinOrder": 7,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1857,7 +1877,7 @@
     "url": "https://ia800505.us.archive.org/27/items/bhooth-bangla-hindi-1080-p/Bhooth%20Bangla%20%5BHindi%5D-1080P.mp4",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 6,
+    "pinOrder": 8,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1867,7 +1887,7 @@
     "url": "https://archive.org/download/the-vvaan-force-of-the-forrest-2026-hindi/The%20Vvaan%20Force%20of%20the%20Forrest%202026%20Hindi.mp4",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 7,
+    "pinOrder": 9,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1877,7 +1897,7 @@
     "url": "https://s3.streamflixserver.site/movies/2026/Mirzapur-The%20Movie.mkv",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 8,
+    "pinOrder": 10,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1890,7 +1910,7 @@
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 9
+    "pinOrder": 11
   },
   {
     "name": "Blind Game (2026)",
@@ -1900,14 +1920,14 @@
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 10
+    "pinOrder": 12
   },
   {
     "name": "Ranabaali (2026)",
     "url": "https://lizer123.site/getm3u8/G2EFVC3J?ext=.m3u8",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 11,
+    "pinOrder": 13,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1917,7 +1937,7 @@
     "url": "https://lizer123.site/getm3u8/TENZDP7R?ext=.m3u8",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 12,
+    "pinOrder": 14,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1927,7 +1947,7 @@
     "url": "https://ia601907.us.archive.org/17/items/hai-jawani-toh-ishq-hona-hai-2026-hindi-hd-zee-5-480p-1vegamovies.tw/Hai%20Jawani%20Toh%20Ishq%20Hona%20Hai%20%282026%29%20Hindi%20HD%20Zee5%20480p-1vegamovies.tw.mp4",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 13,
+    "pinOrder": 15,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1940,14 +1960,14 @@
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 14
+    "pinOrder": 16
   },
   {
     "name": "Immortal (2026)",
     "url": "https://s2.streamflixserver.site/movies/2026/Immortal2026.mkv",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 15,
+    "pinOrder": 17,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -1957,7 +1977,7 @@
     "url": "https://archive.org/serve/sijjhub-media-2989394487-1794610183/Hanuman_Ansh_Bollywood_Hindi_Movie_HQCam_FilmyFly_2026_Bollywood_South_Hindi_Movies_And_2026_720p_2989394487.ia.mp4",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 16,
+    "pinOrder": 18,
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
@@ -2441,7 +2461,7 @@
     "pinOrder": 1
   },
   {
-    "name": "Maatrubhumi (2026)",
+    "name": "Love & War (2027)",
     "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "UP COMING MOVIE'S 2026-27",
     "streamType": "offline",
@@ -2451,16 +2471,6 @@
     "pinOrder": 2
   },
   {
-    "name": "Love & War (2027)",
-    "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
-    "category": "UP COMING MOVIE'S 2026-27",
-    "streamType": "offline",
-    "badge": "NEW",
-    "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff",
-    "pinOrder": 3
-  },
-  {
     "name": "Hero Ki Horrorine (2027)",
     "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "UP COMING MOVIE'S 2026-27",
@@ -2468,7 +2478,7 @@
     "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 4
+    "pinOrder": 3
   },
   {
     "name": "Cosmic Samson (2026)",
