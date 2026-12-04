@@ -4827,19 +4827,28 @@
     "name": "Monster King",
     "url": "https://youtu.be/yWzjAVF4du4?si=GeTI2vl5iwEirLpj",
     "category": "ADVENTURE MOVIES",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "MUMMY RETURNS",
     "url": "https://youtu.be/A8DL3owLvyc?si=2qd0_HCdMA20YtNP",
     "category": "ADVENTURE MOVIES",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Mummy's Treasure (2022)",
     "url": "https://youtu.be/RHL1G6XauaU?si=LSrllX7zD6rf7gi3",
     "category": "ADVENTURE MOVIES",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Naksha (2006)",
@@ -4908,7 +4917,10 @@
     "name": "THE MUMMY AWAKENS (2026)",
     "url": "https://youtu.be/R40rjX0pVmM?si=yxMkJi2ANz5MkV6L",
     "category": "ADVENTURE MOVIES",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "The Mummy Returns (2001)",
@@ -10019,7 +10031,7 @@
   },
   {
     "name": "Jumanji: The Next Level (2019)",
-    "url": "https://archive.org/serve/sijjhub-media-8310290292-1794717586/Jumanji_The_Next_Level_2019_480p_8310290292.ia.mp4",
+    "url": "https://www.youtube.com/watch?v=Cl9zLHqm0Tc&t=2422s",
     "category": "JUMAN-JI 2017 TO 2019",
     "streamType": "offline",
     "badge": "OLD",
