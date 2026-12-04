@@ -1914,7 +1914,7 @@
   },
   {
     "name": "Blind Game (2026)",
-    "url": "https://img1.fcxmb.com/hls_mps/377c084eaf984c0241dc1b1efca55a8df078e639/720/index_266.m3u8?Expires=1796322734&KeyName=Signature&Signature=ymV9yYtvb3I-Aqx1bBTV4SreWBUyNudwWhLjIf7fGv-itbHakgQqE2XZhnOLeKKIqxEbsabXPmO8Oslq4TEIDw==",
+    "url": "https://playdrive.vip/e/AQGQbTAAAmzyiw",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "NEW",
@@ -1924,23 +1924,23 @@
   },
   {
     "name": "Ranabaali (2026)",
-    "url": "https://lizer123.site/getm3u8/G2EFVC3J?ext=.m3u8",
+    "url": "https://lizer123.site/stream/bTN1OC80MS9hYmEzNzkxNWM5MzQxN2JmYTlkOTJkZDIzYTM4NzcxZS8xMDgwcC8xMDgwcC5tM3U4P2lkPQ==",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 13,
     "badge": "NEW",
     "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
+    "badgeColor": "#ffffff",
+    "pinOrder": 13
   },
   {
     "name": "O M Operation Mole (2026)",
-    "url": "https://lizer123.site/getm3u8/TENZDP7R?ext=.m3u8",
+    "url": "https://lizer123.site/stream/bTN1OC80MS9lZmZkNmU5Y2QzZjBiNWJjZTg4MTA3YjRjYmNkNGE4Yi8xMDgwcC8xMDgwcC5tM3U4P2lkPQ==",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
-    "pinOrder": 14,
     "badge": "NEW",
     "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
+    "badgeColor": "#ffffff",
+    "pinOrder": 14
   },
   {
     "name": "Hai Jawani Toh Ishq Hona Hai (2026)",
@@ -10611,6 +10611,42 @@
     "name": "EPISODE : 8",
     "url": "https://hdstream4u.com/embed/kv85wxgkch2i",
     "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 1",
+    "url": "https://hdplay4u.tv/series/tt35933285/s-01/ep-01",
+    "category": "O SAATHI RE SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 2",
+    "url": "https://hdplay4u.tv/series/tt35933285/s-01/ep-02",
+    "category": "O SAATHI RE SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 3",
+    "url": "https://hdplay4u.tv/series/tt35933285/s-01/ep-03",
+    "category": "O SAATHI RE SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 4",
+    "url": "https://hdplay4u.tv/series/tt35933285/s-01/ep-04",
+    "category": "O SAATHI RE SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 5",
+    "url": "https://hdplay4u.tv/series/tt35933285/s-01/ep-05",
+    "category": "O SAATHI RE SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 6",
+    "url": "https://hdplay4u.tv/series/tt35933285/s-01/ep-06",
+    "category": "O SAATHI RE SEASON : 1",
     "streamType": "offline"
   }
 ]
