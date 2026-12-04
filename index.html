@@ -5,21 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
     <title>HeroSalman1 Live TV</title>
-    <!-- Preconnect & DNS-Prefetch for instant YouTube, Facebook, ZEE5 & HLS startup -->
+    <!-- Preconnect & DNS-Prefetch for instant YouTube, Facebook & HLS startup -->
     <link rel="preconnect" href="https://www.youtube.com" crossorigin>
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://s.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://googlevideo.com" crossorigin>
     <link rel="preconnect" href="https://www.facebook.com" crossorigin>
     <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
-    <link rel="preconnect" href="https://www.zee5.com" crossorigin>
     <link rel="dns-prefetch" href="https://www.youtube.com">
     <link rel="dns-prefetch" href="https://i.ytimg.com">
     <link rel="dns-prefetch" href="https://s.ytimg.com">
     <link rel="dns-prefetch" href="https://googlevideo.com">
     <link rel="dns-prefetch" href="https://www.facebook.com">
     <link rel="dns-prefetch" href="https://connect.facebook.net">
-    <link rel="dns-prefetch" href="https://www.zee5.com">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://www.youtube.com/iframe_api" async></script>
     <script>
@@ -178,7 +176,7 @@
         video::-webkit-media-controls-enclosure { display: none !important; }
 
         /* =========================================================
-           2. SEPARATE YOUTUBE, ZEE5 & NATIVE EMBED PLAYER SYSTEM
+           2. SEPARATE YOUTUBE & NATIVE EMBED PLAYER SYSTEM
            ========================================================= */
         .yt-player-frame {
             position: absolute;
@@ -213,32 +211,12 @@
             padding-bottom: 0 !important;
             overflow: hidden !important;
         }
-        /* ZEE5 player framing & -50px fullscreen zoom lock */
-        .yt-player-frame.zee5-mode iframe {
-            transform: translate(15px, -40px) scale(1);
-            transform-origin: center center;
-            transition: transform 0.08s ease-out;
-        }
-        .video-container.yt-fullscreen-mode .yt-player-frame.zee5-mode iframe,
-        .video-container.yt-pseudo-fs .yt-player-frame.zee5-mode iframe,
-        .video-container:fullscreen .yt-player-frame.zee5-mode iframe,
-        .video-container:-webkit-full-screen .yt-player-frame.zee5-mode iframe {
-            transform-origin: top center;
-            transform: translate(10px, -50px) scale(1.52) !important;
-        }
         /* Native interactive mode for TVivu, Facebook & Embed original players */
         .yt-player-frame.tvivu-mode,
         .yt-player-frame.tvivu-mode iframe,
         .yt-player-frame.fb-mode,
         .yt-player-frame.fb-mode > div,
         .yt-player-frame.fb-mode iframe {
-            pointer-events: auto !important;
-            z-index: 45;
-        }
-        .yt-player-frame.zee5-mode.shield-locked iframe {
-            pointer-events: none !important;
-        }
-        .yt-player-frame.zee5-mode:not(.shield-locked) iframe {
             pointer-events: auto !important;
             z-index: 45;
         }
@@ -1206,6 +1184,7 @@
             }
         }
 
+        // Permanent selector matching dynamic Facebook play/pause buttons regardless of u_0_0_xx ID
         const FB_PLAY_PAUSE_SELECTOR = 'input[type="button"]._530-, input[aria-label*="Play Video" i], input[aria-label*="Pause Video" i], input[aria-label="Play"], input[aria-label="Pause"]';
 
         function findFacebookNativePlayButton() {
@@ -1307,21 +1286,13 @@
         let isYouTubeMutedState = false;
         let ytVolumeLevel = 100;
 
-        /* NATIVE EMBED STATE (Facebook, TVivu, ZEE5 & hdplay4u original players) */
+        /* NATIVE EMBED STATE (Facebook, TVivu & hdplay4u original players) */
         let isNativeEmbedActive = false;
         let isNativeEmbedPaused = false;
-        let nativeEmbedType = ''; // 'fb' | 'tvivu' | 'hdplay' | 'play4u' | 'zee5'
+        let nativeEmbedType = ''; // 'fb' | 'tvivu' | 'hdplay' | 'play4u'
         let nativeEmbedBaseSrc = '';
 
-        function getZee5Url(url) {
-            if (!url || typeof url !== 'string') return null;
-            const trimmed = url.trim();
-            if (/^https?:\/\/(?:www\.)?zee5\.com\//i.test(trimmed)) {
-                return trimmed;
-            }
-            return null;
-        }
-
+        // Dedicated resolver for play4u.org links (and playdrive.vip -> play4u.org since playdrive.vip is embed-domain-only)
         function getPlay4uEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
@@ -1334,6 +1305,7 @@
             return null;
         }
 
+        // Resolver for turboembed.com links (e.g. https://turboembed.com/7n78)
         function getTurboEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
@@ -1343,6 +1315,7 @@
             return null;
         }
 
+        // Resolver for morencius.com embed links (e.g. https://morencius.com/embed/gj96xf18xcui)
         function getMorenciusEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
@@ -1352,6 +1325,7 @@
             return null;
         }
 
+        // Detect and normalize hdplay4u.tv embed URLs
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
@@ -1401,6 +1375,7 @@
                 isNativeEmbedPaused = false;
                 syncMainPlayPauseUI(false);
 
+                // Click any visible/accessible Facebook Play button if present
                 const nativeBtn = findFacebookNativePlayButton();
                 if (nativeBtn) {
                     const aria = String(nativeBtn.getAttribute('aria-label') || '').toLowerCase();
@@ -1433,6 +1408,7 @@
                 isNativeEmbedPaused = true;
                 syncMainPlayPauseUI(true);
 
+                // Click any visible/accessible Facebook Pause button if present
                 const nativeBtn = findFacebookNativePlayButton();
                 if (nativeBtn) {
                     const aria = String(nativeBtn.getAttribute('aria-label') || '').toLowerCase();
@@ -1910,6 +1886,9 @@
             return null;
         }
 
+        /* =========================================================
+           FACEBOOK VIDEO EMBED PARSER (Original Native Player + Red Play/Pause)
+           ========================================================= */
         function getFacebookEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
@@ -2206,7 +2185,7 @@
                 ytPlayerHost.style.width = '';
                 ytPlayerHost.style.height = '';
                 ytPlayerHost.style.pointerEvents = '';
-                ytPlayerHost.classList.remove('active', 'tvivu-mode', 'fb-mode', 'zee5-mode', 'shield-locked');
+                ytPlayerHost.classList.remove('active', 'tvivu-mode', 'fb-mode');
             }
 
             video.style.display = 'block';
@@ -3298,25 +3277,7 @@
             hideOverlay();
             hideEndScreenOverlay();
 
-            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode', 'zee5-mode', 'shield-locked');
-
-            // ZEE5 URL HANDLER (-50px fullscreen framing + redirect shield)
-            const zee5Url = getZee5Url(url);
-            if (zee5Url) {
-                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #e50914; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
-                video.style.display = 'none';
-                if (touchCatcher) touchCatcher.style.display = 'none';
-                isNativeEmbedActive = true;
-                isNativeEmbedPaused = false;
-                nativeEmbedType = 'zee5';
-                nativeEmbedBaseSrc = zee5Url;
-                syncMainPlayPauseUI(false);
-
-                ytPlayerHost.innerHTML = `<iframe src="${zee5Url.replace(/"/g, '&quot;')}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
-                ytPlayerHost.classList.add('active', 'zee5-mode', 'shield-locked');
-                syncYouTubeFullscreenSize();
-                return;
-            }
+            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode');
 
             // DEDICATED PLAY4U.ORG, TURBOEMBED.COM & MORENCIUS.COM EMBED HANDLER
             const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url);
@@ -3383,7 +3344,7 @@
                 return;
             }
 
-            /* FACEBOOK VIDEO EMBED HANDLER (Original Native Player + Red Play/Pause) */
+            /* FACEBOOK VIDEO EMBED HANDLER (Original Native Player + Permanent Play/Pause) */
             const fbEmbedUrl = getFacebookEmbedUrl(url);
             if (fbEmbedUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-brands fa-facebook" style="color: #1877f2; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
@@ -3634,7 +3595,7 @@
                                         if (tapX > rect.width / 2) { safeSeek(10); } else { safeSeek(-10); } 
                                         lastClickTime = 0; 
                                     } else {
-                                        if (customOverlay.classList.contains('show')) { hideOverlay(); } else { showOverlay(1000); }
+                                        if (customOverlay.classList.contains('show')) { hideOverlay(); } else { showOverlay(); }
                                         lastClickTime = currentTime;
                                     }
                                 });
@@ -4087,13 +4048,6 @@
                 const nextShouldPlay = isNativeEmbedPaused;
                 if (nativeEmbedType === 'fb') {
                     setFacebookInstantPlayback(nextShouldPlay);
-                } else if (nativeEmbedType === 'zee5') {
-                    isNativeEmbedPaused = !nextShouldPlay;
-                    syncMainPlayPauseUI(isNativeEmbedPaused);
-                    if (ytPlayerHost) {
-                        ytPlayerHost.classList.toggle('shield-locked', isNativeEmbedPaused);
-                    }
-                    dispatchNativePlayerCommand([nextShouldPlay ? 'play' : 'pause']);
                 } else {
                     isNativeEmbedPaused = !nextShouldPlay;
                     syncMainPlayPauseUI(isNativeEmbedPaused);
