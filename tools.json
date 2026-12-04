@@ -4860,15 +4860,6 @@
     "badgeColor": "#ffffff"
   },
   {
-    "name": "T-M Tomb of the Dragon Emperor (2008)",
-    "url": "https://beta.cno.to/screen/pl/movie/1735/aHR0cHM6Ly92Lmx1bWVuYm94LnRvcC92L2JlYjYyNjRmZGI4YWI3ZGI3YmNlMTJlMy8zODQweDIxNjAvaW5kZXgubTN1OA.m3u8?g=tpkv6n.prUJO6EbKiuh.ra49eKgggHB2NiDL",
-    "category": "ADVENTURE MOVIES",
-    "streamType": "offline",
-    "badge": "OLD",
-    "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
-  },
-  {
     "name": "The Monkey King 1 (2014)",
     "url": "https://youtu.be/rMDMxyOUyDk?si=GRPDMDS3h5bASE7Q",
     "category": "ADVENTURE MOVIES",
@@ -4925,6 +4916,15 @@
   {
     "name": "The Mummy Returns (2001)",
     "url": "https://beta.cno.to/screen/pl/movie/1734/aHR0cHM6Ly92Lmx1bWVuYm94LnRvcC92Lzc1OGUzNmY0ZTZmZmQ0YmY1YWE3M2I1Yi8xNjkyeDcyMC9pbmRleC5tM3U4.m3u8?g=tpkv6n.prUJO6EbKiuh.ra49eKgggHB2NiDL",
+    "category": "ADVENTURE MOVIES",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "The Mummy Tomb of the Dragon Emperor (2008)",
+    "url": "https://turboembed.com/7n78",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
@@ -8682,13 +8682,52 @@
     "badgeColor": "#ffffff"
   },
   {
-    "name": "ALL EPISODE SERIEIS <--",
-    "url": "https://archive.org/serve/off-campus-season-1_202611/Off%20Campus%20Season-1.mp4",
+    "name": "EPISODE - 1",
+    "url": "https://turboembed.com/udqu",
     "category": "OFF CAMPUS SEASON : 1",
-    "streamType": "offline",
-    "badge": "NEW",
-    "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 2",
+    "url": "https://turboembed.com/mtdp",
+    "category": "OFF CAMPUS SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 3 NOT WORKING",
+    "url": "0",
+    "category": "OFF CAMPUS SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 4",
+    "url": "https://turboembed.com/f90k",
+    "category": "OFF CAMPUS SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 5",
+    "url": "https://turboembed.com/0dcn",
+    "category": "OFF CAMPUS SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 6",
+    "url": "https://turboembed.com/9ih4",
+    "category": "OFF CAMPUS SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 7",
+    "url": "https://turboembed.com/1y3z",
+    "category": "OFF CAMPUS SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE - 8 NOT WORKING",
+    "url": "1",
+    "category": "OFF CAMPUS SEASON : 1",
+    "streamType": "offline"
   },
   {
     "name": "ALL EPISODE SERIES <--",
@@ -8714,15 +8753,6 @@
     "category": "THE BADS OF BOLLYWOOD SEASON : 1",
     "streamType": "offline",
     "badge": "OLD",
-    "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
-  },
-  {
-    "name": "FULL EPISODE SERIES <--",
-    "url": "https://www.facebook.com/reel/1480092356784816",
-    "category": "DEAD-END JOB SEASON : 1",
-    "streamType": "offline",
-    "badge": "NEW",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
   },
@@ -10301,6 +10331,54 @@
     "name": "1H 40M : EPISODE",
     "url": "https://archive.org/serve/t-e-o-o-s/T-E-O-O-S.mp4",
     "category": "THE END OF OAK STREET 2026",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 1",
+    "url": "https://hdstream4u.com/embed/vbvhqz2x1m38",
+    "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 2",
+    "url": "https://hdstream4u.com/embed/azqya3wtkfg3",
+    "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 3",
+    "url": "https://hdstream4u.com/embed/fk60cnr37fi0",
+    "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 4",
+    "url": "https://hdstream4u.com/embed/i150kr8gwpnm",
+    "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 5",
+    "url": "https://hdstream4u.com/embed/ftmwi1laisyw",
+    "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 6",
+    "url": "https://hdstream4u.com/embed/w9ivxz4v550d",
+    "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 7",
+    "url": "https://hdstream4u.com/embed/68zf5wbpi3kd",
+    "category": "DEAD END JOB SEASON : 1",
+    "streamType": "offline"
+  },
+  {
+    "name": "EPISODE : 8",
+    "url": "https://hdstream4u.com/embed/kv85wxgkch2i",
+    "category": "DEAD END JOB SEASON : 1",
     "streamType": "offline"
   }
 ]
