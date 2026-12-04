@@ -1266,11 +1266,11 @@
         let nativeEmbedType = ''; // 'fb' | 'tvivu' | 'hdplay'
         let nativeEmbedBaseSrc = '';
 
-        // Detect and normalize hdplay4u.tv, playdrive.vip & morencius.com embed URLs
+        // Detect and normalize hdplay4u.tv, playdrive.vip, turboembed.com & morencius.com embed URLs
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
-            if (/^https?:\/\/(?:www\.)?(?:hdplay4u\.tv|playdrive\.vip)\//i.test(trimmed)) {
+            if (/^https?:\/\/(?:www\.)?(?:hdplay4u\.tv|playdrive\.vip|turboembed\.com)\//i.test(trimmed)) {
                 return trimmed;
             }
             const morenciusMatch = trimmed.match(/^https?:\/\/(?:www\.)?morencius\.com\/(?:embed|download)\/([a-zA-Z0-9_-]+)/i);
@@ -3220,7 +3220,7 @@
 
             if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode');
 
-            // HDPLAY4U.TV / PLAYDRIVE.VIP / MORENCIUS.COM EMBED HANDLER
+            // HDPLAY4U.TV / PLAYDRIVE.VIP / TURBOEMBED.COM / MORENCIUS.COM EMBED HANDLER
             const hdPlayUrl = getHdPlayEmbedUrl(url);
             if (hdPlayUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
