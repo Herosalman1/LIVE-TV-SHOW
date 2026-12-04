@@ -1315,6 +1315,16 @@
             return null;
         }
 
+        // Resolver for morencius.com embed links (e.g. https://morencius.com/embed/gj96xf18xcui)
+        function getMorenciusEmbedUrl(url) {
+            if (!url || typeof url !== 'string') return null;
+            const trimmed = url.trim();
+            if (/^https?:\/\/(?:www\.)?morencius\.com\//i.test(trimmed)) {
+                return trimmed.replace(/^(https?:\/\/(?:www\.)?morencius\.com)\/([a-zA-Z0-9_-]+)\/?$/i, '$1/embed/$2');
+            }
+            return null;
+        }
+
         // Detect and normalize hdplay4u.tv embed URLs
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
@@ -3269,8 +3279,8 @@
 
             if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode');
 
-            // DEDICATED PLAY4U.ORG & TURBOEMBED.COM EMBED HANDLER
-            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url);
+            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM & MORENCIUS.COM EMBED HANDLER
+            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url);
             if (play4uUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
