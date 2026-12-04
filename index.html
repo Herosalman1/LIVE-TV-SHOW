@@ -11,7 +11,6 @@
     <link rel="preconnect" href="https://s.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://googlevideo.com" crossorigin>
     <link rel="preconnect" href="https://www.facebook.com" crossorigin>
-    <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
     <link rel="preconnect" href="https://player.bilibili.com" crossorigin>
     <link rel="preconnect" href="https://www.bilibili.tv" crossorigin>
     <link rel="dns-prefetch" href="https://www.youtube.com">
@@ -19,12 +18,10 @@
     <link rel="dns-prefetch" href="https://s.ytimg.com">
     <link rel="dns-prefetch" href="https://googlevideo.com">
     <link rel="dns-prefetch" href="https://www.facebook.com">
-    <link rel="dns-prefetch" href="https://connect.facebook.net">
     <link rel="dns-prefetch" href="https://player.bilibili.com">
     <link rel="dns-prefetch" href="https://www.bilibili.tv">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://www.youtube.com/iframe_api" async></script>
-    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v19.0"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
@@ -174,66 +171,15 @@
             display: block;
             pointer-events: none !important;
         }
-        /* Top & bottom clean black edge masks to completely hide native Facebook/Bilibili header/title/share & bottom controls */
-        .fb-clean-mask-top,
-        .fb-clean-mask-bottom {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            background: #000000;
-            z-index: 26;
-            pointer-events: none;
-            display: none;
-        }
-        .fb-clean-mask-top {
-            top: 0;
-            height: 54px;
-            background: linear-gradient(180deg, #000000 72%, rgba(0, 0, 0, 0) 100%);
-        }
-        .fb-clean-mask-bottom {
-            bottom: 0;
-            height: 44px;
-            background: linear-gradient(0deg, #000000 68%, rgba(0, 0, 0, 0) 100%);
-        }
-        .yt-player-frame.fb-mode .fb-clean-mask-top,
-        .yt-player-frame.fb-mode .fb-clean-mask-bottom {
-            display: block;
-        }
-        /* Bilibili clean crop mode: zooms slightly to crop out Bilibili top header, uploader badge, center prompt & bottom bar just like YouTube */
-        .yt-player-frame.bili-clean-mode {
-            overflow: hidden !important;
-            background: #000 !important;
-        }
-        .yt-player-frame.bili-clean-mode iframe {
-            position: absolute !important;
-            top: -15% !important;
-            left: -4% !important;
-            width: 108% !important;
-            height: 130% !important;
-            max-width: none !important;
-            max-height: none !important;
-            border: none !important;
-            pointer-events: none !important;
-        }
-        .video-container.yt-fullscreen-mode .yt-player-frame.bili-clean-mode iframe,
-        .video-container:fullscreen .yt-player-frame.bili-clean-mode iframe,
-        .video-container:-webkit-full-screen .yt-player-frame.bili-clean-mode iframe {
-            top: -15vh !important;
-            left: -4vw !important;
-            width: 108vw !important;
-            height: 130vh !important;
-            min-width: 108vw !important;
-            min-height: 130vh !important;
-        }
-        .video-container.yt-fullscreen-mode .yt-player-frame.bili-clean-mode iframe,
-        .video-container:fullscreen .yt-player-frame.bili-clean-mode iframe,
-        .video-container:-webkit-full-screen .yt-player-frame.bili-clean-mode iframe {
-            top: -14vh !important;
-            left: -4vw !important;
-            width: 108vw !important;
-            height: 128vh !important;
-            min-width: 108vw !important;
-            min-height: 128vh !important;
+        /* Native interactive mode for TVivu, Facebook & Bilibili original players */
+        .yt-player-frame.tvivu-mode,
+        .yt-player-frame.tvivu-mode iframe,
+        .yt-player-frame.fb-mode,
+        .yt-player-frame.fb-mode iframe,
+        .yt-player-frame.bili-mode,
+        .yt-player-frame.bili-mode iframe {
+            pointer-events: auto !important;
+            z-index: 40;
         }
         .video-container.yt-pseudo-fs {
             position: fixed !important;
@@ -284,36 +230,6 @@
             margin: 0 !important;
             padding: 0 !important;
         }
-
-        .fb-fs-controls {
-            position: fixed;
-            top: 14px;
-            right: 16px;
-            z-index: 9998;
-            display: none;
-            align-items: center;
-            gap: 8px;
-        }
-        .video-container.yt-fullscreen-mode .fb-fs-controls.fb-visible,
-        .video-container:fullscreen .fb-fs-controls.fb-visible,
-        .video-container:-webkit-full-screen .fb-fs-controls.fb-visible {
-            display: flex;
-        }
-        .fb-fs-btn {
-            background: rgba(10, 14, 24, 0.85);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 8px;
-            padding: 7px 12px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            backdrop-filter: blur(8px);
-        }
-        .fb-fs-btn:active { transform: scale(0.95); }
 
         .stream-timer {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -1035,7 +951,6 @@
     </style>
 </head>
 <body>
-    <div id="fb-root"></div>
 
     <div class="header">
         <div class="header-brand">
@@ -1056,10 +971,6 @@
             <div class="video-container" id="videoContainer">
                 <video id="tvPlayer" autoplay playsinline></video>
                 <div id="ytPlayerHost" class="yt-player-frame"></div>
-                <div class="fb-fs-controls" id="fbFsControls">
-                    <button type="button" class="fb-fs-btn" onclick="toggleFbScaleZoom(event)" id="fbZoomStepBtn"><i class="fa-solid fa-magnifying-glass-plus"></i> Zoom</button>
-                    <button type="button" class="fb-fs-btn" onclick="toggleFullScreen(event)"><i class="fa-solid fa-compress"></i> Exit</button>
-                </div>
                 <div class="stream-timer" id="popTimer"></div>
                 <div class="error-overlay" id="popError">
                     <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1193,8 +1104,6 @@
         const overlayMuteBtn = document.getElementById('overlayMuteBtn');
         const fullScreenBtn = document.getElementById('fullScreenBtn');
         const overlayBottom = document.getElementById('overlayBottom');
-        const fbFsControls = document.getElementById('fbFsControls');
-        const fbZoomStepBtn = document.getElementById('fbZoomStepBtn');
 
         const popTimer = document.getElementById('popTimer');
         const popError = document.getElementById('popError');
@@ -1235,163 +1144,8 @@
         let seekInterval = null;
         let holdMultiplier = 0;
 
-        /* FACEBOOK & BILIBILI EMBED PLAYER STATE */
-        let isFacebookActive = false;
-        let isFacebookPaused = false;
-        let activeFacebookEmbedUrl = '';
-        let activeFacebookRawUrl = '';
-        let activeEmbedPlatform = '';
-        let fbSdkPlayerInstance = null;
-        let fbSdkHandlers = [];
-        let fbProgressTimer = null;
-        let isFbMutedState = false;
-        let fbVolumeLevel = 1;
-        let biliReportedDuration = 0;
-        let biliReportedCurrentTime = 0;
-
-        function sendBilibiliCommand(action, value) {
-            if (!ytPlayerHost || activeEmbedPlatform !== 'bilibili') return;
-            const ifr = ytPlayerHost.querySelector('iframe');
-            if (!ifr || !ifr.contentWindow) return;
-            const payloads = [];
-            if (action === 'play') {
-                payloads.push({ event: 'command', func: 'play', args: [] });
-                payloads.push({ method: 'play' });
-                payloads.push({ type: 'play' });
-                payloads.push({ action: 'play' });
-            } else if (action === 'pause') {
-                payloads.push({ event: 'command', func: 'pause', args: [] });
-                payloads.push({ method: 'pause' });
-                payloads.push({ type: 'pause' });
-                payloads.push({ action: 'pause' });
-            } else if (action === 'seek') {
-                payloads.push({ event: 'command', func: 'seek', args: [value] });
-                payloads.push({ method: 'seek', data: value });
-                payloads.push({ type: 'seek', time: value });
-                payloads.push({ action: 'seek', time: value });
-            } else if (action === 'mute') {
-                payloads.push({ event: 'command', func: 'mute', args: [] });
-                payloads.push({ method: 'setVolume', data: 0 });
-                payloads.push({ type: 'mute', muted: true });
-            } else if (action === 'unmute') {
-                payloads.push({ event: 'command', func: 'unMute', args: [] });
-                payloads.push({ method: 'setVolume', data: 1 });
-                payloads.push({ type: 'mute', muted: false });
-            }
-            payloads.forEach(p => {
-                try { ifr.contentWindow.postMessage(JSON.stringify(p), '*'); } catch (e) {}
-                try { ifr.contentWindow.postMessage(p, '*'); } catch (e) {}
-            });
-        }
-
-        function startFbProgressTimer() {
-            stopFbProgressTimer();
-            fbProgressTimer = setInterval(() => {
-                if (!isFacebookActive) return;
-                if (activeEmbedPlatform === 'bilibili' && !isFacebookPaused) {
-                    biliReportedCurrentTime += 0.35;
-                    if (biliReportedDuration > 0 && biliReportedCurrentTime > biliReportedDuration) {
-                        biliReportedCurrentTime = biliReportedDuration;
-                    }
-                }
-                updateProgressUI();
-            }, 350);
-        }
-
-        function stopFbProgressTimer() {
-            if (fbProgressTimer) {
-                clearInterval(fbProgressTimer);
-                fbProgressTimer = null;
-            }
-        }
-
-        window.addEventListener('message', function(event) {
-            if (!isFacebookActive || activeEmbedPlatform !== 'bilibili') return;
-            let raw = event.data;
-            if (!raw) return;
-            if (typeof raw === 'string') {
-                try { raw = JSON.parse(raw); } catch (e) { return; }
-            }
-            if (!raw || typeof raw !== 'object') return;
-            const info = raw.data || raw.info || raw;
-            if (typeof info.duration === 'number' && info.duration > 0) {
-                biliReportedDuration = info.duration;
-            }
-            if (typeof info.currentTime === 'number' && info.currentTime >= 0) {
-                biliReportedCurrentTime = info.currentTime;
-            }
-            if (raw.event === 'play' || raw.type === 'play' || info.state === 'playing') {
-                isFacebookPaused = false;
-                hideEndScreenOverlay();
-                playPauseIcon.className = "fa-solid fa-pause";
-                playPauseText.innerText = "Pause";
-                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-            } else if (raw.event === 'pause' || raw.type === 'pause' || info.state === 'paused') {
-                isFacebookPaused = true;
-                playPauseIcon.className = "fa-solid fa-play";
-                playPauseText.innerText = "Play";
-                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-            } else if (raw.event === 'ended' || raw.type === 'ended' || info.state === 'ended') {
-                isFacebookPaused = true;
-                playPauseIcon.className = "fa-solid fa-play";
-                playPauseText.innerText = "Play";
-                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                showEndScreenOverlay();
-            }
-            updateProgressUI();
-        });
-
-        window.fbAsyncInit = function() {
-            if (!window.FB) return;
-            try {
-                window.FB.init({
-                    xfbml: true,
-                    version: 'v19.0'
-                });
-                window.FB.Event.subscribe('xfbml.ready', function(msg) {
-                    if (msg && msg.type === 'video' && msg.instance) {
-                        fbSdkPlayerInstance = msg.instance;
-                        fbSdkHandlers.forEach(h => { try { h.unsubscribe(); } catch (e) {} });
-                        fbSdkHandlers = [];
-                        try {
-                            fbSdkHandlers.push(msg.instance.subscribe('startedPlaying', function() {
-                                if (!isFacebookActive || activeEmbedPlatform !== 'facebook') return;
-                                isFacebookPaused = false;
-                                hideEndScreenOverlay();
-                                playPauseIcon.className = "fa-solid fa-pause";
-                                playPauseText.innerText = "Pause";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                                startFbProgressTimer();
-                                updateProgressUI();
-                            }));
-                            fbSdkHandlers.push(msg.instance.subscribe('paused', function() {
-                                if (!isFacebookActive || activeEmbedPlatform !== 'facebook') return;
-                                isFacebookPaused = true;
-                                playPauseIcon.className = "fa-solid fa-play";
-                                playPauseText.innerText = "Play";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                            }));
-                            fbSdkHandlers.push(msg.instance.subscribe('finishedPlaying', function() {
-                                if (!isFacebookActive || activeEmbedPlatform !== 'facebook') return;
-                                isFacebookPaused = true;
-                                playPauseIcon.className = "fa-solid fa-play";
-                                playPauseText.innerText = "Play";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                                showEndScreenOverlay();
-                            }));
-                        } catch (e) {}
-                        if (!isFacebookPaused) {
-                            try {
-                                msg.instance.unmute();
-                                msg.instance.setVolume(fbVolumeLevel);
-                                msg.instance.play();
-                                startFbProgressTimer();
-                            } catch (e) {}
-                        }
-                    }
-                });
-            } catch (e) {}
-        };
+        /* NATIVE EMBED STATE (Facebook & Bilibili original players) */
+        let isNativeEmbedActive = false;
 
         // Two-finger pinch-to-zoom and pan state
         let pinchScale = 1;
@@ -1402,25 +1156,6 @@
         let pinchStartMid = null;
         let pinchStartOffset = { x: 0, y: 0 };
         let isPinchActive = false;
-
-        function toggleFbScaleZoom(event) {
-            if (event) event.stopPropagation();
-            if (pinchScale <= 1.05) {
-                pinchScale = 1.35;
-            } else if (pinchScale < 1.65) {
-                pinchScale = 1.75;
-            } else {
-                pinchScale = 1;
-                pinchTx = 0;
-                pinchTy = 0;
-            }
-            applyPinchTransform();
-            if (fbZoomStepBtn) {
-                fbZoomStepBtn.innerHTML = pinchScale > 1.05
-                    ? `<i class="fa-solid fa-magnifying-glass-minus"></i> ${pinchScale.toFixed(2)}x`
-                    : `<i class="fa-solid fa-magnifying-glass-plus"></i> Zoom`;
-            }
-        }
 
         function clampPinchPan() {
             if (!videoContainer || pinchScale <= 1) {
@@ -1461,9 +1196,6 @@
             isPinchActive = false;
             pinchStartDist = 0;
             pinchStartMid = null;
-            if (fbZoomStepBtn) {
-                fbZoomStepBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass-plus"></i> Zoom`;
-            }
             applyPinchTransform();
         }
 
@@ -1573,27 +1305,6 @@
             if (event) event.stopPropagation();
             hideEndScreenOverlay();
             if (currentPlayingIndex !== -1 && savedChannels[currentPlayingIndex]) {
-                if (isFacebookActive && activeEmbedPlatform === 'facebook' && fbSdkPlayerInstance) {
-                    isFacebookPaused = false;
-                    playPauseIcon.className = "fa-solid fa-pause";
-                    playPauseText.innerText = "Pause";
-                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                    try {
-                        fbSdkPlayerInstance.seek(0);
-                        fbSdkPlayerInstance.play();
-                    } catch (e) {}
-                    return;
-                }
-                if (isFacebookActive && activeEmbedPlatform === 'bilibili') {
-                    isFacebookPaused = false;
-                    biliReportedCurrentTime = 0;
-                    playPauseIcon.className = "fa-solid fa-pause";
-                    playPauseText.innerText = "Pause";
-                    overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                    sendBilibiliCommand('seek', 0);
-                    sendBilibiliCommand('play');
-                    return;
-                }
                 if (isYouTubeActive) {
                     isYouTubeEnded = false;
                     isYouTubePaused = false;
@@ -1895,7 +1606,7 @@
         }
 
         /* =========================================================
-           FACEBOOK VIDEO EMBED PARSER (Videos, Reels, Watch, fb.watch)
+           FACEBOOK VIDEO EMBED PARSER (Original Native Player)
            ========================================================= */
         function getFacebookEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
@@ -1904,58 +1615,13 @@
                 return trimmed;
             }
             if (/^https?:\/\/(?:www\.|m\.|mbasic\.|web\.)?(?:facebook\.com|fb\.watch)\//i.test(trimmed)) {
-                return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}&show_text=false&autoplay=true&allowfullscreen=true&width=auto`;
+                return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}&show_text=false&autoplay=true&allowfullscreen=true`;
             }
             return null;
         }
 
-        function extractRawFacebookHref(url) {
-            if (!url || typeof url !== 'string') return '';
-            const trimmed = url.trim();
-            const hrefParam = trimmed.match(/[?&]href=([^&]+)/i);
-            if (hrefParam && hrefParam[1]) {
-                try { return decodeURIComponent(hrefParam[1]); } catch (e) { return hrefParam[1]; }
-            }
-            return trimmed;
-        }
-
-        function mountFacebookEmbedPlayer(rawUrl, fallbackEmbedUrl) {
-            if (!ytPlayerHost) return;
-            fbSdkPlayerInstance = null;
-            const cleanHref = extractRawFacebookHref(rawUrl);
-            const masksHtml = `<div class="fb-clean-mask-top"></div><div class="fb-clean-mask-bottom"></div>`;
-
-            // Official FB XFBML SDK player with custom YouTube-style overlay (all native FB chrome hidden behind masks + touchCatcher)
-            if (window.FB && window.FB.XFBML && typeof window.FB.XFBML.parse === 'function' && cleanHref) {
-                ytPlayerHost.innerHTML = `${masksHtml}<div class="fb-video" data-href="${cleanHref.replace(/"/g, '&quot;')}" data-width="auto" data-allowfullscreen="true" data-autoplay="true" data-show-text="false" data-show-captions="false" data-controls="false"></div>`;
-                ytPlayerHost.classList.add('active', 'fb-mode');
-                try {
-                    window.FB.XFBML.parse(ytPlayerHost, function() {
-                        setTimeout(() => {
-                            if (isFacebookActive && activeEmbedPlatform === 'facebook' && fbSdkPlayerInstance && !isFacebookPaused) {
-                                try {
-                                    fbSdkPlayerInstance.unmute();
-                                    fbSdkPlayerInstance.play();
-                                } catch (e) {}
-                            }
-                        }, 250);
-                    });
-                    startFbProgressTimer();
-                    return;
-                } catch (e) {}
-            }
-
-            // Fallback sandboxed iframe with autoplay=1 & mute=0 (zero native interaction, completely controlled by custom overlay)
-            const autoEmbed = fallbackEmbedUrl.includes('autoplay=')
-                ? fallbackEmbedUrl.replace(/autoplay=[^&]*/i, 'autoplay=true')
-                : `${fallbackEmbedUrl}${fallbackEmbedUrl.includes('?') ? '&' : '?'}autoplay=true`;
-            ytPlayerHost.innerHTML = `${masksHtml}<iframe src="${autoEmbed}" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" referrerpolicy="origin-when-cross-origin" style="width:100%;height:100%;border:none;overflow:hidden;pointer-events:none;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
-            ytPlayerHost.classList.add('active', 'fb-mode');
-            startFbProgressTimer();
-        }
-
         /* =========================================================
-           BILIBILI VIDEO EMBED PARSER (bilibili.com & bilibili.tv)
+           BILIBILI VIDEO EMBED PARSER (Original Native Player)
            ========================================================= */
         function getBilibiliEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
@@ -1963,18 +1629,18 @@
 
             if (/player\.bilibili\.com\/player\.html/i.test(trimmed)) {
                 const sep = trimmed.includes('?') ? '&' : '?';
-                return `${trimmed}${/autoplay=/i.test(trimmed) ? '' : sep + 'autoplay=1'}&danmaku=0&hasMuteButton=0&hideCoverInfo=1&fawkes=0`;
+                return `${trimmed}${/autoplay=/i.test(trimmed) ? '' : sep + 'autoplay=1'}`;
             }
             if (/bilibili\.tv\/(?:[a-z]{2}\/)?embed\//i.test(trimmed)) {
                 const sep = trimmed.includes('?') ? '&' : '?';
-                return `${trimmed}${/autoplay=/i.test(trimmed) ? '' : sep + 'autoplay=1'}&danmaku=0`;
+                return `${trimmed}${/autoplay=/i.test(trimmed) ? '' : sep + 'autoplay=1'}`;
             }
 
             // bilibili.tv international links (e.g. https://www.bilibili.tv/en/video/2049172705)
             const tvMatch = trimmed.match(/bilibili\.tv\/(?:([a-z]{2})\/)?video\/(\d+)/i);
             if (tvMatch && tvMatch[2]) {
                 const lang = tvMatch[1] || 'en';
-                return `https://www.bilibili.tv/${lang}/embed/${tvMatch[2]}?autoplay=1&danmaku=0`;
+                return `https://www.bilibili.tv/${lang}/embed/${tvMatch[2]}?autoplay=1`;
             }
 
             // bilibili.com BV id (e.g. https://www.bilibili.com/video/BV1xx411c7mD)
@@ -1982,7 +1648,7 @@
             if (bvMatch && bvMatch[1]) {
                 const pageMatch = trimmed.match(/[?&]p=(\d+)/i);
                 const pageParam = pageMatch ? `&p=${pageMatch[1]}` : '';
-                return `https://player.bilibili.com/player.html?bvid=${bvMatch[1]}${pageParam}&autoplay=1&mute=0&danmaku=0&high_quality=1&as_wide=1&hasMuteButton=0&hideCoverInfo=1&fawkes=0`;
+                return `https://player.bilibili.com/player.html?bvid=${bvMatch[1]}${pageParam}&autoplay=1&high_quality=1&as_wide=1`;
             }
 
             // bilibili.com av id (e.g. https://www.bilibili.com/video/av170001)
@@ -1990,29 +1656,10 @@
             if (avMatch && avMatch[1]) {
                 const pageMatch = trimmed.match(/[?&]p=(\d+)/i);
                 const pageParam = pageMatch ? `&p=${pageMatch[1]}` : '';
-                return `https://player.bilibili.com/player.html?aid=${avMatch[1]}${pageParam}&autoplay=1&mute=0&danmaku=0&high_quality=1&as_wide=1&hasMuteButton=0&hideCoverInfo=1&fawkes=0`;
+                return `https://player.bilibili.com/player.html?aid=${avMatch[1]}${pageParam}&autoplay=1&high_quality=1&as_wide=1`;
             }
 
             return null;
-        }
-
-        function mountBilibiliEmbedPlayer(biliEmbedUrl) {
-            if (!ytPlayerHost) return;
-            biliReportedCurrentTime = 0;
-            biliReportedDuration = 0;
-            const masksHtml = `<div class="fb-clean-mask-top"></div><div class="fb-clean-mask-bottom"></div>`;
-            // Sandboxed without allow-top-navigation & allow-popups + clean crop so Bilibili UI is completely hidden like YouTube
-            ytPlayerHost.innerHTML = `${masksHtml}<iframe src="${biliEmbedUrl}" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" referrerpolicy="no-referrer" style="border:none;overflow:hidden;pointer-events:none;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
-            ytPlayerHost.classList.add('active', 'fb-mode', 'bili-clean-mode');
-            const ifr = ytPlayerHost.querySelector('iframe');
-            if (ifr) {
-                ifr.onload = function() {
-                    if (!isFacebookActive || activeEmbedPlatform !== 'bilibili') return;
-                    sendBilibiliCommand('unmute');
-                    sendBilibiliCommand('play');
-                };
-            }
-            startFbProgressTimer();
         }
 
         function disableYouTubeCaptions(player) {
@@ -2193,7 +1840,6 @@
                 videoContainer.classList.remove('yt-fullscreen-mode');
                 videoContainer.classList.remove('yt-pseudo-fs');
             }
-            if (fbFsControls) fbFsControls.classList.remove('fb-visible');
             if (touchCatcher) touchCatcher.style.zIndex = '32';
             isScrubbingSeekBar = false;
             ytAutoNextTriggeredForCurrentVideo = false;
@@ -2211,18 +1857,7 @@
             isYouTubeActive = false;
             isYouTubePaused = false;
             isYouTubeEnded = false;
-            stopFbProgressTimer();
-            isFacebookActive = false;
-            isFacebookPaused = false;
-            isFbMutedState = false;
-            biliReportedDuration = 0;
-            biliReportedCurrentTime = 0;
-            activeFacebookEmbedUrl = '';
-            activeFacebookRawUrl = '';
-            activeEmbedPlatform = '';
-            fbSdkHandlers.forEach(h => { try { h.unsubscribe(); } catch (e) {} });
-            fbSdkHandlers = [];
-            fbSdkPlayerInstance = null;
+            isNativeEmbedActive = false;
 
             if (ytApiPlayer) {
                 try {
@@ -2254,7 +1889,7 @@
                 ytPlayerHost.style.width = '';
                 ytPlayerHost.style.height = '';
                 ytPlayerHost.style.pointerEvents = '';
-                ytPlayerHost.classList.remove('active', 'tvivu-mode', 'fb-mode', 'bili-clean-mode');
+                ytPlayerHost.classList.remove('active', 'tvivu-mode', 'fb-mode', 'bili-mode');
             }
 
             video.style.display = 'block';
@@ -3348,63 +2983,40 @@
             hideOverlay();
             hideEndScreenOverlay();
 
-            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode', 'bili-clean-mode');
+            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode', 'bili-mode');
 
             if (typeof url === 'string' && /tvivu\.com\/(watch|embed)\//i.test(url)) {
                 const embedUrl = url.replace('/watch/', '/embed/');
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-tv" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
                 if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
                 ytPlayerHost.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>`;
                 ytPlayerHost.classList.add('active', 'tvivu-mode');
                 return;
             }
 
-            /* FACEBOOK VIDEO EMBED HANDLER (Exact YouTube-style clean player) */
+            /* FACEBOOK VIDEO EMBED HANDLER (Original Native Player) */
             const fbEmbedUrl = getFacebookEmbedUrl(url);
             if (fbEmbedUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-brands fa-facebook" style="color: #1877f2; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
-                if (touchCatcher) {
-                    touchCatcher.style.display = 'block';
-                    touchCatcher.style.zIndex = '32';
-                }
-                if (videoContainer) videoContainer.classList.add('yt-active');
-                isFacebookActive = true;
-                isFacebookPaused = false;
-                activeFacebookEmbedUrl = fbEmbedUrl;
-                activeFacebookRawUrl = url;
-                activeEmbedPlatform = 'facebook';
-                playPauseIcon.className = "fa-solid fa-pause";
-                playPauseText.innerText = "Pause";
-                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                if (fbFsControls) fbFsControls.classList.remove('fb-visible');
-                mountFacebookEmbedPlayer(url, fbEmbedUrl);
-                syncYouTubeFullscreenSize();
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
+                ytPlayerHost.innerHTML = `<iframe src="${fbEmbedUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
+                ytPlayerHost.classList.add('active', 'fb-mode');
                 return;
             }
 
-            /* BILIBILI VIDEO EMBED HANDLER (Exact YouTube-style clean player) */
+            /* BILIBILI VIDEO EMBED HANDLER (Original Native Player) */
             const biliEmbedUrl = getBilibiliEmbedUrl(url);
             if (biliEmbedUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-brands fa-bilibili" style="color: #00a1d6; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
-                if (touchCatcher) {
-                    touchCatcher.style.display = 'block';
-                    touchCatcher.style.zIndex = '32';
-                }
-                if (videoContainer) videoContainer.classList.add('yt-active');
-                isFacebookActive = true;
-                isFacebookPaused = false;
-                activeFacebookEmbedUrl = biliEmbedUrl;
-                activeFacebookRawUrl = url;
-                activeEmbedPlatform = 'bilibili';
-                playPauseIcon.className = "fa-solid fa-pause";
-                playPauseText.innerText = "Pause";
-                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                if (fbFsControls) fbFsControls.classList.remove('fb-visible');
-                mountBilibiliEmbedPlayer(biliEmbedUrl);
-                syncYouTubeFullscreenSize();
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
+                ytPlayerHost.innerHTML = `<iframe src="${biliEmbedUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
+                ytPlayerHost.classList.add('active', 'bili-mode');
                 return;
             }
 
@@ -3864,34 +3476,6 @@
         }
 
         function updateProgressUI() {
-            if (isFacebookActive) {
-                if (activeEmbedPlatform === 'facebook' && fbSdkPlayerInstance) {
-                    try {
-                        const dur = fbSdkPlayerInstance.getDuration();
-                        const cur = fbSdkPlayerInstance.getCurrentPosition();
-                        if (dur && !isNaN(dur) && dur > 0) {
-                            if (!isScrubbingSeekBar) {
-                                overlaySeekBar.value = Math.max(0, Math.min(100, (cur / dur) * 100));
-                            }
-                            overlayTime.innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
-                        } else {
-                            overlaySeekBar.value = 100;
-                            overlayTime.innerText = "LIVE";
-                        }
-                    } catch (e) {}
-                } else if (activeEmbedPlatform === 'bilibili') {
-                    if (biliReportedDuration > 0 && !isNaN(biliReportedDuration)) {
-                        if (!isScrubbingSeekBar) {
-                            overlaySeekBar.value = Math.max(0, Math.min(100, (biliReportedCurrentTime / biliReportedDuration) * 100));
-                        }
-                        overlayTime.innerText = `${formatTime(biliReportedCurrentTime)} / ${formatTime(biliReportedDuration)}`;
-                    } else {
-                        overlaySeekBar.value = 100;
-                        overlayTime.innerText = formatTime(biliReportedCurrentTime);
-                    }
-                }
-                return;
-            }
             if (isYouTubeActive) {
                 let dur = 0;
                 let cur = 0;
@@ -3931,28 +3515,6 @@
             if (event) event.stopPropagation();
             hideEndScreenOverlay();
 
-            if (isFacebookActive) {
-                if (activeEmbedPlatform === 'facebook' && fbSdkPlayerInstance) {
-                    try {
-                        const dur = fbSdkPlayerInstance.getDuration() || 0;
-                        const cur = fbSdkPlayerInstance.getCurrentPosition() || 0;
-                        let newTime = cur + seconds;
-                        if (dur > 0) newTime = Math.min(newTime, dur);
-                        newTime = Math.max(0, newTime);
-                        fbSdkPlayerInstance.seek(newTime);
-                        updateProgressUI();
-                    } catch (e) {}
-                } else if (activeEmbedPlatform === 'bilibili') {
-                    let newTime = Math.max(0, biliReportedCurrentTime + seconds);
-                    if (biliReportedDuration > 0) newTime = Math.min(newTime, biliReportedDuration);
-                    biliReportedCurrentTime = newTime;
-                    sendBilibiliCommand('seek', newTime);
-                    updateProgressUI();
-                }
-                showOverlay(1000);
-                return;
-            }
-
             if (isYouTubeActive) {
                 const dur = (ytApiPlayer && typeof ytApiPlayer.getDuration === 'function' && ytApiPlayer.getDuration() > 0)
                     ? ytApiPlayer.getDuration()
@@ -3989,12 +3551,13 @@
         let lastClickTime = 0;
 
         function showOverlay(autoHideMs = 1000) {
+            if (isNativeEmbedActive) return;
             customOverlay.classList.add('show');
             if (touchCatcher) {
                 touchCatcher.style.zIndex = '24';
             }
             clearTimeout(overlayTimer);
-            const isPausedNow = isYouTubeActive ? isYouTubePaused : (isFacebookActive ? isFacebookPaused : video.paused);
+            const isPausedNow = isYouTubeActive ? isYouTubePaused : video.paused;
             if (!isPausedNow) {
                 overlayTimer = setTimeout(() => { hideOverlay(); }, autoHideMs);
             }
@@ -4004,13 +3567,13 @@
             clearTimeout(overlayTimer);
             overlayTimer = null;
             customOverlay.classList.remove('show');
-            if (touchCatcher) {
+            if (touchCatcher && !isNativeEmbedActive) {
                 touchCatcher.style.zIndex = '32';
             }
         }
 
         touchCatcher.addEventListener('click', function(e) {
-            if (isPinchActive) return;
+            if (isPinchActive || isNativeEmbedActive) return;
             e.preventDefault();
             e.stopPropagation();
             const currentTime = new Date().getTime();
@@ -4044,25 +3607,6 @@
 
         function applySeekFromBar() {
             const pct = parseFloat(overlaySeekBar.value) || 0;
-            if (isFacebookActive) {
-                if (activeEmbedPlatform === 'facebook' && fbSdkPlayerInstance) {
-                    try {
-                        const dur = fbSdkPlayerInstance.getDuration() || 0;
-                        if (dur && !isNaN(dur) && dur > 0) {
-                            const seekSec = (pct / 100) * dur;
-                            fbSdkPlayerInstance.seek(seekSec);
-                            overlayTime.innerText = `${formatTime(seekSec)} / ${formatTime(dur)}`;
-                        }
-                    } catch (e) {}
-                } else if (activeEmbedPlatform === 'bilibili' && biliReportedDuration > 0) {
-                    const seekSec = (pct / 100) * biliReportedDuration;
-                    biliReportedCurrentTime = seekSec;
-                    sendBilibiliCommand('seek', seekSec);
-                    overlayTime.innerText = `${formatTime(seekSec)} / ${formatTime(biliReportedDuration)}`;
-                }
-                showOverlay(1000);
-                return;
-            }
             if (isYouTubeActive) {
                 const dur = (ytApiPlayer && typeof ytApiPlayer.getDuration === 'function' && ytApiPlayer.getDuration() > 0)
                     ? ytApiPlayer.getDuration()
@@ -4122,36 +3666,6 @@
 
         function toggleMute(event) {
             if (event) event.stopPropagation();
-            if (isFacebookActive) {
-                if (activeEmbedPlatform === 'facebook' && fbSdkPlayerInstance) {
-                    try {
-                        const currentlyMuted = typeof fbSdkPlayerInstance.isMuted === 'function'
-                            ? Boolean(fbSdkPlayerInstance.isMuted())
-                            : isFbMutedState;
-                        if (currentlyMuted) {
-                            fbSdkPlayerInstance.unmute();
-                            isFbMutedState = false;
-                            overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-                        } else {
-                            fbSdkPlayerInstance.mute();
-                            isFbMutedState = true;
-                            overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-                        }
-                    } catch (e) {}
-                } else if (activeEmbedPlatform === 'bilibili') {
-                    if (isFbMutedState) {
-                        sendBilibiliCommand('unmute');
-                        isFbMutedState = false;
-                        overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-                    } else {
-                        sendBilibiliCommand('mute');
-                        isFbMutedState = true;
-                        overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-                    }
-                }
-                showOverlay(1000);
-                return;
-            }
             if (isYouTubeActive) {
                 let currentlyMuted = isYouTubeMutedState;
                 if (ytApiPlayer && typeof ytApiPlayer.isMuted === 'function') {
@@ -4187,103 +3701,7 @@
 
         function togglePausePlay(event) {
             if (event) event.stopPropagation();
-
-            /* FACEBOOK & BILIBILI PAUSE / PLAY HANDLER (Zero Redirect) */
-            if (isFacebookActive && ytPlayerHost) {
-                if (activeEmbedPlatform === 'facebook') {
-                    // 1. Direct control via Facebook SDK instance (controls internal input[aria-label="Play Video"] / ._530- without redirect)
-                    if (fbSdkPlayerInstance) {
-                        try {
-                            if (!isFacebookPaused) {
-                                fbSdkPlayerInstance.pause();
-                                isFacebookPaused = true;
-                                playPauseIcon.className = "fa-solid fa-play";
-                                playPauseText.innerText = "Play";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                            } else {
-                                fbSdkPlayerInstance.unmute();
-                                fbSdkPlayerInstance.play();
-                                isFacebookPaused = false;
-                                playPauseIcon.className = "fa-solid fa-pause";
-                                playPauseText.innerText = "Pause";
-                                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                            }
-                            return;
-                        } catch (e) {}
-                    }
-
-                    // 2. If FB SDK just loaded after mount, re-mount via XFBML so fbSdkPlayerInstance attaches immediately
-                    if (window.FB && window.FB.XFBML && activeFacebookRawUrl) {
-                        if (!isFacebookPaused) {
-                            const fbIframe = ytPlayerHost.querySelector('iframe');
-                            if (fbIframe) fbIframe.src = 'about:blank';
-                            isFacebookPaused = true;
-                            playPauseIcon.className = "fa-solid fa-play";
-                            playPauseText.innerText = "Play";
-                            overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                        } else {
-                            isFacebookPaused = false;
-                            playPauseIcon.className = "fa-solid fa-pause";
-                            playPauseText.innerText = "Pause";
-                            overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                            mountFacebookEmbedPlayer(activeFacebookRawUrl, activeFacebookEmbedUrl);
-                            syncYouTubeFullscreenSize();
-                        }
-                        return;
-                    }
-
-                    // 3. Fallback sandboxed iframe reload/pause (re-triggers autoplay=true on Play without leaving page)
-                    const fbIframe = ytPlayerHost.querySelector('iframe');
-                    if (!isFacebookPaused) {
-                        if (fbIframe) fbIframe.src = 'about:blank';
-                        isFacebookPaused = true;
-                        playPauseIcon.className = "fa-solid fa-play";
-                        playPauseText.innerText = "Play";
-                        overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                    } else {
-                        isFacebookPaused = false;
-                        playPauseIcon.className = "fa-solid fa-pause";
-                        playPauseText.innerText = "Pause";
-                        overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                        if (activeFacebookEmbedUrl) {
-                            mountFacebookEmbedPlayer(activeFacebookRawUrl, activeFacebookEmbedUrl);
-                            syncYouTubeFullscreenSize();
-                        }
-                    }
-                    return;
-                }
-
-                if (activeEmbedPlatform === 'bilibili') {
-                    const biliIframe = ytPlayerHost.querySelector('iframe');
-                    if (!isFacebookPaused) {
-                        sendBilibiliCommand('pause');
-                        if (biliIframe) {
-                            biliIframe.src = 'about:blank';
-                        }
-                        isFacebookPaused = true;
-                        playPauseIcon.className = "fa-solid fa-play";
-                        playPauseText.innerText = "Play";
-                        overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
-                    } else {
-                        isFacebookPaused = false;
-                        playPauseIcon.className = "fa-solid fa-pause";
-                        playPauseText.innerText = "Pause";
-                        overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-                        if (activeFacebookEmbedUrl) {
-                            const savedTime = biliReportedCurrentTime;
-                            const cleanBase = activeFacebookEmbedUrl.replace(/([?&])(t|autoplay)=[^&]*/g, '');
-                            const sep = cleanBase.includes('?') ? '&' : '?';
-                            const resumeUrl = savedTime > 2
-                                ? `${cleanBase}${sep}autoplay=1&t=${Math.floor(savedTime)}`
-                                : `${cleanBase}${sep}autoplay=1`;
-                            mountBilibiliEmbedPlayer(resumeUrl);
-                            biliReportedCurrentTime = savedTime;
-                            syncYouTubeFullscreenSize();
-                        }
-                    }
-                    return;
-                }
-            }
+            if (isNativeEmbedActive) return;
 
             const hasActiveStream = Boolean(
                 isYouTubeActive ||
@@ -4353,16 +3771,16 @@
         if ('mediaSession' in navigator) {
             try {
                 navigator.mediaSession.setActionHandler('play', () => {
-                    if (isYouTubeActive || isFacebookActive) {
+                    if (isYouTubeActive) {
                         togglePausePlay();
-                    } else if (savedChannels.length > 0 && currentPlayingIndex !== -1) {
+                    } else if (savedChannels.length > 0 && currentPlayingIndex !== -1 && !isNativeEmbedActive) {
                         video.play();
                     }
                 });
                 navigator.mediaSession.setActionHandler('pause', () => {
-                    if (isYouTubeActive || isFacebookActive) {
+                    if (isYouTubeActive) {
                         togglePausePlay();
-                    } else if (savedChannels.length > 0 && currentPlayingIndex !== -1) {
+                    } else if (savedChannels.length > 0 && currentPlayingIndex !== -1 && !isNativeEmbedActive) {
                         video.pause();
                         showOverlay(1000);
                     }
@@ -4385,7 +3803,7 @@
 
         function playNextChannel() {
             if (savedChannels.length === 0) return;
-            if (isFacebookActive && currentPlayingIndex !== -1) {
+            if (isNativeEmbedActive && currentPlayingIndex !== -1) {
                 const { nextIndex } = getCategoryNeighbors();
                 if (nextIndex !== -1) {
                     playChannelByIndex(nextIndex);
@@ -4399,7 +3817,7 @@
 
         function playPrevChannel() {
             if (savedChannels.length === 0) return;
-            if (isFacebookActive && currentPlayingIndex !== -1) {
+            if (isNativeEmbedActive && currentPlayingIndex !== -1) {
                 const { prevIndex } = getCategoryNeighbors();
                 if (prevIndex !== -1) {
                     playChannelByIndex(prevIndex);
@@ -4460,7 +3878,7 @@
             if (!nativeFs && !isYtPseudoFullScreen) {
                 if (isSmartTvDevice()) {
                     enterYouTubePseudoFS();
-                    if (!isFacebookActive) showOverlay(1000);
+                    if (!isNativeEmbedActive) showOverlay(1000);
                     return;
                 }
                 const reqFs = videoContainer.requestFullscreen || videoContainer.webkitRequestFullscreen || videoContainer.msRequestFullscreen;
@@ -4502,12 +3920,12 @@
                 }
                 syncYouTubeFullscreenSize();
             }
-            if (!isFacebookActive) showOverlay(1000);
+            if (!isNativeEmbedActive) showOverlay(1000);
         }
 
         function toggleFullScreen(event) {
             if (event) event.stopPropagation();
-            if (isYouTubeActive || isFacebookActive) {
+            if (isYouTubeActive || isNativeEmbedActive) {
                 toggleYouTubeFullScreen();
             } else {
                 togglePersonalFullScreen();
@@ -4527,9 +3945,8 @@
         }
 
         function syncYouTubeFullscreenSize() {
-            if ((!isYouTubeActive && !isFacebookActive) || !ytPlayerHost) return;
+            if ((!isYouTubeActive && !isNativeEmbedActive) || !ytPlayerHost) return;
             const ifr = ytPlayerHost.querySelector('iframe');
-            const isBiliClean = ytPlayerHost.classList.contains('bili-clean-mode');
             const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || isYtPseudoFullScreen);
             if (isFs) {
                 videoContainer.classList.add('yt-fullscreen-mode');
@@ -4540,7 +3957,7 @@
                 ytPlayerHost.style.left = '0';
                 ytPlayerHost.style.width = '100vw';
                 ytPlayerHost.style.height = '100vh';
-                if (ifr && !isBiliClean) {
+                if (ifr) {
                     ifr.style.position = 'fixed';
                     ifr.style.top = '0';
                     ifr.style.left = '0';
@@ -4559,7 +3976,7 @@
                 ytPlayerHost.style.left = '';
                 ytPlayerHost.style.width = '';
                 ytPlayerHost.style.height = '';
-                if (ifr && !isBiliClean) {
+                if (ifr) {
                     ifr.style.position = '';
                     ifr.style.top = '';
                     ifr.style.left = '';
@@ -4579,7 +3996,7 @@
 
         function handleFullScreenChange() {
             const isFullScreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || isYtPseudoFullScreen);
-            if (isYouTubeActive || isFacebookActive) {
+            if (isYouTubeActive || isNativeEmbedActive) {
                 syncYouTubeFullscreenSize();
                 setTimeout(syncYouTubeFullscreenSize, 120);
             }
@@ -4608,12 +4025,12 @@
         document.addEventListener('webkitfullscreenchange', handleFullScreenChange);
         document.addEventListener('msfullscreenchange', handleFullScreenChange);
         window.addEventListener('orientationchange', () => {
-            if ((isYouTubeActive || isFacebookActive) && (document.fullscreenElement || document.webkitFullscreenElement || isYtPseudoFullScreen)) {
+            if ((isYouTubeActive || isNativeEmbedActive) && (document.fullscreenElement || document.webkitFullscreenElement || isYtPseudoFullScreen)) {
                 setTimeout(syncYouTubeFullscreenSize, 150);
             }
         });
         window.addEventListener('resize', () => {
-            if ((isYouTubeActive || isFacebookActive) && (document.fullscreenElement || document.webkitFullscreenElement || isYtPseudoFullScreen)) {
+            if ((isYouTubeActive || isNativeEmbedActive) && (document.fullscreenElement || document.webkitFullscreenElement || isYtPseudoFullScreen)) {
                 syncYouTubeFullscreenSize();
             }
         });
