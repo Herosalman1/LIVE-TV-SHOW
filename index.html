@@ -202,7 +202,7 @@
             display: block;
             pointer-events: none !important;
         }
-        /* Native interactive mode for TVivu, Facebook & Embed original players */
+        /* Native interactive mode for TVivu, Facebook & hdplay4u original players */
         .yt-player-frame.tvivu-mode,
         .yt-player-frame.tvivu-mode iframe,
         .yt-player-frame.fb-mode,
@@ -1277,30 +1277,30 @@
         let isYouTubeMutedState = false;
         let ytVolumeLevel = 100;
 
-        function stopYouTubeProgressTimer() {
-            clearInterval(ytProgressTimer);
-            ytProgressTimer = null;
-        }
-
-        /* NATIVE EMBED STATE (Facebook, TVivu & Embed original players) */
+        /* NATIVE EMBED STATE (Facebook, TVivu & hdplay4u original players) */
         let isNativeEmbedActive = false;
         let isNativeEmbedPaused = false;
-        let nativeEmbedType = ''; // 'fb' | 'tvivu' | 'hdplay'
+        let nativeEmbedType = ''; // 'fb' | 'tvivu' | 'hdplay' | 'play4u'
         let nativeEmbedBaseSrc = '';
 
-        // Detect and normalize hdplay4u.tv, playdrive.vip, morencius.com, turboembed.com & hdstream4u.com embed URLs
+        // Dedicated resolver for play4u.org links (and playdrive.vip -> play4u.org since playdrive.vip is embed-domain-only)
+        function getPlay4uEmbedUrl(url) {
+            if (!url || typeof url !== 'string') return null;
+            const trimmed = url.trim();
+            if (/^https?:\/\/(?:www\.)?play4u\.org\//i.test(trimmed)) {
+                return trimmed;
+            }
+            if (/^https?:\/\/(?:www\.)?playdrive\.vip\//i.test(trimmed)) {
+                return trimmed.replace(/^(https?:\/\/)(?:www\.)?playdrive\.vip\//i, '$1play4u.org/');
+            }
+            return null;
+        }
+
+        // Detect and normalize hdplay4u.tv / playdrive.vip embed URLs
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
-            const fileOrDlMatch = trimmed.match(/^https?:\/\/(?:www\.)?hdstream4u\.com\/(?:file|download)\/([a-zA-Z0-9_-]+)(?:[/?#].*)?$/i);
-            if (fileOrDlMatch && fileOrDlMatch[1]) {
-                return `https://hdstream4u.com/embed/${fileOrDlMatch[1]}`;
-            }
-            const morenciusDlMatch = trimmed.match(/^https?:\/\/(?:www\.)?morencius\.com\/(?:file|download)\/([a-zA-Z0-9_-]+)(?:[/?#].*)?$/i);
-            if (morenciusDlMatch && morenciusDlMatch[1]) {
-                return `https://morencius.com/embed/${morenciusDlMatch[1]}`;
-            }
-            if (/^https?:\/\/(?:www\.)?(?:hdplay4u\.tv|playdrive\.vip|morencius\.com|turboembed\.com|hdstream4u\.com)\/(?:e|embed|series|watch)\//i.test(trimmed)) {
+            if (/^https?:\/\/(?:www\.)?(?:hdplay4u\.tv|playdrive\.vip)\//i.test(trimmed)) {
                 return trimmed;
             }
             return null;
@@ -1712,6 +1712,11 @@
                     }
                 }
             }, 400);
+        }
+
+        function stopYouTubeProgressTimer() {
+            clearInterval(ytProgressTimer);
+            ytProgressTimer = null;
         }
 
         function initPersistentYouTubePlayer(initialVideoId = '') {
@@ -3245,7 +3250,40 @@
 
             if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode');
 
-            // HDPLAY4U.TV / PLAYDRIVE.VIP / MORENCIUS / TURBOEMBED / HDSTREAM4U EMBED HANDLER
+            // DEDICATED PLAY4U.ORG EMBED HANDLER (matches working loadEmbed test)
+            const play4uUrl = getPlay4uEmbedUrl(url);
+            if (play4uUrl) {
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
+                isNativeEmbedPaused = false;
+                nativeEmbedType = 'play4u';
+                nativeEmbedBaseSrc = play4uUrl;
+                syncMainPlayPauseUI(false);
+
+                ytPlayerHost.innerHTML = '';
+                ytPlayerHost.classList.add('active', 'fb-mode');
+
+                const wrap = document.createElement('div');
+                wrap.style.cssText = 'position:relative;width:100%;max-width:100%;height:0;padding-bottom:56.25%;overflow:hidden;background:#000;';
+
+                const ifr = document.createElement('iframe');
+                ifr.src = play4uUrl;
+                ifr.setAttribute('width', '560');
+                ifr.setAttribute('height', '315');
+                ifr.setAttribute('allowfullscreen', '');
+                ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write');
+                ifr.setAttribute('referrerpolicy', 'origin-when-cross-origin');
+                ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto;background:#000;';
+
+                wrap.appendChild(ifr);
+                ytPlayerHost.appendChild(wrap);
+                syncYouTubeFullscreenSize();
+                return;
+            }
+
+            // HDPLAY4U.TV / PLAYDRIVE.VIP EMBED HANDLER
             const hdPlayUrl = getHdPlayEmbedUrl(url);
             if (hdPlayUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
