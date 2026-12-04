@@ -1300,7 +1300,7 @@
             if (morenciusDlMatch && morenciusDlMatch[1]) {
                 return `https://morencius.com/embed/${morenciusDlMatch[1]}`;
             }
-            if (/^https?:\/\/(?:www\.)?(?:hdplay4u\.tv|playdrive\.vip|morencius\.com|turboembed\.com|hdstream4u\.com)\//i.test(trimmed)) {
+            if (/^https?:\/\/(?:www\.)?(?:hdplay4u\.tv|playdrive\.vip|morencius\.com|turboembed\.com|hdstream4u\.com)\/(?:e|embed|series|watch)\//i.test(trimmed)) {
                 return trimmed;
             }
             return null;
