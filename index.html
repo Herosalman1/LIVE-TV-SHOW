@@ -5,23 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
     <title>HeroSalman1 Live TV</title>
-    <!-- Preconnect & DNS-Prefetch for instant YouTube, Facebook, Bilibili & HLS startup -->
+    <!-- Preconnect & DNS-Prefetch for instant YouTube, Facebook & HLS startup -->
     <link rel="preconnect" href="https://www.youtube.com" crossorigin>
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://s.ytimg.com" crossorigin>
     <link rel="preconnect" href="https://googlevideo.com" crossorigin>
     <link rel="preconnect" href="https://www.facebook.com" crossorigin>
     <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
-    <link rel="preconnect" href="https://player.bilibili.com" crossorigin>
-    <link rel="preconnect" href="https://www.bilibili.tv" crossorigin>
     <link rel="dns-prefetch" href="https://www.youtube.com">
     <link rel="dns-prefetch" href="https://i.ytimg.com">
     <link rel="dns-prefetch" href="https://s.ytimg.com">
     <link rel="dns-prefetch" href="https://googlevideo.com">
     <link rel="dns-prefetch" href="https://www.facebook.com">
     <link rel="dns-prefetch" href="https://connect.facebook.net">
-    <link rel="dns-prefetch" href="https://player.bilibili.com">
-    <link rel="dns-prefetch" href="https://www.bilibili.tv">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://www.youtube.com/iframe_api" async></script>
     <script>
@@ -180,7 +176,7 @@
         video::-webkit-media-controls-enclosure { display: none !important; }
 
         /* =========================================================
-           2. SEPARATE YOUTUBE, FACEBOOK & BILIBILI EMBED PLAYER SYSTEM
+           2. SEPARATE YOUTUBE & FACEBOOK EMBED PLAYER SYSTEM
            ========================================================= */
         .yt-player-frame {
             position: absolute;
@@ -206,14 +202,12 @@
             display: block;
             pointer-events: none !important;
         }
-        /* Native interactive mode for TVivu, Facebook & Bilibili original players */
+        /* Native interactive mode for TVivu & Facebook original players */
         .yt-player-frame.tvivu-mode,
         .yt-player-frame.tvivu-mode iframe,
         .yt-player-frame.fb-mode,
         .yt-player-frame.fb-mode > div,
-        .yt-player-frame.fb-mode iframe,
-        .yt-player-frame.bili-mode,
-        .yt-player-frame.bili-mode iframe {
+        .yt-player-frame.fb-mode iframe {
             pointer-events: auto !important;
             z-index: 40;
         }
@@ -1192,7 +1186,6 @@
                     const el = scope.querySelector(FB_PLAY_PAUSE_SELECTOR);
                     if (el) return el;
                 } catch (e) {}
-                // Same-origin iframe fallback if accessible
                 try {
                     const iframes = scope.querySelectorAll('iframe');
                     for (const ifr of iframes) {
@@ -1207,20 +1200,6 @@
                 } catch (err) {}
             }
             return null;
-        }
-
-        function triggerFacebookNativeButtonClick(shouldPlay) {
-            const btn = findFacebookNativePlayButton();
-            if (!btn) return false;
-            const aria = String(btn.getAttribute('aria-label') || '').toLowerCase();
-            const isCurrentlyPausedLabel = aria.includes('play') || !aria.includes('pause');
-            if ((shouldPlay && isCurrentlyPausedLabel) || (!shouldPlay && !isCurrentlyPausedLabel)) {
-                try {
-                    btn.click();
-                    return true;
-                } catch (e) {}
-            }
-            return false;
         }
 
         function ensureFacebookSdkLoaded() {
@@ -1251,6 +1230,8 @@
                                     if (!isNativeEmbedPaused) {
                                         fbSdkPlayerInstance.unmute();
                                         fbSdkPlayerInstance.play();
+                                    } else if (typeof fbSdkPlayerInstance.pause === 'function') {
+                                        fbSdkPlayerInstance.pause();
                                     }
                                 } catch (e) {}
                             }
@@ -1296,39 +1277,11 @@
         let isYouTubeMutedState = false;
         let ytVolumeLevel = 100;
 
-        /* NATIVE EMBED STATE (Facebook & Bilibili original players) */
+        /* NATIVE EMBED STATE (Facebook original player) */
         let isNativeEmbedActive = false;
         let isNativeEmbedPaused = false;
-        let nativeEmbedType = ''; // 'fb' | 'bili' | 'tvivu'
+        let nativeEmbedType = ''; // 'fb' | 'tvivu'
         let nativeEmbedBaseSrc = '';
-        let biliWatchSeconds = 0;
-        let biliWatchTicker = null;
-        let biliLastTickMs = 0;
-
-        function stopBilibiliWatchTracker() {
-            if (biliWatchTicker) {
-                clearInterval(biliWatchTicker);
-                biliWatchTicker = null;
-            }
-            if (biliLastTickMs > 0 && nativeEmbedType === 'bili' && !isNativeEmbedPaused) {
-                biliWatchSeconds += (Date.now() - biliLastTickMs) / 1000;
-            }
-            biliLastTickMs = 0;
-        }
-
-        function startBilibiliWatchTracker() {
-            clearInterval(biliWatchTicker);
-            biliLastTickMs = Date.now();
-            biliWatchTicker = setInterval(() => {
-                if (!isNativeEmbedActive || nativeEmbedType !== 'bili' || isNativeEmbedPaused) {
-                    biliLastTickMs = Date.now();
-                    return;
-                }
-                const now = Date.now();
-                biliWatchSeconds += (now - biliLastTickMs) / 1000;
-                biliLastTickMs = now;
-            }, 250);
-        }
 
         function withQueryParam(rawUrl, key, value) {
             try {
@@ -1364,56 +1317,21 @@
             } catch (e) {}
         }
 
-        function setBilibiliInstantPlayback(shouldPlay) {
+        function setFacebookInstantPlayback(shouldPlay) {
             const ifr = ytPlayerHost ? ytPlayerHost.querySelector('iframe') : null;
             if (shouldPlay) {
                 isNativeEmbedPaused = false;
                 syncMainPlayPauseUI(false);
 
-                const resumeSec = Math.max(0, Math.floor(biliWatchSeconds));
-                if (ifr) {
-                    ifr.style.visibility = 'visible';
-                    ifr.style.opacity = '1';
-                    const targetSrc = withQueryParam(
-                        withQueryParam(nativeEmbedBaseSrc, 'autoplay', '1'),
-                        't',
-                        resumeSec > 0 ? resumeSec : '0'
-                    );
-                    if (ifr.getAttribute('data-paused-src') === '1' || ifr.src !== targetSrc) {
-                        ifr.removeAttribute('data-paused-src');
-                        ifr.src = targetSrc;
+                // Click any visible/accessible Facebook Play button if present
+                const nativeBtn = findFacebookNativePlayButton();
+                if (nativeBtn) {
+                    const aria = String(nativeBtn.getAttribute('aria-label') || '').toLowerCase();
+                    if (!aria.includes('pause')) {
+                        try { nativeBtn.click(); } catch (e) {}
                     }
-                    dispatchNativePlayerCommand(['seekTo', resumeSec]);
-                    dispatchNativePlayerCommand(['play']);
                 }
-                startBilibiliWatchTracker();
-            } else {
-                stopBilibiliWatchTracker();
-                isNativeEmbedPaused = true;
-                syncMainPlayPauseUI(true);
 
-                dispatchNativePlayerCommand(['pause']);
-                if (ifr) {
-                    const pausedSrc = withQueryParam(
-                        withQueryParam(nativeEmbedBaseSrc, 'autoplay', '0'),
-                        't',
-                        Math.max(0, Math.floor(biliWatchSeconds))
-                    );
-                    ifr.setAttribute('data-paused-src', '1');
-                    ifr.src = pausedSrc;
-                }
-            }
-        }
-
-        function setFacebookInstantPlayback(shouldPlay) {
-            const ifr = ytPlayerHost ? ytPlayerHost.querySelector('iframe') : null;
-            if (shouldPlay) {
-                isNativeEmbedPaused = false;
-                playPauseIcon.className = "fa-solid fa-pause";
-                playPauseText.innerText = "Pause";
-                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-
-                /* Try Facebook SDK video player instance first (zero reload) */
                 if (fbSdkPlayerInstance && typeof fbSdkPlayerInstance.play === 'function') {
                     try {
                         if (typeof fbSdkPlayerInstance.unmute === 'function') fbSdkPlayerInstance.unmute();
@@ -1434,11 +1352,17 @@
                 }
             } else {
                 isNativeEmbedPaused = true;
-                playPauseIcon.className = "fa-solid fa-play";
-                playPauseText.innerText = "Play";
-                overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                syncMainPlayPauseUI(true);
 
-                /* Try Facebook SDK video player instance first (instant pause without reload) */
+                // Click any visible/accessible Facebook Pause button if present
+                const nativeBtn = findFacebookNativePlayButton();
+                if (nativeBtn) {
+                    const aria = String(nativeBtn.getAttribute('aria-label') || '').toLowerCase();
+                    if (aria.includes('pause')) {
+                        try { nativeBtn.click(); } catch (e) {}
+                    }
+                }
+
                 if (fbSdkPlayerInstance && typeof fbSdkPlayerInstance.pause === 'function') {
                     try {
                         fbSdkPlayerInstance.pause();
@@ -1960,54 +1884,6 @@
             }
         }
 
-        /* =========================================================
-           BILIBILI VIDEO EMBED PARSER (Original Native Player + Red Play/Pause)
-           ========================================================= */
-        function getBilibiliEmbedUrl(url) {
-            if (!url || typeof url !== 'string') return null;
-            let trimmed = url.trim();
-
-            const iframeSrcMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
-            if (iframeSrcMatch && iframeSrcMatch[1]) {
-                trimmed = iframeSrcMatch[1].trim();
-            }
-
-            if (trimmed.startsWith('//')) {
-                trimmed = 'https:' + trimmed;
-            }
-
-            if (/player\.bilibili\.com\/player\.html/i.test(trimmed)) {
-                const sep = trimmed.includes('?') ? '&' : '?';
-                return `${trimmed}${/autoplay=/i.test(trimmed) ? '' : sep + 'autoplay=1'}`;
-            }
-            if (/bilibili\.tv\/(?:[a-z]{2}\/)?embed\//i.test(trimmed)) {
-                const sep = trimmed.includes('?') ? '&' : '?';
-                return `${trimmed}${/autoplay=/i.test(trimmed) ? '' : sep + 'autoplay=1'}`;
-            }
-
-            const tvMatch = trimmed.match(/bilibili\.tv\/(?:([a-z]{2})\/)?video\/(\d+)/i);
-            if (tvMatch && tvMatch[2]) {
-                const lang = tvMatch[1] || 'en';
-                return `https://www.bilibili.tv/${lang}/embed/${tvMatch[2]}?autoplay=1`;
-            }
-
-            const bvMatch = trimmed.match(/bilibili\.com\/(?:[a-z]{2}(?:-[A-Za-z]+)?\/)?video\/(BV[0-9A-Za-z]+)/i);
-            if (bvMatch && bvMatch[1]) {
-                const pageMatch = trimmed.match(/[?&]p=(\d+)/i);
-                const pageParam = pageMatch ? `&p=${pageMatch[1]}` : '';
-                return `https://player.bilibili.com/player.html?bvid=${bvMatch[1]}${pageParam}&autoplay=1&high_quality=1&as_wide=1`;
-            }
-
-            const avMatch = trimmed.match(/bilibili\.com\/(?:[a-z]{2}(?:-[A-Za-z]+)?\/)?video\/av(\d+)/i);
-            if (avMatch && avMatch[1]) {
-                const pageMatch = trimmed.match(/[?&]p=(\d+)/i);
-                const pageParam = pageMatch ? `&p=${pageMatch[1]}` : '';
-                return `https://player.bilibili.com/player.html?aid=${avMatch[1]}${pageParam}&autoplay=1&high_quality=1&as_wide=1`;
-            }
-
-            return null;
-        }
-
         function disableYouTubeCaptions(player) {
             if (!player) return;
             try { player.unloadModule('captions'); } catch (e) {}
@@ -2210,8 +2086,6 @@
             activeFbOriginalUrl = '';
             activeFbEmbedUrl = '';
             fbSdkPlayerInstance = null;
-            biliWatchSeconds = 0;
-            stopBilibiliWatchTracker();
 
             if (ytApiPlayer) {
                 try {
@@ -2243,7 +2117,7 @@
                 ytPlayerHost.style.width = '';
                 ytPlayerHost.style.height = '';
                 ytPlayerHost.style.pointerEvents = '';
-                ytPlayerHost.classList.remove('active', 'tvivu-mode', 'fb-mode', 'bili-mode');
+                ytPlayerHost.classList.remove('active', 'tvivu-mode', 'fb-mode');
             }
 
             video.style.display = 'block';
@@ -3335,7 +3209,7 @@
             hideOverlay();
             hideEndScreenOverlay();
 
-            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode', 'bili-mode');
+            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode');
 
             if (typeof url === 'string' && /tvivu\.com\/(watch|embed)\//i.test(url)) {
                 const embedUrl = url.replace('/watch/', '/embed/');
@@ -3359,26 +3233,6 @@
                 video.style.display = 'none';
                 if (touchCatcher) touchCatcher.style.display = 'none';
                 renderFacebookPlayer(url, fbEmbedUrl);
-                return;
-            }
-
-            /* BILIBILI VIDEO EMBED HANDLER (Original Native Player) */
-            const biliEmbedUrl = getBilibiliEmbedUrl(url);
-            if (biliEmbedUrl) {
-                const biliPlayUrl = withQueryParam(biliEmbedUrl, 'autoplay', '1');
-                const tMatch = String(url).match(/[?&]t=([0-9]+(?:\.[0-9]+)?)/i);
-                biliWatchSeconds = tMatch ? parseFloat(tMatch[1]) || 0 : 0;
-                nowPlayingText.innerHTML = `<i class="fa-brands fa-bilibili" style="color: #00a1d6; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
-                video.style.display = 'none';
-                if (touchCatcher) touchCatcher.style.display = 'none';
-                isNativeEmbedActive = true;
-                isNativeEmbedPaused = false;
-                nativeEmbedType = 'bili';
-                nativeEmbedBaseSrc = biliPlayUrl;
-                syncMainPlayPauseUI(false);
-                ytPlayerHost.innerHTML = `<iframe src="${biliPlayUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
-                ytPlayerHost.classList.add('active', 'bili-mode');
-                startBilibiliWatchTracker();
                 return;
             }
 
@@ -4074,9 +3928,7 @@
 
             if (isNativeEmbedActive) {
                 const nextShouldPlay = isNativeEmbedPaused;
-                if (nativeEmbedType === 'bili') {
-                    setBilibiliInstantPlayback(nextShouldPlay);
-                } else if (nativeEmbedType === 'fb') {
+                if (nativeEmbedType === 'fb') {
                     setFacebookInstantPlayback(nextShouldPlay);
                 } else {
                     isNativeEmbedPaused = !nextShouldPlay;
