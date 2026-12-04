@@ -4789,7 +4789,7 @@
   },
   {
     "name": "Ghatothkach - Master of Magic",
-    "url": "https://youtu.be/-13sNON0Fm4?si=QegJYmvoAtC8fng5",
+    "url": "https://youtu.be/UvGFcIu0-fk?si=Kfcy1bMX13zaCgPc",
     "category": "DISNEY CARTOON MOVIES",
     "streamType": "offline",
     "badge": "OLD",
@@ -4801,9 +4801,9 @@
     "url": "https://s3.streamflixserver.site/movies/1994/lionking.mkv",
     "category": "DISNEY CARTOON MOVIES",
     "streamType": "offline",
-    "badge": "CARTOON",
-    "badgeBg": "#facc15",
-    "badgeColor": "#1a1000"
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Haatim Tai (1990)",
@@ -8545,6 +8545,30 @@
     "badge": "OLD",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
+  },
+  {
+    "name": "PART : 1",
+    "url": "https://youtu.be/C6wzTIc2N7c?si=hxpA4rp75tkpRf9o",
+    "category": "VIKRAM AUR BETAAL",
+    "streamType": "offline"
+  },
+  {
+    "name": "PART : 2",
+    "url": "https://youtu.be/3e8c-1xyUPc?si=OiZACBNcS6An4g0-",
+    "category": "VIKRAM AUR BETAAL",
+    "streamType": "offline"
+  },
+  {
+    "name": "PART : 3",
+    "url": "https://youtu.be/jEopQoCaZY4?si=KDF0oeNtMf4LXky7",
+    "category": "VIKRAM AUR BETAAL",
+    "streamType": "offline"
+  },
+  {
+    "name": "PART : 4",
+    "url": "https://youtu.be/sqObGfh1KCc?si=18yjc0uJkg3Y6pEH",
+    "category": "VIKRAM AUR BETAAL",
+    "streamType": "offline"
   },
   {
     "name": "Little Krishna 1 (2009)",
