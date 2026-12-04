@@ -202,14 +202,23 @@
             display: block;
             pointer-events: none !important;
         }
-        /* Native interactive mode for TVivu, Facebook & hdplay4u original players */
+        /* Native embed wrapper must fill .video-container (which already has padding-bottom: 56.25%) */
+        .yt-player-frame.fb-mode > div {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            padding-bottom: 0 !important;
+            overflow: hidden !important;
+        }
+        /* Native interactive mode for TVivu, Facebook & Embed original players */
         .yt-player-frame.tvivu-mode,
         .yt-player-frame.tvivu-mode iframe,
         .yt-player-frame.fb-mode,
         .yt-player-frame.fb-mode > div,
         .yt-player-frame.fb-mode iframe {
             pointer-events: auto !important;
-            z-index: 40;
+            z-index: 45;
         }
         .video-container.yt-pseudo-fs {
             position: fixed !important;
@@ -1296,11 +1305,21 @@
             return null;
         }
 
-        // Detect and normalize hdplay4u.tv / playdrive.vip embed URLs
+        // Resolver for turboembed.com links (e.g. https://turboembed.com/7n78)
+        function getTurboEmbedUrl(url) {
+            if (!url || typeof url !== 'string') return null;
+            const trimmed = url.trim();
+            if (/^https?:\/\/(?:www\.)?turboembed\.com\//i.test(trimmed)) {
+                return trimmed;
+            }
+            return null;
+        }
+
+        // Detect and normalize hdplay4u.tv embed URLs
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
-            if (/^https?:\/\/(?:www\.)?(?:hdplay4u\.tv|playdrive\.vip)\//i.test(trimmed)) {
+            if (/^https?:\/\/(?:www\.)?hdplay4u\.tv\//i.test(trimmed)) {
                 return trimmed;
             }
             return null;
@@ -3250,8 +3269,8 @@
 
             if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode');
 
-            // DEDICATED PLAY4U.ORG EMBED HANDLER (matches working loadEmbed test)
-            const play4uUrl = getPlay4uEmbedUrl(url);
+            // DEDICATED PLAY4U.ORG & TURBOEMBED.COM EMBED HANDLER
+            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url);
             if (play4uUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
@@ -3266,7 +3285,7 @@
                 ytPlayerHost.classList.add('active', 'fb-mode');
 
                 const wrap = document.createElement('div');
-                wrap.style.cssText = 'position:relative;width:100%;max-width:100%;height:0;padding-bottom:56.25%;overflow:hidden;background:#000;';
+                wrap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000;';
 
                 const ifr = document.createElement('iframe');
                 ifr.src = play4uUrl;
@@ -3283,7 +3302,7 @@
                 return;
             }
 
-            // HDPLAY4U.TV / PLAYDRIVE.VIP EMBED HANDLER
+            // HDPLAY4U.TV EMBED HANDLER
             const hdPlayUrl = getHdPlayEmbedUrl(url);
             if (hdPlayUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
