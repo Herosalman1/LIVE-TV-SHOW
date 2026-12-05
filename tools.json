@@ -2439,7 +2439,7 @@
     "badgeColor": "#ffffff"
   },
   {
-    "name": "Shakti Shalini (2027)",
+    "name": "KING (2026)",
     "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "UP COMING MOVIE'S 2026-27",
     "streamType": "offline",
@@ -2449,7 +2449,7 @@
     "pinOrder": 1
   },
   {
-    "name": "KING (2026)",
+    "name": "Avengers: Doomsday (2026)",
     "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "UP COMING MOVIE'S 2026-27",
     "streamType": "offline",
@@ -2459,7 +2459,7 @@
     "pinOrder": 2
   },
   {
-    "name": "Love & War (2027)",
+    "name": "Shakti Shalini (2027)",
     "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "UP COMING MOVIE'S 2026-27",
     "streamType": "offline",
@@ -2469,7 +2469,7 @@
     "pinOrder": 3
   },
   {
-    "name": "Hero Ki Horrorine (2027)",
+    "name": "Love & War (2027)",
     "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "UP COMING MOVIE'S 2026-27",
     "streamType": "offline",
@@ -2477,6 +2477,16 @@
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
     "pinOrder": 4
+  },
+  {
+    "name": "Hero Ki Horrorine (2027)",
+    "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
+    "category": "UP COMING MOVIE'S 2026-27",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff",
+    "pinOrder": 5
   },
   {
     "name": "Cosmic Samson (2026)",
@@ -2518,7 +2528,10 @@
     "name": "Welcome To The Jungle (2026)",
     "url": "https://archive.org/serve/coming-soon_202612/Coming%20Soon.webm",
     "category": "UP COMING MOVIE'S 2026-27",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "COMEDY TADKA",
