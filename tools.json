@@ -2034,6 +2034,15 @@
     "badgeColor": "#ffffff"
   },
   {
+    "name": "Batwara 1947. (2026)",
+    "url": "https://hdstream4u.com/file/pltp51qxia11",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
     "name": "Beej (2026)",
     "url": "https://new3.multicloudlinks.com/player.php/?v=as17n5",
     "category": "2026 NEW MOVIE'S",
@@ -2196,15 +2205,6 @@
     "badgeColor": "#ffffff"
   },
   {
-    "name": "Jana Nayagan (2026)",
-    "url": "https://s1.streamflixserver.site/movies/2026/JanaNayagan.mkv",
-    "category": "2026 NEW MOVIE'S",
-    "streamType": "offline",
-    "badge": "NEW",
-    "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
-  },
-  {
     "name": "kara (2026)",
     "url": "https://s3.streamflixserver.site/movies/2026/kara.mkv",
     "category": "2026 NEW MOVIE'S",
@@ -2297,6 +2297,15 @@
   {
     "name": "RAMAYANA 4K (2026)",
     "url": "https://hdstream4u.com/file/xo7art4esbzi",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Resident Evil (2026)",
+    "url": "https://playdrive.vip/e/AQIeRHEAAqIajg",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "NEW",
@@ -2735,15 +2744,6 @@
     "badgeColor": "#ffffff"
   },
   {
-    "name": "Batwara (1947)",
-    "url": "https://archive.org/serve/sijjhub-media-9873673514-1794612158/Batwara_1947_Bollywood_Hindi_Movie_HQCam_FilmyFly_2026_Bollywood_South_Hindi_Movies_And_2026_480p_9873673514.ia.mp4",
-    "category": "BELLOW 2026 NEW MOVIE'S",
-    "streamType": "offline",
-    "badge": "OLD",
-    "badgeBg": "#64748b",
-    "badgeColor": "#ffffff"
-  },
-  {
     "name": "bewafaa (2005)",
     "url": "https://archive.org/download/bewafaa-2005-dv-drip-aac-5.1-x-264/Bewafaa%202005%20DvDRip%20AAC%205.1%20x264.mp4",
     "category": "BELLOW 2026 NEW MOVIE'S",
@@ -3068,15 +3068,6 @@
     "badgeColor": "#ffffff"
   },
   {
-    "name": "LEO (2023)",
-    "url": "https://ia600602.us.archive.org/19/items/leo-2023-south-hindi-dubbed-un-cut-hd-1080p/Leo-%282023%29-South-Hindi-Dubbed-UnCut-HD-1080p.mp4",
-    "category": "BELLOW 2026 NEW MOVIE'S",
-    "streamType": "offline",
-    "badge": "OLD",
-    "badgeBg": "#64748b",
-    "badgeColor": "#ffffff"
-  },
-  {
     "name": "Lokah Chapter 1: Chandra (2025)",
     "url": "https://s3.streamflixserver.site/movies/2025/LokahChapter1Chandra.mkv",
     "category": "BELLOW 2026 NEW MOVIE'S",
@@ -3114,20 +3105,20 @@
   },
   {
     "name": "Main Actor Nahin Hoon (2025)",
-    "url": "https://archive.org/download/sijjhub-media-3171788594-1794608076/Main_Actor_Nahin_Hoon_Bollywood_Hindi_Movie_2025_480p_3171788594.mp4",
+    "url": "https://youtu.be/5IIsykY9c-U?si=dc_oX2dNGvaYU2Yq",
     "category": "BELLOW 2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "OLD",
-    "badgeBg": "#64748b",
+    "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
   },
   {
     "name": "Main Hi Raja Main Hi Mantri (2017)",
-    "url": "https://ia903103.us.archive.org/15/items/main-hi-raja-main-hi-mantri/Main%20Hi%20Raja%20Main%20Hi%20Mantri.mp4?cnt=0",
+    "url": "https://youtu.be/5s0_lcuYaNk?si=n3dRACbpH8e4Ceda",
     "category": "BELLOW 2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "OLD",
-    "badgeBg": "#64748b",
+    "badgeBg": "#5b687c",
     "badgeColor": "#ffffff"
   },
   {
@@ -3169,15 +3160,6 @@
   {
     "name": "Marco (2024)",
     "url": "https://ia601501.us.archive.org/18/items/marco-2024-hindi-org-720p-web-dl_202512/Marco%20%282024%29%20Hindi%20ORG%20720p%20WEB%20DL.mp4",
-    "category": "BELLOW 2026 NEW MOVIE'S",
-    "streamType": "offline",
-    "badge": "OLD",
-    "badgeBg": "#64748b",
-    "badgeColor": "#ffffff"
-  },
-  {
-    "name": "Master (2021)",
-    "url": "https://s2.streamflixserver.site/movies/2021/Master.mkv",
     "category": "BELLOW 2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "OLD",
@@ -3368,20 +3350,14 @@
     "name": "Rathnam (2024)",
     "url": "https://youtu.be/UhCPvtKtu-U?si=UMa4MN6umAhufSeE",
     "category": "BELLOW 2026 NEW MOVIE'S",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Ready (2011)",
     "url": "https://ia600709.us.archive.org/4/items/murder-2-1080p-2011/Ready%201080p%202011.ia.mp4",
-    "category": "BELLOW 2026 NEW MOVIE'S",
-    "streamType": "offline",
-    "badge": "OLD",
-    "badgeBg": "#64748b",
-    "badgeColor": "#ffffff"
-  },
-  {
-    "name": "Resident Evil (2026)",
-    "url": "https://archive.org/serve/sijjhub-media-1423191-1794432939/Resident_Evil_2026_1080p_1423191.mp4",
     "category": "BELLOW 2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "OLD",
@@ -3471,7 +3447,7 @@
   },
   {
     "name": "Shivam Bhaje (2024)",
-    "url": "https://archive.org/serve/sijjhub-media-5798800304-1794893088-try3/Shivam_Bhaje_2024_480p_5798800304.ia.mp4",
+    "url": "https://hdstream4u.com/file/c2ppt9fz02em",
     "category": "BELLOW 2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "OLD",
@@ -4790,6 +4766,186 @@
     "name": "Wonder Woman 1984 (2020)",
     "url": "https://s1.streamflixserver.site/movies/2020/wonderwoman.mkv",
     "category": "HOLLYWOOD MOVIES",
+    "streamType": "offline"
+  },
+  {
+    "name": "bhairava (2017)",
+    "url": "https://youtu.be/eKQKBa0fNuw?si=0j9cZzqwUognIekN",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Bigil (2019)",
+    "url": "https://youtu.be/rDOoR343j38?si=aYsuMdUzl9Q2VnW3",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Black Agent (2019)",
+    "url": "https://youtu.be/WdxE_o-oe24?si=vjSpvFPNegRcWAsv",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "Bodyguard (2011)",
+    "url": "https://youtu.be/jXRxPxCZWpA?si=xuBe4ZqM1M4-KlZj",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "Dum 2 (Thirumalai) (2003)",
+    "url": "https://youtu.be/fAf2WT-QBzc?si=HbF3C6pbIQ-SdBfm",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "Ghilli (2004)",
+    "url": "https://youtu.be/org6GZFjL0I?si=q-vby2iYYfbBZCKw",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "Insaaf Ki Talwaar (2006)",
+    "url": "https://youtu.be/B99_0CZxYwQ?si=ZAWQv3wdsAbTanjW",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Jana Nayagan (2026)",
+    "url": "https://s1.streamflixserver.site/movies/2026/JanaNayagan.mkv",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Janatha Garage (2016)",
+    "url": "https://youtu.be/_v_JciP7MW4?si=z1FT_34P1lPPAqIE",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "LEO (2023)",
+    "url": "https://ia600602.us.archive.org/19/items/leo-2023-south-hindi-dubbed-un-cut-hd-1080p/Leo-%282023%29-South-Hindi-Dubbed-UnCut-HD-1080p.mp4",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Master (2021)",
+    "url": "https://s2.streamflixserver.site/movies/2021/Master.mkv",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Mersal (2017)",
+    "url": "https://youtu.be/0DLIN6uYdLA?si=wNSQjEAJDVFSfe4e",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Police Wala Gunda 2 (2014)",
+    "url": "https://youtu.be/3AAHFu8h4LQ?si=EUgkXWdt5FXV-4jV",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "Puli (2015)",
+    "url": "https://youtu.be/v9QpKYed3f4?si=Mq8UXv1zUBQi4-OQ",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Rudra (2022)",
+    "url": "https://youtu.be/cZNJEXGTm_o?si=9EzmiVLzY3EAxr_h",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Sabse Bada Khiladi (2010)",
+    "url": "https://youtu.be/6Oxw3Xltwr8?si=HUIH7cMMnJslhvgQ",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Shaitan (2019)",
+    "url": "https://youtu.be/g87VUhSWjCg?si=mwdOfVCcUjHk-xlk",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Sivakasi (2005)",
+    "url": "https://youtu.be/0R78fz4d1DQ?si=8x8a_qL-DFefF6hZ",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Sukran (2005)",
+    "url": "https://youtu.be/FaEAsY9HDQo?si=_1XlahiG5_bbEPpP",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Sura (2010)",
+    "url": "https://youtu.be/a1zgjl61JXI?si=GvjZW-u3pezCmV0o",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Thalaiva (2013)",
+    "url": "https://youtu.be/zDuoc0YCko8?si=NGd7Hc2FkgGlWFqU",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "Theri (2016)",
+    "url": "https://youtu.be/3RD_KGSVrok?si=MZOsYUnPvRYKhBho",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
+    "streamType": "offline"
+  },
+  {
+    "name": "Wanted Baaghi (2016)",
+    "url": "https://youtu.be/TVffDy_5KkU?si=wZ_wpjJB9P93tnr0",
+    "category": "ACTOR VIJAY ALL MOVIE'S",
     "streamType": "offline"
   },
   {
