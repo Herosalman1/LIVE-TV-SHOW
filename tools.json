@@ -8875,10 +8875,7 @@
     "name": "EPISODE - 1",
     "url": "https://playdrive.vip/e/AQJhfkwAAu77Bg/s-01/ep-01",
     "category": "CAMPUS DRIVERS SEASON : 1",
-    "streamType": "offline",
-    "badge": "OLD",
-    "badgeBg": "#5b687c",
-    "badgeColor": "#ffffff"
+    "streamType": "offline"
   },
   {
     "name": "EPISODE - 2",
@@ -9287,7 +9284,16 @@
   },
   {
     "name": "My Fault 1 (2023)",
-    "url": "https://archive.org/serve/sijjhub-media-706109847-1794899442-try1/My_Fault_2023_480p_706109847.ia.mp4",
+    "url": "https://s3.streamflixserver.site/movies/2023/myfault.mkv",
+    "category": "MY FAULT FULL SERIES <--",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "My Fault: London (2025)",
+    "url": "https://hdstream4u.com/file/v5d0vxskcpgy",
     "category": "MY FAULT FULL SERIES <--",
     "streamType": "offline",
     "badge": "OLD",
