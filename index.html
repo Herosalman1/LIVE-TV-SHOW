@@ -1464,6 +1464,22 @@
             return null;
         }
 
+        function getUltraShowEmbedUrl(url) {
+            if (!url || typeof url !== 'string') return null;
+            const trimmed = url.trim();
+            if (/^https?:\/\/(?:[a-z0-9-]+\.)?ultrashow\.club\//i.test(trimmed)) {
+                return trimmed;
+            }
+            if (/^https?:\/\/(?:www\.)?moviewala\.(?:tv|live)\//i.test(trimmed)) {
+                const tmdbMatch = trimmed.match(/[?&]tmdb_id=(\d+)/i);
+                if (tmdbMatch && tmdbMatch[1]) {
+                    return `https://p.ultrashow.club/?tmdb_id=${tmdbMatch[1]}`;
+                }
+                return trimmed;
+            }
+            return null;
+        }
+
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
@@ -1504,6 +1520,21 @@
                     method: cmdList[0],
                     params: cmdList.slice(1)
                 }), '*');
+            } catch (e) {}
+            try {
+                ifr.contentWindow.postMessage(cmdList[0], '*');
+            } catch (e) {}
+            try {
+                const doc = ifr.contentDocument || (ifr.contentWindow && ifr.contentWindow.document);
+                if (doc) {
+                    const ringBtn = doc.querySelector('.us-ring-play');
+                    if (ringBtn) ringBtn.click();
+                    const vid = doc.querySelector('video');
+                    if (vid) {
+                        if (cmdList[0] === 'play') vid.play().catch(() => {});
+                        else if (cmdList[0] === 'pause') vid.pause();
+                    }
+                }
             } catch (e) {}
         }
 
@@ -3460,9 +3491,8 @@
                 }, 3500);
                 return;
             }
-
-            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM, MORENCIUS.COM, HDSTREAM4U.COM, MULTICLOUDLINKS.COM & OAFSUWB.COM EMBED HANDLER
-            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url) || getHdStream4uEmbedUrl(url) || getMultiCloudEmbedUrl(url) || getOafsuwbEmbedUrl(url);
+            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM, MORENCIUS.COM, HDSTREAM4U.COM, MULTICLOUDLINKS.COM, OAFSUWB.COM & ULTRASHOW.CLUB EMBED HANDLER
+            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url) || getHdStream4uEmbedUrl(url) || getMultiCloudEmbedUrl(url) || getOafsuwbEmbedUrl(url) || getUltraShowEmbedUrl(url);
             if (play4uUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
@@ -3483,9 +3513,10 @@
                 ifr.src = play4uUrl;
                 ifr.setAttribute('width', '560');
                 ifr.setAttribute('height', '315');
+                ifr.setAttribute('scrolling', 'no');
                 ifr.setAttribute('allowfullscreen', '');
                 ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write');
-                ifr.setAttribute('referrerpolicy', 'origin-when-cross-origin');
+                ifr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
                 ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto;background:#000;';
 
                 const rightShield = document.createElement('div');
