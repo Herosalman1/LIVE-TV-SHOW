@@ -286,6 +286,18 @@
             opacity: 0;
             pointer-events: none;
         }
+        /* Transparent interactive strip over UltraShow player connected to Red Play/Pause button */
+        .ultrashow-top-bridge {
+            position: absolute;
+            inset: 0 0 58px 0;
+            z-index: 99990;
+            background: transparent;
+            pointer-events: none;
+            cursor: pointer;
+        }
+        .ultrashow-top-bridge.active-catch {
+            pointer-events: auto;
+        }
         /* Transparent click-absorbing shield over top-right logo/share area */
         .embed-right-shield {
             position: absolute;
@@ -1526,98 +1538,54 @@
             if (!ytPlayerHost) return;
             const ifr = ytPlayerHost.querySelector('iframe');
             if (!ifr || !ifr.contentWindow) return;
-            const payload = JSON.stringify({
-                event: 'command',
-                func: cmdList[0],
-                args: cmdList.slice(1)
+            const cmd = cmdList[0];
+            const args = cmdList.slice(1);
+            const messages = [
+                { event: 'command', func: cmd, args: args },
+                { action: cmd, type: cmd, method: cmd, params: args },
+                { command: cmd, value: args[0] },
+                { method: cmd },
+                cmd
+            ];
+            messages.forEach(msg => {
+                try {
+                    ifr.contentWindow.postMessage(typeof msg === 'string' ? msg : JSON.stringify(msg), '*');
+                } catch (e) {}
             });
-            try {
-                ifr.contentWindow.postMessage(payload, '*');
-            } catch (e) {}
-            try {
-                ifr.contentWindow.postMessage(JSON.stringify({
-                    action: cmdList[0],
-                    type: cmdList[0],
-                    method: cmdList[0],
-                    params: cmdList.slice(1)
-                }), '*');
-            } catch (e) {}
-            try {
-                ifr.contentWindow.postMessage(cmdList[0], '*');
-            } catch (e) {}
             try {
                 const doc = ifr.contentDocument || (ifr.contentWindow && ifr.contentWindow.document);
                 if (doc) {
-                    const ringBtn = doc.querySelector('.us-ring-play');
-                    if (ringBtn) ringBtn.click();
+                    const playBtnEl = doc.querySelector('button.us-ibtn.us-play, .us-play');
+                    const ringBtnEl = doc.querySelector('button.us-ring-play, .us-ring-play');
+                    if (playBtnEl) {
+                        playBtnEl.click();
+                    } else if (ringBtnEl) {
+                        ringBtnEl.click();
+                    }
                     const vid = doc.querySelector('video');
                     if (vid) {
-                        if (cmdList[0] === 'play') vid.play().catch(() => {});
-                        else if (cmdList[0] === 'pause') vid.pause();
+                        if (cmd === 'play' && vid.paused) vid.play().catch(() => {});
+                        else if (cmd === 'pause' && !vid.paused) vid.pause();
                     }
                 }
             } catch (e) {}
         }
 
-        function setFacebookInstantPlayback(shouldPlay) {
+        function setUltraShowInstantPlayback(shouldPlay) {
             const ifr = ytPlayerHost ? ytPlayerHost.querySelector('iframe') : null;
-            if (shouldPlay) {
-                isNativeEmbedPaused = false;
-                syncMainPlayPauseUI(false);
+            const topBridge = ytPlayerHost ? ytPlayerHost.querySelector('.ultrashow-top-bridge') : null;
+            isNativeEmbedPaused = !shouldPlay;
+            syncMainPlayPauseUI(!shouldPlay);
 
-                const nativeBtn = findFacebookNativePlayButton();
-                if (nativeBtn) {
-                    const aria = String(nativeBtn.getAttribute('aria-label') || '').toLowerCase();
-                    if (!aria.includes('pause')) {
-                        try { nativeBtn.click(); } catch (e) {}
-                    }
-                }
+            if (topBridge) {
+                topBridge.classList.toggle('active-catch', !shouldPlay);
+            }
 
-                if (fbSdkPlayerInstance && typeof fbSdkPlayerInstance.play === 'function') {
-                    try {
-                        if (typeof fbSdkPlayerInstance.unmute === 'function') fbSdkPlayerInstance.unmute();
-                        fbSdkPlayerInstance.play();
-                        return;
-                    } catch (e) {}
-                }
+            // Send postMessage commands to UltraShow player without reloading or blanking the iframe
+            dispatchNativePlayerCommand([shouldPlay ? 'play' : 'pause']);
 
-                if (ifr) {
-                    ifr.style.visibility = 'visible';
-                    ifr.style.opacity = '1';
-                    const activeSrc = nativeEmbedType === 'fb'
-                        ? withQueryParam(nativeEmbedBaseSrc, 'autoplay', 'true')
-                        : nativeEmbedBaseSrc;
-                    if (ifr.getAttribute('data-paused-src') === '1' || (nativeEmbedType === 'fb' && ifr.src !== activeSrc)) {
-                        ifr.removeAttribute('data-paused-src');
-                        if (nativeEmbedType === 'fb') ifr.src = activeSrc;
-                    }
-                    dispatchNativePlayerCommand(['play']);
-                }
-            } else {
-                isNativeEmbedPaused = true;
-                syncMainPlayPauseUI(true);
-
-                const nativeBtn = findFacebookNativePlayButton();
-                if (nativeBtn) {
-                    const aria = String(nativeBtn.getAttribute('aria-label') || '').toLowerCase();
-                    if (aria.includes('pause')) {
-                        try { nativeBtn.click(); } catch (e) {}
-                    }
-                }
-
-                if (fbSdkPlayerInstance && typeof fbSdkPlayerInstance.pause === 'function') {
-                    try {
-                        fbSdkPlayerInstance.pause();
-                        return;
-                    } catch (e) {}
-                }
-
-                dispatchNativePlayerCommand(['pause']);
-                if (ifr && nativeEmbedType === 'fb') {
-                    const pausedSrc = withQueryParam(nativeEmbedBaseSrc, 'autoplay', 'false');
-                    ifr.setAttribute('data-paused-src', '1');
-                    ifr.src = pausedSrc;
-                }
+            if (ifr) {
+                try { ifr.focus(); } catch (e) {}
             }
         }
 
@@ -3490,6 +3458,7 @@
                 const ifr = document.createElement('iframe');
                 ifr.src = zee5Url;
                 ifr.setAttribute('allowfullscreen', '');
+                ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
                 ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write');
                 ifr.setAttribute('referrerpolicy', 'origin-when-cross-origin');
                 ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto;';
@@ -3512,6 +3481,86 @@
                 }, 3500);
                 return;
             }
+
+            // HDPLAY4U.TV EMBED HANDLER
+            const hdPlayUrl = getHdPlayEmbedUrl(url);
+            if (hdPlayUrl) {
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
+                isNativeEmbedPaused = false;
+                nativeEmbedType = 'hdplay';
+                nativeEmbedBaseSrc = hdPlayUrl;
+                syncMainPlayPauseUI(false);
+                ytPlayerHost.innerHTML = `<div style="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000;"><iframe src="${hdPlayUrl.replace(/"/g, '&quot;')}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" referrerpolicy="origin-when-cross-origin"></iframe><div class="embed-right-shield" onclick="event.preventDefault();event.stopPropagation();"></div></div>`;
+                ytPlayerHost.classList.add('active', 'fb-mode');
+                syncYouTubeFullscreenSize();
+                return;
+            }
+
+            if (typeof url === 'string' && /tvivu\.com\/(watch|embed)\//i.test(url)) {
+                const embedUrl = url.replace('/watch/', '/embed/');
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-tv" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
+                isNativeEmbedPaused = false;
+                nativeEmbedType = 'tvivu';
+                nativeEmbedBaseSrc = embedUrl;
+                syncMainPlayPauseUI(false);
+                ytPlayerHost.innerHTML = `<iframe src="${embedUrl}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>`;
+                ytPlayerHost.classList.add('active', 'tvivu-mode');
+                return;
+            }
+
+            /* FACEBOOK VIDEO EMBED HANDLER (Original Native Player + Permanent Play/Pause) */
+            const fbEmbedUrl = getFacebookEmbedUrl(url);
+            if (fbEmbedUrl) {
+                nowPlayingText.innerHTML = `<i class="fa-brands fa-facebook" style="color: #1877f2; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                renderFacebookPlayer(url, fbEmbedUrl);
+                return;
+            }
+
+            const ytId = extractYouTubeId(url);
+            if (ytId) {
+                nowPlayingText.innerHTML = `<i class="fa-brands fa-youtube" style="color: #ff0000; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) {
+                    touchCatcher.style.display = 'block';
+                    touchCatcher.style.zIndex = '32';
+                }
+
+                isYouTubeActive = true;
+                isYouTubePaused = false;
+                if (videoContainer) videoContainer.classList.add('yt-active');
+                syncMainPlayPauseUI(false);
+
+                isYouTubeEnded = false;
+                mountYouTubePlayer(ytId, url);
+                return;
+            }
+
+            if (url.includes('t.me/') || url.includes('telegram.dog/')) {
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-paper-plane" style="color: #0088cc; margin-right: 8px;"></i> Opening Telegram: <span style="margin-left: 8px;">${name}</span>`;
+
+                let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                if (isMobile) {
+                    const inviteMatch = url.match(/(?:t\.me|telegram\.dog)\/(?:\+|joinchat\/)([a-zA-Z0-9_-]+)/i);
+                    if (inviteMatch && inviteMatch[1]) {
+                        window.location.href = `tg://join?invite=${inviteMatch[1]}`;
+                    } else {
+                        const cleanUrl = url.replace(/^https?:\/\/(?:www\.)?(t\.me|telegram\.dog)\//i, '').split('?')[0];
+                        window.location.href = `tg://resolve?domain=${cleanUrl}`;
+                    }
+                } else {
+                    window.open(url, '_blank');
+                }
+                return;
+            }
+
             // DEDICATED PLAY4U.ORG, TURBOEMBED.COM, MORENCIUS.COM, HDSTREAM4U.COM, MULTICLOUDLINKS.COM, OAFSUWB.COM & ULTRASHOW.CLUB EMBED HANDLER
             const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url) || getHdStream4uEmbedUrl(url) || getMultiCloudEmbedUrl(url) || getOafsuwbEmbedUrl(url) || getUltraShowEmbedUrl(url);
             if (play4uUrl) {
@@ -3535,6 +3584,7 @@
                 ifr.setAttribute('height', '315');
                 ifr.setAttribute('scrolling', 'no');
                 ifr.setAttribute('allowfullscreen', '');
+                ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
                 ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write');
                 ifr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
                 ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto;background:#000;';
@@ -3544,19 +3594,31 @@
                 rightShield.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
                 rightShield.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
 
+                const topBridge = document.createElement('div');
+                topBridge.className = 'ultrashow-top-bridge';
+                topBridge.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    topBridge.classList.remove('active-catch');
+                    setUltraShowInstantPlayback(true);
+                });
+
                 wrap.appendChild(ifr);
+                wrap.appendChild(topBridge);
                 wrap.appendChild(rightShield);
                 ytPlayerHost.appendChild(wrap);
                 syncYouTubeFullscreenSize();
 
                 if (/^https?:\/\/(?:www\.)?moviewala\.(?:tv|live)\//i.test(play4uUrl)) {
                     resolveMovieWalaToUltraShow(play4uUrl).then(resolvedUrl => {
-                        const finalSrc = resolvedUrl || play4uUrl;
+                        const finalSrc = withQueryParam(resolvedUrl || play4uUrl, 'autoplay', '1');
                         nativeEmbedBaseSrc = finalSrc;
                         ifr.src = finalSrc;
                     });
                 } else {
-                    ifr.src = play4uUrl;
+                    const finalSrc = /ultrashow\.club/i.test(play4uUrl) ? withQueryParam(play4uUrl, 'autoplay', '1') : play4uUrl;
+                    nativeEmbedBaseSrc = finalSrc;
+                    ifr.src = finalSrc;
                 }
                 return;
             }
@@ -4224,6 +4286,8 @@
                 const nextShouldPlay = isNativeEmbedPaused;
                 if (nativeEmbedType === 'fb') {
                     setFacebookInstantPlayback(nextShouldPlay);
+                } else if (/ultrashow\.club/i.test(nativeEmbedBaseSrc)) {
+                    setUltraShowInstantPlayback(nextShouldPlay);
                 } else {
                     isNativeEmbedPaused = !nextShouldPlay;
                     syncMainPlayPauseUI(isNativeEmbedPaused);
@@ -4719,6 +4783,36 @@
                 else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
             }
         }, { passive: false });
+
+        /* =========================================================
+           GLOBAL ANTI-REDIRECT & POPUP BLOCKER
+           ========================================================= */
+        (function lockPageAgainstRedirects() {
+            const rawWindowOpen = window.open;
+            window.open = function(targetUrl) {
+                if (targetUrl === 'about:blank' || (typeof targetUrl === 'string' && /^https?:\/\/(t\.me|telegram\.dog)\//i.test(targetUrl))) {
+                    return rawWindowOpen.apply(window, arguments);
+                }
+                return null;
+            };
+
+            document.addEventListener('click', function(e) {
+                const anchor = e.target && e.target.closest ? e.target.closest('a') : null;
+                if (!anchor) return;
+                const href = anchor.getAttribute('href') || '';
+                if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+                if (/^https?:\/\/(t\.me|telegram\.dog)\//i.test(href)) return;
+                e.preventDefault();
+                e.stopPropagation();
+            }, true);
+
+            window.addEventListener('beforeunload', function(e) {
+                if (isNativeEmbedActive || isYouTubeActive || activePlayUrl) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+        })();
     </script>
 </body>
 </html>
