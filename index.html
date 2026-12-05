@@ -293,10 +293,21 @@
             right: 0;
             width: 240px;
             height: 75px;
-            z-index: 60;
+            z-index: 99999;
             background: transparent;
             pointer-events: auto;
             cursor: default;
+        }
+        .video-container.yt-fullscreen-mode .embed-right-shield,
+        .video-container.yt-pseudo-fs .embed-right-shield,
+        .video-container:fullscreen .embed-right-shield,
+        .video-container:-webkit-full-screen .embed-right-shield {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            width: 320px !important;
+            height: 95px !important;
+            z-index: 2147483647 !important;
         }
         .video-container.yt-pseudo-fs {
             position: fixed !important;
