@@ -1413,6 +1413,15 @@
             return null;
         }
 
+        function getHdStream4uEmbedUrl(url) {
+            if (!url || typeof url !== 'string') return null;
+            const trimmed = url.trim();
+            if (/^https?:\/\/(?:www\.)?hdstream4u\.com\//i.test(trimmed)) {
+                return trimmed.replace(/^(https?:\/\/(?:www\.)?hdstream4u\.com)\/file\/([a-zA-Z0-9_-]+)\/?$/i, '$1/embed/$2');
+            }
+            return null;
+        }
+
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
@@ -3410,8 +3419,8 @@
                 return;
             }
 
-            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM & MORENCIUS.COM EMBED HANDLER
-            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url);
+            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM, MORENCIUS.COM & HDSTREAM4U.COM EMBED HANDLER
+            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url) || getHdStream4uEmbedUrl(url);
             if (play4uUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
                 video.style.display = 'none';
