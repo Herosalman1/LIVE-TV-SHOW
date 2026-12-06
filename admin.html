@@ -1477,14 +1477,6 @@
             renderCategoryDropdown();
         }
 
-        function switchModalView(type) {
-            currentModalView = type;
-            document.getElementById('modalTabLive').className = type === 'live' ? 'admin-tab active' : 'admin-tab';
-            document.getElementById('modalTabOffline').className = type === 'offline' ? 'admin-tab active' : 'admin-tab';
-            document.getElementById('modalTabTrending').className = type === 'trending' ? 'admin-tab active' : 'admin-tab';
-            renderList();
-        }
-
         async function loadData(isAuto = false) {
             const loginBtn = document.querySelector('#loginSection .btn-green');
             if(!isAuto) loginBtn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> LOADING CHANNELS...";
@@ -1594,6 +1586,49 @@
             const dd = document.getElementById('pCatCustomDD');
             if (dd && !dd.contains(e.target)) dd.classList.remove('open');
         });
+
+        /* ⚡ NEW FOLDER CREATION TOGGLE (+ NEW <-> ADD) */
+        function toggleCatInput() {
+            const dd = document.getElementById('pCatCustomDD');
+            const inp = document.getElementById('newCategoryInput');
+            const btn = document.getElementById('catToggleBtn');
+            if (!dd || !inp || !btn) return;
+
+            if (!isCustomCat) {
+                isCustomCat = true;
+                closeMainCatDD();
+                dd.style.display = 'none';
+                inp.style.display = 'block';
+                inp.value = '';
+                btn.innerText = 'ADD';
+                btn.classList.add('add-mode');
+                inp.focus();
+            } else {
+                const rawNewCat = (inp.value || '').trim().toUpperCase();
+                isCustomCat = false;
+                inp.style.display = 'none';
+                dd.style.display = 'block';
+                btn.innerText = '+ NEW';
+                btn.classList.remove('add-mode');
+
+                if (rawNewCat) {
+                    if (!customTypeCategories[currentStreamType]) {
+                        customTypeCategories[currentStreamType] = [];
+                    }
+                    if (!customTypeCategories[currentStreamType].includes(rawNewCat)) {
+                        customTypeCategories[currentStreamType].unshift(rawNewCat);
+                    }
+                    if (!savedCategories.includes(rawNewCat)) {
+                        savedCategories.unshift(rawNewCat);
+                    }
+                    latestAddedCategory = rawNewCat;
+                    localStorage.setItem('tv_latest_added_cat', rawNewCat);
+                    renderCategoryDropdown(rawNewCat);
+                } else {
+                    renderCategoryDropdown(document.getElementById('pCat').value || null);
+                }
+            }
+        }
 
         function renderCategoryDropdown(selectCat = null) {
             const selectEl = document.getElementById('pCat');
@@ -1705,6 +1740,14 @@
                     return;
                 }
             }
+        }
+
+        function switchModalView(type) {
+            currentModalView = type;
+            document.getElementById('modalTabLive').className = type === 'live' ? 'admin-tab active' : 'admin-tab';
+            document.getElementById('modalTabOffline').className = type === 'offline' ? 'admin-tab active' : 'admin-tab';
+            document.getElementById('modalTabTrending').className = type === 'trending' ? 'admin-tab active' : 'admin-tab';
+            renderList();
         }
 
         function openShiftModal(catName) {
