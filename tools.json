@@ -1992,7 +1992,10 @@
     "name": "#Cult (2026)",
     "url": "https://hdstream4u.com/file/s59uhy6uhyns",
     "category": "2026 NEW MOVIE'S",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "418 (2026)",
@@ -2106,17 +2109,32 @@
     "name": "Clayface (2026)",
     "url": "https://hdplay4u.tv/watch/tt34890576",
     "category": "2026 NEW MOVIE'S",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Cold Storage (2026)",
     "url": "https://playdrive.vip/e/AQCHfzgAAi4U-g",
     "category": "2026 NEW MOVIE'S",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Colony (2026)",
     "url": "https://hdstream4u.com/file/2tzfgyfov197",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Dalimb (2026)",
+    "url": "https://playdrive.vip/e/AQJoshYAALqSvg",
     "category": "2026 NEW MOVIE'S",
     "streamType": "offline",
     "badge": "NEW",
@@ -2289,7 +2307,10 @@
     "name": "Marrow (2026)",
     "url": "https://hdstream4u.com/file/y4ch8jg627vc",
     "category": "2026 NEW MOVIE'S",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Mutiny (2026)",
@@ -2439,7 +2460,10 @@
     "name": "Under Your Feet (2026)",
     "url": "https://playdrive.vip/e/AQBe12IAAnoWqw",
     "category": "2026 NEW MOVIE'S",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "Vibe (2026)",
@@ -5110,8 +5134,23 @@
     "badgeColor": "#ffffff"
   },
   {
+    "name": "Survival Island (2005)",
+    "url": "https://new3.multicloudlinks.com/watch/cluq8n",
+    "category": "ADVENTURE MOVIES",
+    "streamType": "offline"
+  },
+  {
     "name": "The Mask of Zorro (1998)",
     "url": "https://7reels.cc/movie/9342/watch",
+    "category": "ADVENTURE MOVIES",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "The Mask of Zorro (2005)",
+    "url": "https://youtu.be/CHWWDAdu2zg?si=icl1vwZdGHD4siWB",
     "category": "ADVENTURE MOVIES",
     "streamType": "offline",
     "badge": "OLD",
