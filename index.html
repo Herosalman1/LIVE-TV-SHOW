@@ -4416,6 +4416,10 @@
                     startNativePlayback(false);
                     return;
                 }
+                if (hlsInstance) {
+                    try { hlsInstance.destroy(); } catch (e) {}
+                    hlsInstance = null;
+                }
                 hlsInstance = new Hls({
                     xhrSetup: function (xhr) { xhr.withCredentials = false; },
                     manifestLoadingMaxRetry: 3,
@@ -4439,14 +4443,15 @@
                             hlsInstance.startLoad();
                             return;
                         }
-                        showPleaseWaitState();
                         try {
                             if (hlsInstance) {
-                                hlsInstance.startLoad();
-                            } else if (fallbackToNative) {
-                                startNativePlayback(false);
+                                hlsInstance.destroy();
+                                hlsInstance = null;
                             }
-                        } catch (err) {
+                        } catch (err) {}
+                        if (fallbackToNative) {
+                            startNativePlayback(false);
+                        } else {
                             showPleaseWaitState();
                         }
                     }
@@ -4456,7 +4461,7 @@
             if (isDirectFile) {
                 startNativePlayback(false);
             } else if (isSignedSrvStream) {
-                startNativePlayback(true);
+                startHlsPlayback(true);
             } else if (lowerUrl.includes('.m3u8')) {
                 startHlsPlayback(true);
             } else if (Hls.isSupported()) {
