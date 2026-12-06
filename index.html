@@ -145,6 +145,35 @@
             overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.6); border: 1px solid var(--border-color);
             position: relative; touch-action: none;
         }
+
+        /* Full-bleed sizing for YouTube & embedded player host inside .video-container */
+        .yt-player-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            z-index: 6;
+            display: none;
+        }
+        .yt-player-frame.active {
+            display: block;
+        }
+        .yt-player-frame > div,
+        .yt-player-frame iframe {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            border: 0 !important;
+            display: block !important;
+        }
+
         .video-container.pinch-zoomed video,
         .video-container.pinch-zoomed .yt-player-frame > div,
         .video-container.pinch-zoomed .yt-player-frame iframe {
@@ -1620,11 +1649,9 @@
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
 
-            // Match all supported single-URL patterns (ADROCK, VIDEASY, VIDFAST, VIDBOLT, VIDSRC, VIDLINK, VIDNEST, VIDZEE, 7REELS, ULTRASHOW, MOVIEWALA)
             const domainPattern = /(?:vidrock\.net|vidy\.st|vidfast\.vc|vidbolt\.xyz|vidsrc\.(?:sh|to|me|in|pm|net|xyz|cc)|vidlink\.pro|vidnest\.fun|vidzee\.wtf|7reels\.cc|ultrashow\.club|moviewala\.(?:tv|live))/i;
             if (!domainPattern.test(trimmed)) return null;
 
-            // Check TV/Series format first (e.g. /tv/12345/1/1 or /embed/tv/12345/1/1)
             const tvMatch = trimmed.match(/\/(?:embed\/)?(?:tv|series)\/(\d+)(?:\/(\d+))?(?:\/(\d+))?/i);
             if (tvMatch && tvMatch[1]) {
                 return {
@@ -1636,7 +1663,6 @@
                 };
             }
 
-            // Check Movie format (e.g. https://7reels.cc/movie/9543/watch, /movie/9543, /embed/movie/9543/, ?tmdb_id=9543)
             const movieMatch = trimmed.match(/\/(?:embed\/)?movie\/(\d+)/i) || trimmed.match(/[?&]tmdb_id=(\d+)/i);
             if (movieMatch && movieMatch[1]) {
                 return {
@@ -1738,7 +1764,6 @@
                 topBridge.classList.toggle('active-catch', !shouldPlay);
             }
 
-            // Send postMessage commands to UltraShow player without reloading or blanking the iframe
             dispatchNativePlayerCommand([shouldPlay ? 'play' : 'pause']);
 
             if (ifr) {
@@ -2134,9 +2159,7 @@
             ytPlayerHost.classList.add('active');
             const innerDiv = document.createElement('div');
             innerDiv.id = 'ytPersistentInner';
-            innerDiv.style.width = '100%';
-            innerDiv.style.height = '100%';
-            innerDiv.style.pointerEvents = 'none';
+            innerDiv.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;';
             ytPlayerHost.appendChild(innerDiv);
 
             const pVars = {
@@ -2168,10 +2191,11 @@
                                 if (ifr) {
                                     ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
                                     ifr.setAttribute('tabindex', '-1');
-                                    ifr.style.pointerEvents = 'none';
+                                    ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;pointer-events:none;';
                                 }
                             } catch (err) {}
                             disableYouTubeCaptions(e.target);
+                            syncYouTubeFullscreenSize();
 
                             if (pendingYouTubePlay && isYouTubeActive) {
                                 const { ytId } = pendingYouTubePlay;
@@ -2297,18 +2321,18 @@
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
             if (isHttp && activeFbOriginalUrl && !/fb\.watch\//i.test(activeFbOriginalUrl)) {
                 ensureFacebookSdkLoaded();
-                ytPlayerHost.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><div class="fb-video" data-href="${activeFbOriginalUrl.replace(/"/g, '&quot;')}" data-width="auto" data-show-text="false" data-autoplay="true" data-allowfullscreen="true" style="width:100%;height:100%;"></div></div>`;
+                ytPlayerHost.innerHTML = `<div style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><div class="fb-video" data-href="${activeFbOriginalUrl.replace(/"/g, '&quot;')}" data-width="auto" data-show-text="false" data-autoplay="true" data-allowfullscreen="true" style="width:100%;height:100%;"></div></div>`;
                 ytPlayerHost.classList.add('active', 'fb-mode');
                 if (window.FB && window.FB.XFBML) {
                     try { window.FB.XFBML.parse(ytPlayerHost); } catch (e) {}
                 }
                 setTimeout(() => {
                     if (nativeEmbedType === 'fb' && ytPlayerHost && !ytPlayerHost.querySelector('iframe')) {
-                        ytPlayerHost.innerHTML = `<iframe src="${activeFbEmbedUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
+                        ytPlayerHost.innerHTML = `<iframe src="${activeFbEmbedUrl}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
                     }
                 }, 2500);
             } else {
-                ytPlayerHost.innerHTML = `<iframe src="${activeFbEmbedUrl}" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
+                ytPlayerHost.innerHTML = `<iframe src="${activeFbEmbedUrl}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"></iframe>`;
                 ytPlayerHost.classList.add('active', 'fb-mode');
             }
         }
@@ -2398,11 +2422,7 @@
             ifr.setAttribute('tabindex', '-1');
             ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
             ifr.allowFullscreen = true;
-            ifr.style.width = '100%';
-            ifr.style.height = '100%';
-            ifr.style.border = 'none';
-            ifr.style.display = 'block';
-            ifr.style.pointerEvents = 'none';
+            ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;pointer-events:none;';
             ifr.setAttribute('data-yt-id', ytId);
             ifr.setAttribute('data-tried-alt-host', '0');
             ifr.src = `${primaryHost}/embed/${ytId}?autoplay=1&mute=0&controls=0&modestbranding=1&showinfo=0&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=1&enablejsapi=1${originParam}`;
@@ -3652,7 +3672,6 @@
         function playStream(name, url) {
             if (!url) return;
 
-            // AUTO MULTI-SERVER HANDLER (Single Admin URL e.g. https://7reels.cc/movie/9543/watch -> VIDZEE Auto-Play + Top-Left Server Selector + about:blank Other Server Launcher)
             const tmdbInfo = parseTmdbEmbedInfo(url);
             if (tmdbInfo) {
                 const defaultServerName = 'VIDZEE';
@@ -3714,7 +3733,6 @@
                     switchPill.classList.add('show');
                 }
 
-                // Show when mouse moves into the top-left area or over the player; hide immediately on leave
                 wrap.addEventListener('mousemove', (e) => {
                     if (pointerOverPill || centerOverlay.classList.contains('show')) return;
                     const rect = wrap.getBoundingClientRect();
@@ -3862,7 +3880,6 @@
                 return;
             }
 
-            // ZEE5 URL HANDLER: Disable bottom 4 buttons & allow only official player controls inside ZEE5
             const zee5Url = getZee5Url(url);
             if (zee5Url) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
@@ -3907,7 +3924,6 @@
                 return;
             }
 
-            // HDPLAY4U.TV EMBED HANDLER
             const hdPlayUrl = getHdPlayEmbedUrl(url);
             if (hdPlayUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
@@ -3934,12 +3950,11 @@
                 nativeEmbedType = 'tvivu';
                 nativeEmbedBaseSrc = embedUrl;
                 syncMainPlayPauseUI(false);
-                ytPlayerHost.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>`;
+                ytPlayerHost.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;"></iframe>`;
                 ytPlayerHost.classList.add('active', 'tvivu-mode');
                 return;
             }
 
-            /* FACEBOOK VIDEO EMBED HANDLER (Original Native Player + Permanent Play/Pause) */
             const fbEmbedUrl = getFacebookEmbedUrl(url);
             if (fbEmbedUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-brands fa-facebook" style="color: #1877f2; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
@@ -3986,7 +4001,6 @@
                 return;
             }
 
-            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM, MORENCIUS.COM, HDSTREAM4U.COM, MULTICLOUDLINKS.COM, OAFSUWB.COM & ULTRASHOW.CLUB EMBED HANDLER
             const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url) || getHdStream4uEmbedUrl(url) || getMultiCloudEmbedUrl(url) || getOafsuwbEmbedUrl(url) || getUltraShowEmbedUrl(url);
             if (play4uUrl) {
                 nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
