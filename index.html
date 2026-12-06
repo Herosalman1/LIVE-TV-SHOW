@@ -3672,6 +3672,59 @@
         function playStream(name, url) {
             if (!url) return;
 
+            // ANY HEROSALMAN1.GITHUB.IO URL ABOUT:BLANK REDIRECT HANDLER
+            if (/^https?:\/\/(?:www\.)?herosalman1\.github\.io(?:\/|$)/i.test(url.trim())) {
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Redirecting: <span style="margin-left: 8px;">${name}</span>`;
+                const targetUrl = url.trim();
+                let blankWin = null;
+                try {
+                    blankWin = window.open('about:blank', '_blank');
+                } catch (e) {
+                    blankWin = null;
+                }
+                if (blankWin) {
+                    try {
+                        const safeTitle = String(name || 'HeroSalman1 Live TV').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                        const safeSrc = targetUrl.replace(/"/g, '&quot;');
+                        blankWin.document.open();
+                        blankWin.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>${safeTitle}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  </style>
+</head>
+<body>
+  <iframe
+    src="${safeSrc}"
+    title="${safeTitle}"
+    allow="encrypted-media; fullscreen *; autoplay *; picture-in-picture *"
+    allowfullscreen="true"
+    frameborder="0"
+    webkitallowfullscreen="true"
+    mozallowfullscreen="true"
+    referrerpolicy="no-referrer"
+  ></iframe>
+</body>
+</html>`);
+                        blankWin.document.close();
+                    } catch (writeErr) {
+                        try {
+                            blankWin.location.replace(targetUrl);
+                        } catch (locErr) {}
+                    }
+                } else {
+                    window.location.href = targetUrl;
+                }
+                return;
+            }
+
             const tmdbInfo = parseTmdbEmbedInfo(url);
             if (tmdbInfo) {
                 const defaultServerName = 'VIDZEE';
