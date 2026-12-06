@@ -4389,6 +4389,7 @@
 
             const lowerUrl = url.toLowerCase();
             const isDirectFile = /\.(mp4|mkv|webm|mov|avi|mp3|aac|ogg)(\?|#|$)/i.test(lowerUrl);
+            const isSignedSrvStream = /srv3\.pxfy\.dev/i.test(url);
 
             function startNativePlayback(fallbackToHls) {
                 if (activePlayUrl !== url) return;
@@ -4454,6 +4455,8 @@
 
             if (isDirectFile) {
                 startNativePlayback(false);
+            } else if (isSignedSrvStream) {
+                startNativePlayback(true);
             } else if (lowerUrl.includes('.m3u8')) {
                 startHlsPlayback(true);
             } else if (Hls.isSupported()) {
