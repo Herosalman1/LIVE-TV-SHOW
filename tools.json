@@ -2307,6 +2307,24 @@
     "badgeColor": "#ffffff"
   },
   {
+    "name": "Mookuthi Amman 1 (2022)",
+    "url": "https://new3.multicloudlinks.com/watch/v0lcpz",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
+    "name": "Mookuthi Amman 2 (2026)",
+    "url": "https://playdrive.vip/e/AQH2KDQAABdmXg",
+    "category": "2026 NEW MOVIE'S",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
+  },
+  {
     "name": "Mutiny (2026)",
     "url": "https://hdstream4u.com/file/te87983oycsu",
     "category": "2026 NEW MOVIE'S",
@@ -5131,7 +5149,10 @@
     "name": "Survival Island (2005)",
     "url": "https://new3.multicloudlinks.com/watch/cluq8n",
     "category": "ADVENTURE MOVIES",
-    "streamType": "offline"
+    "streamType": "offline",
+    "badge": "OLD",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff"
   },
   {
     "name": "The Mask of Zorro (1998)",
