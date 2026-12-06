@@ -84,20 +84,14 @@
     "streamType": "live"
   },
   {
-    "name": "ZEE TV - 1 HD",
-    "url": "https://srv3.pxfy.dev/?exp=1796497200&sig=19ad047a9abec19ef51562a14698620b20cc9ed7fec909a939035cdbaecbcd95&u=c7cIwprhzro8vg8GUtDjQ8XZSyIZBxG2CJ3OiAqFVMP5fTffcn3YJ2nr4HbGv5VNnvCgUSJQGLQJC-3P5bFqFOzI5uuRqhoRtLj3G1w",
+    "name": "ZEE TV - 1",
+    "url": "https://dtvworld.in/live-tv/channel/zee-tv/300396",
     "category": "SERIAL EPISODE",
     "streamType": "live"
   },
   {
     "name": "ZEE TV - 2",
     "url": "https://c27f5265.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1hdF9aZWVUVkhEVUtHZXJtYW55X0hMUw/d9135c9b-afc5-423c-84ae-b0b122001b7b/3.m3u8",
-    "category": "SERIAL EPISODE",
-    "streamType": "live"
-  },
-  {
-    "name": "ZEE TV - 3",
-    "url": "https://d47ddb99.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1kZV9aZWVUVkhEVUtHZXJtYW55X0hMUw/f19127f7-a31d-4c55-8be3-d54bd8f67b93/0.m3u8",
     "category": "SERIAL EPISODE",
     "streamType": "live"
   },
