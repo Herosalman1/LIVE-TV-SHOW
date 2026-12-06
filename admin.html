@@ -1689,102 +1689,20 @@
             const nameInput = document.getElementById('pName');
             const chansInCat = channelsArray.filter(ch => (ch.category || "UNCATEGORIZED") === cat && (ch.streamType || 'live') === currentStreamType);
 
-            // 1. Smart Season + Episode detection (e.g. SEASON2-EP-2 -> SEASON2-EP-3, even when SEASON1-EP-1..4 exist)
-            let bestSeason = -1;
-            let bestEp = -1;
-            let bestSeasonEpTemplate = null;
-
-            chansInCat.forEach(ch => {
-                const rawName = (ch.name || "").trim();
-                const seMatch = rawName.match(/^(.*?\b(?:SEASON|S)\s*0*(\d+)\b.*?\b(?:EPISODE|EP|E)\s*[-_:]?\s*0*)(\d+)(\s*)$/i);
-                if (seMatch) {
-                    const seasonNum = parseInt(seMatch[2], 10);
-                    const epStr = seMatch[3];
-                    const epNum = parseInt(epStr, 10);
-                    if (seasonNum > bestSeason || (seasonNum === bestSeason && epNum > bestEp)) {
-                        bestSeason = seasonNum;
-                        bestEp = epNum;
-                        bestSeasonEpTemplate = {
-                            prefix: seMatch[1],
-                            padLen: epStr.length > 1 && epStr.startsWith('0') ? epStr.length : 0,
-                            suffix: seMatch[4]
-                        };
-                    }
-                }
-            });
-
-            if (bestSeasonEpTemplate) {
-                const nextEpNum = bestEp + 1;
-                const nextEpStr = bestSeasonEpTemplate.padLen > 0
-                    ? String(nextEpNum).padStart(bestSeasonEpTemplate.padLen, '0')
-                    : String(nextEpNum);
-                nameInput.value = bestSeasonEpTemplate.prefix + nextEpStr + bestSeasonEpTemplate.suffix;
-                return;
-            }
-
-            // 2. Fallback: standard trailing number increment (uses latest saved item's prefix if numbers tie)
-            let maxNum = 0;
-            let basePrefix = "";
-            let padLen = 0;
-            let foundNumbered = false;
-
-            chansInCat.forEach(ch => {
-                const match = (ch.name || "").match(/^(.*?)(\d+)$/);
+            // Always follow the LAST item in the folder (whatever format you typed, e.g. SEASON-3-EP-2 -> SEASON-3-EP-3)
+            for (let i = chansInCat.length - 1; i >= 0; i--) {
+                const rawName = (chansInCat[i].name || "").trim();
+                const match = rawName.match(/^(.*?)(\d+)(\s*)$/);
                 if (match) {
-                    const prefix = match[1]; 
+                    const prefix = match[1];
                     const numStr = match[2];
-                    const num = parseInt(numStr, 10);
-                    if (num >= maxNum) {
-                        maxNum = num;
-                        basePrefix = prefix;
-                        padLen = numStr.length > 1 && numStr.startsWith('0') ? numStr.length : 0;
-                        foundNumbered = true;
-                    }
-                }
-            });
-
-            if (foundNumbered) {
-                const nextNum = maxNum + 1;
-                const nextStr = padLen > 0 ? String(nextNum).padStart(padLen, '0') : String(nextNum);
-                nameInput.value = basePrefix + nextStr;
-            }
-        }
-
-        // ⚡ SAME AS "+ BADGE" -> "+ NEW" OPENS INLINE INPUT & BUTTON BECOMES "ADD" (FIXED WIDTH)
-        function toggleCatInput() {
-            const customDD = document.getElementById('pCatCustomDD');
-            const inputEl = document.getElementById('newCategoryInput');
-            const btnEl = document.getElementById('catToggleBtn');
-
-            if (!isCustomCat) {
-                isCustomCat = true;
-                closeMainCatDD();
-                if (customDD) customDD.style.display = 'none';
-                inputEl.style.display = 'block';
-                inputEl.value = '';
-                btnEl.innerText = 'ADD';
-                btnEl.classList.add('add-mode');
-                inputEl.focus();
-            } else {
-                const rawCat = (inputEl.value || '').trim().toUpperCase();
-                isCustomCat = false;
-                inputEl.style.display = 'none';
-                inputEl.value = '';
-                if (customDD) customDD.style.display = 'block';
-                btnEl.innerText = '+ NEW';
-                btnEl.classList.remove('add-mode');
-
-                if (rawCat) {
-                    if (!savedCategories.includes(rawCat)) savedCategories.push(rawCat);
-
-                    customTypeCategories[currentStreamType] = (customTypeCategories[currentStreamType] || []).filter(c => c !== rawCat);
-                    customTypeCategories[currentStreamType].unshift(rawCat);
-
-                    latestAddedCategory = rawCat;
-                    localStorage.setItem('tv_latest_added_cat', rawCat);
-                    renderCategoryDropdown(rawCat);
-                } else {
-                    handleCategoryChange();
+                    const suffix = match[3];
+                    const nextNum = parseInt(numStr, 10) + 1;
+                    const nextStr = (numStr.length > 1 && numStr.startsWith('0'))
+                        ? String(nextNum).padStart(numStr.length, '0')
+                        : String(nextNum);
+                    nameInput.value = prefix + nextStr + suffix;
+                    return;
                 }
             }
         }
