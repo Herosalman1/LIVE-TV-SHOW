@@ -843,7 +843,6 @@
         DEFAULT_BADGES = DEFAULT_BADGES.map(b => ({...b, bg: UNIFORM_OFFLINE_BG, color: UNIFORM_OFFLINE_FG}));
 
         // ⚡ SINGLE CLEAN BADGE COLOR FROM SCREENSHOT FOR ALL OFFLINE BADGES
-
         let customBadges = JSON.parse(localStorage.getItem('tv_custom_badges') || '[]').map(b => ({
             ...b,
             bg: UNIFORM_OFFLINE_BG,
@@ -948,7 +947,6 @@
         }
 
         // ⚡ INLINE "+ BADGE" -> INPUT IN PLACE OF DROPDOWN & BUTTON BECOMES "ADD" (FIXED WIDTH)
-
         let renamingBadgeOldName = null;
         let renamingListSelectEl = null;
         let renamingListIdx = null;
@@ -1116,7 +1114,7 @@
             return "";
         }
 
-        // ⚡ BULK FOLDER BADGE MODAL LOGIC (WORKS WITHOUT INLINE QUOTE BREAKAGE)
+        // ⚡ BULK FOLDER BADGE MODAL LOGIC
         function openFolderBadgeModal(catName) {
             currentBulkBadgeCat = catName;
             document.getElementById('bulkBadgeCatName').innerText = catName;
@@ -1247,8 +1245,6 @@
             }
             renderList();
         }
-
-
 
         const _badgeWidthCache = {};
         function calcExactBadgeSelectWidth(text) {
@@ -1691,28 +1687,66 @@
             if (!cat) return;
             
             const nameInput = document.getElementById('pName');
-            
+            const chansInCat = channelsArray.filter(ch => (ch.category || "UNCATEGORIZED") === cat && (ch.streamType || 'live') === currentStreamType);
+
+            // 1. Smart Season + Episode detection (e.g. SEASON2-EP-2 -> SEASON2-EP-3, even when SEASON1-EP-1..4 exist)
+            let bestSeason = -1;
+            let bestEp = -1;
+            let bestSeasonEpTemplate = null;
+
+            chansInCat.forEach(ch => {
+                const rawName = (ch.name || "").trim();
+                const seMatch = rawName.match(/^(.*?\b(?:SEASON|S)\s*0*(\d+)\b.*?\b(?:EPISODE|EP|E)\s*[-_:]?\s*0*)(\d+)(\s*)$/i);
+                if (seMatch) {
+                    const seasonNum = parseInt(seMatch[2], 10);
+                    const epStr = seMatch[3];
+                    const epNum = parseInt(epStr, 10);
+                    if (seasonNum > bestSeason || (seasonNum === bestSeason && epNum > bestEp)) {
+                        bestSeason = seasonNum;
+                        bestEp = epNum;
+                        bestSeasonEpTemplate = {
+                            prefix: seMatch[1],
+                            padLen: epStr.length > 1 && epStr.startsWith('0') ? epStr.length : 0,
+                            suffix: seMatch[4]
+                        };
+                    }
+                }
+            });
+
+            if (bestSeasonEpTemplate) {
+                const nextEpNum = bestEp + 1;
+                const nextEpStr = bestSeasonEpTemplate.padLen > 0
+                    ? String(nextEpNum).padStart(bestSeasonEpTemplate.padLen, '0')
+                    : String(nextEpNum);
+                nameInput.value = bestSeasonEpTemplate.prefix + nextEpStr + bestSeasonEpTemplate.suffix;
+                return;
+            }
+
+            // 2. Fallback: standard trailing number increment (uses latest saved item's prefix if numbers tie)
             let maxNum = 0;
             let basePrefix = "";
+            let padLen = 0;
             let foundNumbered = false;
 
-            const chansInCat = channelsArray.filter(ch => (ch.category || "UNCATEGORIZED") === cat && (ch.streamType || 'live') === currentStreamType);
-            
             chansInCat.forEach(ch => {
                 const match = (ch.name || "").match(/^(.*?)(\d+)$/);
                 if (match) {
                     const prefix = match[1]; 
-                    const num = parseInt(match[2], 10);
-                    if (num > maxNum) {
+                    const numStr = match[2];
+                    const num = parseInt(numStr, 10);
+                    if (num >= maxNum) {
                         maxNum = num;
                         basePrefix = prefix;
+                        padLen = numStr.length > 1 && numStr.startsWith('0') ? numStr.length : 0;
                         foundNumbered = true;
                     }
                 }
             });
 
             if (foundNumbered) {
-                nameInput.value = basePrefix + (maxNum + 1);
+                const nextNum = maxNum + 1;
+                const nextStr = padLen > 0 ? String(nextNum).padStart(padLen, '0') : String(nextNum);
+                nameInput.value = basePrefix + nextStr;
             }
         }
 
@@ -1741,14 +1775,11 @@
                 btnEl.classList.remove('add-mode');
 
                 if (rawCat) {
-                    // Folder list / GitHub order mein sabse NICHE hi add hoga (pehle jaisa)
                     if (!savedCategories.includes(rawCat)) savedCategories.push(rawCat);
 
-                    // Sirf dropdown (#pCat) mein sabse TOP par dikhega
                     customTypeCategories[currentStreamType] = (customTypeCategories[currentStreamType] || []).filter(c => c !== rawCat);
                     customTypeCategories[currentStreamType].unshift(rawCat);
 
-                    // Permanent neon: tab tak neon rahega jab tak koi aur new folder na banaya jaye
                     latestAddedCategory = rawCat;
                     localStorage.setItem('tv_latest_added_cat', rawCat);
                     renderCategoryDropdown(rawCat);
@@ -1900,7 +1931,6 @@
                     
                     let iconHTML = ch.streamType === 'trending' ? '<i class="fa-solid fa-music" style="color: #facc15; margin-right: 5px;" title="Trending Song"></i>' : (ch.streamType === 'offline' ? '<i class="fa-solid fa-film" style="color: #00ea77; margin-right: 5px;" title="Offline"></i>' : '<i class="fa-solid fa-tv" style="color: #ff003c; margin-right: 5px;" title="Live TV"></i>');
                     let pinRankHTML = isPinned ? `<span class="pin-rank-tag"><i class="fa-solid fa-thumbtack"></i> #${ch.pinOrder}</span>` : '';
-                    let badgeHTML = renderBadgeHTML(effBadge, ch);
 
                     let badgeSlotHTML = '<span class="badge-slot-mount"></span>';
 
@@ -2292,7 +2322,7 @@
                 const response = await fetch(`https://api.github.com/repos/${myRepo}/contents/${fileName}`, {
                     method: 'PUT',
                     headers: { 'Authorization': `token ${GIT_TOKEN}` },
-                    body: JSON.stringify({ message: "Updated via Admin Panel (Fixed Set Badge & Inline Controls)", content: encodedContent, sha: fileSha })
+                    body: JSON.stringify({ message: "Updated via Admin Panel (Smart Season & Episode Auto-Title)", content: encodedContent, sha: fileSha })
                 });
 
                 if(response.ok) {
