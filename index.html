@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="referrer" content="no-referrer-when-downgrade">
+    <meta name="referrer" content="no-referrer">
     <title>HeroSalman1 Live TV</title>
     <!-- Preconnect & DNS-Prefetch for instant YouTube, Facebook, ZEE5 & HLS startup -->
     <link rel="preconnect" href="https://www.youtube.com" crossorigin>
@@ -177,6 +177,55 @@
         video::-webkit-media-controls { display: none !important; }
         video::-webkit-media-controls-enclosure { display: none !important; }
 
+        /* =========================================================
+           2. SEPARATE YOUTUBE, ZEE5 & NATIVE EMBED PLAYER SYSTEM
+           ========================================================= */
+        .yt-player-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+            display: none;
+            z-index: 25;
+            pointer-events: none !important;
+        }
+        .yt-player-frame.active {
+            display: block;
+        }
+        .yt-player-frame > div,
+        .yt-player-frame iframe {
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 !important;
+            border: none;
+            display: block;
+            pointer-events: none !important;
+        }
+        /* Native embed wrapper must fill .video-container (which already has padding-bottom: 56.25%) */
+        .yt-player-frame.fb-mode > div {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            padding-bottom: 0 !important;
+            overflow: hidden !important;
+        }
+        /* ZEE5 player framing: separate values for Mobile vs PC */
+        .yt-player-frame.zee5-mode iframe {
+            transform: translate(15px, -40px) scale(1);
+            transform-origin: center center;
+            transition: transform 0.08s ease-out;
+        }
+        @media (max-width: 899px) {
+            .yt-player-frame.zee5-mode iframe {
+                height: 155% !important;
+                transform: translate(2px, -52px) scale(1.03) !important;
+                transform-origin: top center;
+            }
+        }
         @media (min-width: 900px) {
             .yt-player-frame.zee5-mode iframe {
                 transform: translate(15px, -40px) scale(1);
@@ -237,135 +286,13 @@
             opacity: 0;
             pointer-events: none;
         }
-        /* Multi-server center selector overlay for TMDB movie/series links */
-        .multi-server-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(5, 8, 14, 0.88);
-            backdrop-filter: blur(8px);
-            z-index: 99995;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            text-align: center;
-            pointer-events: auto;
-        }
-        .multi-server-overlay.show {
-            display: flex;
-            animation: fadeInEndOverlay 0.2s ease;
-        }
-        .multi-server-title {
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .multi-server-title i {
-            color: #10b981;
-        }
-        .multi-server-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            max-width: 540px;
-            width: 100%;
-        }
-        .multi-server-btn {
-            appearance: none;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            background: #121721;
-            color: #e2e8f0;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            transition: all 0.18s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-        }
-        .multi-server-btn:hover {
-            background: #1e293b;
-            color: #ffffff;
-            border-color: #10b981;
-            transform: translateY(-1px);
-        }
-        .multi-server-btn.active {
-            background: #10b981;
-            color: #04130d;
-            border-color: #10b981;
-            box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
-        }
-        .multi-server-toggle-pill {
-            position: absolute;
-            top: 46px;
-            left: 12px;
-            z-index: 99996;
-            background: rgba(8, 12, 20, 0.28);
-            color: rgba(255, 255, 255, 0.42);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 10.5px;
-            font-weight: 600;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            backdrop-filter: blur(2px);
-            box-shadow: none;
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transition: opacity 0.18s ease, visibility 0.18s ease, background 0.18s ease, color 0.18s ease;
-        }
-        .multi-server-toggle-pill:hover,
-        .multi-server-toggle-pill:active,
-        .multi-server-toggle-pill:focus {
-            background: rgba(8, 12, 20, 0.28);
-            color: rgba(255, 255, 255, 0.42);
-            border-color: rgba(255, 255, 255, 0.12);
-            outline: none;
-        }
-        .multi-server-toggle-pill.show {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-        }
-        @media (min-width: 900px) {
-            .multi-server-title { font-size: 15px; margin-bottom: 16px; }
-            .multi-server-grid { gap: 10px; max-width: 620px; }
-            .multi-server-btn { padding: 10px 18px; font-size: 12.5px; }
-            .multi-server-toggle-pill { top: 56px; left: 16px; padding: 6px 14px; font-size: 11.5px; }
-        }
-        /* Transparent interactive strip over UltraShow player connected to Red Play/Pause button */
-        .ultrashow-top-bridge {
-            position: absolute;
-            inset: 0 0 58px 0;
-            z-index: 99990;
-            background: transparent;
-            pointer-events: none;
-            cursor: pointer;
-        }
-        .ultrashow-top-bridge.active-catch {
-            pointer-events: auto;
-        }
-        /* Transparent click-absorbing shield over top-right logo/share area */
+        /* Invisible click-absorbing strip over top-right logo/share area */
         .embed-right-shield {
             position: absolute;
             top: 0;
             right: 0;
             width: 240px;
-            height: 62px;
+            height: 75px;
             z-index: 99999;
             background: transparent;
             pointer-events: auto;
@@ -378,8 +305,8 @@
             position: fixed !important;
             top: 0 !important;
             right: 0 !important;
-            width: 310px !important;
-            height: 82px !important;
+            width: 320px !important;
+            height: 95px !important;
             background: transparent !important;
             z-index: 2147483647 !important;
         }
@@ -1335,47 +1262,12 @@
         let seekInterval = null;
         let holdMultiplier = 0;
 
+        /* FACEBOOK SDK & ID-INDEPENDENT PLAY BUTTON CONTROLLER */
         let fbSdkReady = false;
         let fbSdkLoading = false;
         let activeFbOriginalUrl = '';
         let activeFbEmbedUrl = '';
         let fbSdkPlayerInstance = null;
-
-        let isYouTubeActive = false;
-        let isYouTubePaused = false;
-        let isYouTubeEnded = false;
-        let ytApiPlayer = null;
-        let ytApiPlayerReady = false;
-        let ytApiPlayerCreating = false;
-        let ytApiReady = false;
-        let pendingYouTubePlay = null;
-        let ytProgressTimer = null;
-        let ytAutoNextTriggeredForCurrentVideo = false;
-        let ytTvFallbackTimer = null;
-        let ytControlsSettleTimer = null;
-        let ytControlsSettled = false;
-        let isScrubbingSeekBar = false;
-        let ytReportedDuration = 0;
-        let ytReportedCurrentTime = 0;
-        let ytReportedVolume = 100;
-        let isYouTubeMutedState = false;
-        let ytVolumeLevel = 100;
-        let zee5BootTimer = null;
-
-        let isNativeEmbedActive = false;
-        let isNativeEmbedPaused = false;
-        let nativeEmbedType = '';
-        let nativeEmbedBaseSrc = '';
-
-        window.addEventListener('error', function(e) {
-            if (e && e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK' || e.target.tagName === 'IFRAME')) {
-                e.preventDefault();
-            }
-        }, true);
-
-        window.addEventListener('unhandledrejection', function(e) {
-            if (e) e.preventDefault();
-        });
 
         function setZee5BottomControlsDisabled(disabled) {
             if (playerControlsBar) {
@@ -1423,6 +1315,88 @@
             }
             return null;
         }
+
+        function ensureFacebookSdkLoaded() {
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            if (!isHttp) return;
+            if (window.FB && window.FB.XFBML) {
+                fbSdkReady = true;
+                return;
+            }
+            if (fbSdkLoading) return;
+            fbSdkLoading = true;
+
+            const prevAsyncInit = window.fbAsyncInit;
+            window.fbAsyncInit = function() {
+                try {
+                    if (window.FB && typeof window.FB.init === 'function') {
+                        window.FB.init({
+                            xfbml: true,
+                            version: 'v19.0'
+                        });
+                    }
+                    fbSdkReady = true;
+                    if (window.FB && window.FB.Event && typeof window.FB.Event.subscribe === 'function') {
+                        window.FB.Event.subscribe('xfbml.ready', function(msg) {
+                            if (msg && msg.type === 'video' && msg.instance) {
+                                fbSdkPlayerInstance = msg.instance;
+                                try {
+                                    if (!isNativeEmbedPaused) {
+                                        fbSdkPlayerInstance.unmute();
+                                        fbSdkPlayerInstance.play();
+                                    } else if (typeof fbSdkPlayerInstance.pause === 'function') {
+                                        fbSdkPlayerInstance.pause();
+                                    }
+                                } catch (e) {}
+                            }
+                        });
+                    }
+                    if (typeof prevAsyncInit === 'function') {
+                        try { prevAsyncInit(); } catch (e) {}
+                    }
+                    if (nativeEmbedType === 'fb' && ytPlayerHost && window.FB && window.FB.XFBML) {
+                        try { window.FB.XFBML.parse(ytPlayerHost); } catch (e) {}
+                    }
+                } catch (e) {}
+            };
+
+            if (!document.getElementById('facebook-jssdk')) {
+                const js = document.createElement('script');
+                js.id = 'facebook-jssdk';
+                js.async = true;
+                js.defer = true;
+                js.src = 'https://connect.facebook.net/en_US/sdk.js';
+                document.body.appendChild(js);
+            }
+        }
+
+        /* YOUTUBE PLAYER STATE */
+        let isYouTubeActive = false;
+        let isYouTubePaused = false;
+        let isYouTubeEnded = false;
+        let ytApiPlayer = null;
+        let ytApiPlayerReady = false;
+        let ytApiPlayerCreating = false;
+        let ytApiReady = false;
+        let pendingYouTubePlay = null;
+        let ytProgressTimer = null;
+        let ytAutoNextTriggeredForCurrentVideo = false;
+        let ytTvFallbackTimer = null;
+        let ytControlsSettleTimer = null;
+        let ytControlsSettled = false;
+        let isScrubbingSeekBar = false;
+        let ytReportedDuration = 0;
+        let ytReportedCurrentTime = 0;
+        let ytReportedVolume = 100;
+        let isYouTubeMutedState = false;
+        let ytVolumeLevel = 100;
+        let zee5BootTimer = null;
+
+        /* NATIVE EMBED STATE (Facebook, TVivu, ZEE5 & embed players) */
+        let isNativeEmbedActive = false;
+        let isNativeEmbedPaused = false;
+        let nativeEmbedType = ''; // 'fb' | 'tvivu' | 'hdplay' | 'play4u' | 'zee5'
+        let nativeEmbedBaseSrc = '';
 
         function getZee5Url(url) {
             if (!url || typeof url !== 'string') return null;
@@ -1499,195 +1473,15 @@
             return null;
         }
 
-        function withQueryParam(url, key, val) {
-            if (!url) return url;
+        function withQueryParam(rawUrl, key, value) {
             try {
-                const u = new URL(url);
-                u.searchParams.set(key, val);
+                const u = new URL(rawUrl, window.location.href);
+                u.searchParams.set(key, String(value));
                 return u.toString();
             } catch (e) {
-                const sep = url.indexOf('?') === -1 ? '?' : '&';
-                return `${url}${sep}${encodeURIComponent(key)}=${encodeURIComponent(val)}`;
-            }
-        }
-
-        function getUltraShowEmbedUrl(url) {
-            if (!url || typeof url !== 'string') return null;
-            const trimmed = url.trim();
-            if (/^https?:\/\/(?:[a-z0-9-]+\.)?ultrashow\.club\//i.test(trimmed)) {
-                return trimmed;
-            }
-            if (/^https?:\/\/(?:www\.)?moviewala\.(?:tv|live)\//i.test(trimmed)) {
-                const tmdbMatch = trimmed.match(/[?&]tmdb_id=(\d+)/i) || trimmed.match(/\/(\d+)(?:-[^/?#]+)?(?:[/?#]|$)/);
-                if (tmdbMatch && tmdbMatch[1]) {
-                    return `https://p.ultrashow.club/?tmdb_id=${tmdbMatch[1]}`;
-                }
-                return trimmed;
-            }
-            return null;
-        }
-
-        async function resolveMovieWalaToUltraShow(rawUrl) {
-            const tmdbMatch = rawUrl.match(/[?&]tmdb_id=(\d+)/i) || rawUrl.match(/\/(\d+)(?:-[^/?#]+)?(?:[/?#]|$)/);
-            if (tmdbMatch && tmdbMatch[1]) {
-                return `https://p.ultrashow.club/?tmdb_id=${tmdbMatch[1]}`;
-            }
-            const slugMatch = rawUrl.match(/moviewala\.(?:tv|live)\/(?:[a-z]{2}\/)?(movies|tv|series)\/([^/?#]+)/i);
-            if (!slugMatch) return null;
-            const mediaType = slugMatch[1].toLowerCase() === 'movies' ? 'movie' : 'tv';
-            const cleanTitle = slugMatch[2].replace(/-/g, ' ').trim();
-            try {
-                const res = await fetch(`https://api.themoviedb.org/3/search/${mediaType}?api_key=15d2ea6d0dc1d476efbca3eba2b9bbfb&query=${encodeURIComponent(cleanTitle)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && Array.isArray(data.results) && data.results[0] && data.results[0].id) {
-                        return `https://p.ultrashow.club/?tmdb_id=${data.results[0].id}`;
-                    }
-                }
-            } catch (e) {}
-            return null;
-        }
-
-        function ensureFacebookSdkLoaded() {
-            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-            if (!isHttp) return;
-            if (window.FB && window.FB.XFBML) {
-                fbSdkReady = true;
-                return;
-            }
-            if (fbSdkLoading) return;
-            fbSdkLoading = true;
-
-            const prevAsyncInit = window.fbAsyncInit;
-            window.fbAsyncInit = function() {
-                try {
-                    if (window.FB && typeof window.FB.init === 'function') {
-                        window.FB.init({
-                            xfbml: true,
-                            version: 'v19.0'
-                        });
-                    }
-                    fbSdkReady = true;
-                    if (window.FB && window.FB.Event && typeof window.FB.Event.subscribe === 'function') {
-                        window.FB.Event.subscribe('xfbml.ready', function(msg) {
-                            if (msg && msg.type === 'video' && msg.instance) {
-                                fbSdkPlayerInstance = msg.instance;
-                                try {
-                                    if (!isNativeEmbedPaused) {
-                                        fbSdkPlayerInstance.unmute();
-                                        fbSdkPlayerInstance.play();
-                                    } else if (typeof fbSdkPlayerInstance.pause === 'function') {
-                                        fbSdkPlayerInstance.pause();
-                                    }
-                                } catch (e) {}
-                            }
-                        });
-                    }
-                    if (typeof prevAsyncInit === 'function') {
-                        try { prevAsyncInit(); } catch (e) {}
-                    }
-                    if (nativeEmbedType === 'fb' && ytPlayerHost && window.FB && window.FB.XFBML) {
-                        try { window.FB.XFBML.parse(ytPlayerHost); } catch (e) {}
-                    }
-                } catch (e) {}
-            };
-
-            if (!document.getElementById('facebook-jssdk')) {
-                const js = document.createElement('script');
-                js.id = 'facebook-jssdk';
-                js.async = true;
-                js.defer = true;
-                js.src = 'https://connect.facebook.net/en_US/sdk.js';
-                document.body.appendChild(js);
-            }
-        }
-
-        /* =========================================================
-           AUTO MULTI-SERVER GENERATOR (SINGLE URL -> ALL 8 SERVERS)
-           ========================================================= */
-        const MULTI_SERVER_NAMES = [
-            'ADROCK',
-            'VIDEASY',
-            'VIDFAST',
-            'VIDBOLT',
-            'VIDSRC',
-            'VIDLINK',
-            'VIDNEST',
-            'VIDZEE'
-        ];
-
-        function parseTmdbEmbedInfo(url) {
-            if (!url || typeof url !== 'string') return null;
-            const trimmed = url.trim();
-
-            // Match all supported single-URL patterns (ADROCK, VIDEASY, VIDFAST, VIDBOLT, VIDSRC, VIDLINK, VIDNEST, VIDZEE, 7REELS, ULTRASHOW, MOVIEWALA)
-            const domainPattern = /(?:vidrock\.net|vidy\.st|vidfast\.vc|vidbolt\.xyz|vidsrc\.(?:sh|to|me|in|pm|net|xyz|cc)|vidlink\.pro|vidnest\.fun|vidzee\.wtf|7reels\.cc|ultrashow\.club|moviewala\.(?:tv|live))/i;
-            if (!domainPattern.test(trimmed)) return null;
-
-            // Check TV/Series format first (e.g. /tv/12345/1/1 or /embed/tv/12345/1/1)
-            const tvMatch = trimmed.match(/\/(?:embed\/)?(?:tv|series)\/(\d+)(?:\/(\d+))?(?:\/(\d+))?/i);
-            if (tvMatch && tvMatch[1]) {
-                return {
-                    mediaType: 'tv',
-                    tmdbId: tvMatch[1],
-                    season: tvMatch[2] || '1',
-                    episode: tvMatch[3] || '1',
-                    rawUrl: trimmed
-                };
-            }
-
-            // Check Movie format (e.g. https://7reels.cc/movie/9543/watch, /movie/9543, /embed/movie/9543/, ?tmdb_id=9543)
-            const movieMatch = trimmed.match(/\/(?:embed\/)?movie\/(\d+)/i) || trimmed.match(/[?&]tmdb_id=(\d+)/i);
-            if (movieMatch && movieMatch[1]) {
-                return {
-                    mediaType: 'movie',
-                    tmdbId: movieMatch[1],
-                    rawUrl: trimmed
-                };
-            }
-
-            return null;
-        }
-
-        function generateServerUrlOnDemand(serverName, info) {
-            if (!info || !info.tmdbId) return '';
-            const id = info.tmdbId;
-            const isTv = info.mediaType === 'tv';
-            const s = info.season || '1';
-            const e = info.episode || '1';
-
-            switch (String(serverName || '').toUpperCase()) {
-                case 'ADROCK':
-                    return isTv ? `https://vidrock.net/tv/${id}/${s}/${e}` : `https://vidrock.net/movie/${id}`;
-                case 'VIDEASY':
-                    return isTv
-                        ? `https://vidy.st/tv/${id}/${s}/${e}?autoplay=true&overlay=true&color=16A085`
-                        : `https://vidy.st/movie/${id}?autoplay=true&overlay=true&color=16A085`;
-                case 'VIDFAST':
-                    return isTv
-                        ? `https://vidfast.vc/tv/${id}/${s}/${e}?autoPlay=true&theme=16A085&sub=en`
-                        : `https://vidfast.vc/movie/${id}?autoPlay=true&theme=16A085&sub=en`;
-                case 'VIDBOLT':
-                    return isTv
-                        ? `https://vidbolt.xyz/embed/tv/${id}/${s}/${e}?autoPlay=true&color=16A085`
-                        : `https://vidbolt.xyz/embed/movie/${id}?autoPlay=true&color=16A085`;
-                case 'VIDSRC':
-                    return isTv
-                        ? `https://vidsrc.sh/embed/tv/${id}/${s}/${e}`
-                        : `https://vidsrc.sh/embed/movie/${id}/`;
-                case 'VIDLINK':
-                    return isTv
-                        ? `https://vidlink.pro/tv/${id}/${s}/${e}`
-                        : `https://vidlink.pro/movie/${id}`;
-                case 'VIDNEST':
-                    return isTv
-                        ? `https://vidnest.fun/tv/${id}/${s}/${e}`
-                        : `https://vidnest.fun/movie/${id}`;
-                case 'VIDZEE':
-                default:
-                    return isTv
-                        ? `https://player.vidzee.wtf/embed/tv/${id}/${s}/${e}`
-                        : `https://player.vidzee.wtf/embed/movie/${id}`;
+                const clean = String(rawUrl).replace(new RegExp(`([?&])${key}=[^&]*`, 'i'), '$1');
+                const sep = clean.includes('?') ? '&' : '?';
+                return `${clean}${sep}${key}=${encodeURIComponent(value)}`;
             }
         }
 
@@ -1695,55 +1489,22 @@
             if (!ytPlayerHost) return;
             const ifr = ytPlayerHost.querySelector('iframe');
             if (!ifr || !ifr.contentWindow) return;
-            const cmd = cmdList[0];
-            const args = cmdList.slice(1);
-            const messages = [
-                { event: 'command', func: cmd, args: args },
-                { action: cmd, type: cmd, method: cmd, params: args },
-                { command: cmd, value: args[0] },
-                { method: cmd },
-                cmd
-            ];
-            messages.forEach(msg => {
-                try {
-                    ifr.contentWindow.postMessage(typeof msg === 'string' ? msg : JSON.stringify(msg), '*');
-                } catch (e) {}
+            const payload = JSON.stringify({
+                event: 'command',
+                func: cmdList[0],
+                args: cmdList.slice(1)
             });
             try {
-                const doc = ifr.contentDocument || (ifr.contentWindow && ifr.contentWindow.document);
-                if (doc) {
-                    const playBtnEl = doc.querySelector('button.us-ibtn.us-play, .us-play');
-                    const ringBtnEl = doc.querySelector('button.us-ring-play, .us-ring-play');
-                    if (playBtnEl) {
-                        playBtnEl.click();
-                    } else if (ringBtnEl) {
-                        ringBtnEl.click();
-                    }
-                    const vid = doc.querySelector('video');
-                    if (vid) {
-                        if (cmd === 'play' && vid.paused) vid.play().catch(() => {});
-                        else if (cmd === 'pause' && !vid.paused) vid.pause();
-                    }
-                }
+                ifr.contentWindow.postMessage(payload, '*');
             } catch (e) {}
-        }
-
-        function setUltraShowInstantPlayback(shouldPlay) {
-            const ifr = ytPlayerHost ? ytPlayerHost.querySelector('iframe') : null;
-            const topBridge = ytPlayerHost ? ytPlayerHost.querySelector('.ultrashow-top-bridge') : null;
-            isNativeEmbedPaused = !shouldPlay;
-            syncMainPlayPauseUI(!shouldPlay);
-
-            if (topBridge) {
-                topBridge.classList.toggle('active-catch', !shouldPlay);
-            }
-
-            // Send postMessage commands to UltraShow player without reloading or blanking the iframe
-            dispatchNativePlayerCommand([shouldPlay ? 'play' : 'pause']);
-
-            if (ifr) {
-                try { ifr.focus(); } catch (e) {}
-            }
+            try {
+                ifr.contentWindow.postMessage(JSON.stringify({
+                    action: cmdList[0],
+                    type: cmdList[0],
+                    method: cmdList[0],
+                    params: cmdList.slice(1)
+                }), '*');
+            } catch (e) {}
         }
 
         function setFacebookInstantPlayback(shouldPlay) {
@@ -2704,16 +2465,8 @@
                 }
             } catch (e) {}
 
-            savedChannels = [
-                {
-                    name: "Prince of Persia: The Sands of Time (2010)",
-                    url: "https://vidrock.net/movie/9543",
-                    category: "MOVIES",
-                    streamType: "offline",
-                    badge: "HD"
-                }
-            ];
-            renderChannels();
+            channelListEl.innerHTML = '<div style="color:#ff4d4f; text-align:center; padding:30px;"><i class="fa-solid fa-triangle-exclamation"></i> Error loading channels! Please check internet or tools.json file.</div>';
+            renderBottomDock();
         }
 
         function renderBottomDock() {
@@ -3609,11 +3362,9 @@
 
             itemMatches.forEach(({ ch, idx }) => {
                 const st = ch.streamType || 'live';
-                const isTrending = st === 'trending';
-                const isOffline = st === 'offline';
-                const badgeLabel = getEffectiveBadge(ch) || (isTrending ? 'TRENDING' : (isOffline ? 'OFFLINE' : 'LIVE'));
-                const badgeClass = getBadgeClass(badgeLabel);
-                const iconClass = isTrending ? 'fa-music' : (isOffline ? 'fa-film' : 'fa-tv');
+                const effBadge = getEffectiveBadge(ch);
+                const badgeHTML = effBadge ? `<span class="ott-badge ${getBadgeClass(effBadge)}">${effBadge}</span>` : '';
+                const iconClass = st === 'trending' ? 'fa-music' : (st === 'offline' ? 'fa-film' : 'fa-tv');
 
                 const row = document.createElement('div');
                 row.className = 'search-result-item';
@@ -3622,7 +3373,7 @@
                     <div class="search-result-title" title="${ch.name}"><i class="fa-solid ${iconClass}"></i>${ch.name}</div>
                     <span class="stylish-arrow search-row-arrow"><span class="arrow-track"></span></span>
                     <div class="item-right-actions">
-                        <span class="ott-badge ${badgeClass}">${badgeLabel}</span>
+                        ${badgeHTML}
                         <button type="button" class="play-btn">PLAY</button>
                     </div>
                 `;
@@ -3630,237 +3381,40 @@
             });
         }
 
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('globalSearchModal');
+                if (modal && modal.classList.contains('open')) {
+                    closeGlobalSearch();
+                }
+            }
+        });
+
         function playChannelByIndex(index) {
-            if (!Array.isArray(savedChannels) || index < 0 || index >= savedChannels.length) return;
-            const ch = savedChannels[index];
-            if (!ch) return;
+            if (index < 0 || index >= savedChannels.length) return;
+            ytDirectPlayingIndex = -1;
             currentPlayingIndex = index;
+            const ch = savedChannels[index];
 
-            document.querySelectorAll('.channel-item').forEach(el => {
-                const elIdx = parseInt(el.getAttribute('data-index'), 10);
-                el.classList.toggle('active', elIdx === index);
-            });
+            document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('active'));
+            const activeItem = document.querySelector(`.channel-item[data-index="${index}"]`);
+            if (activeItem) activeItem.classList.add('active');
 
-            resetPinchZoom();
-            hideEndScreenOverlay();
-            stopYouTubePlayer();
-            stopHtmlVideoPlayer();
-
-            playStream(ch.name || 'Stream', ch.url || '');
+            playStream(ch.url, ch.name);
         }
 
-        function playStream(name, url) {
-            if (!url) return;
+        function playStream(url, name) {
+            stopYouTubePlayer();
+            stopHtmlVideoPlayer();
+            setZee5BottomControlsDisabled(false);
 
-            // AUTO MULTI-SERVER HANDLER (Single Admin URL e.g. https://7reels.cc/movie/9543/watch -> VIDZEE Auto-Play + Top-Left Server Selector + about:blank Other Server Launcher)
-            const tmdbInfo = parseTmdbEmbedInfo(url);
-            if (tmdbInfo) {
-                const defaultServerName = 'VIDZEE';
-                const initialVidzeeUrl = generateServerUrlOnDemand(defaultServerName, tmdbInfo);
+            resetPinchZoom();
+            overlaySeekBar.value = 0;
+            overlayTime.innerText = "0:00 / 0:00";
+            hideOverlay();
+            hideEndScreenOverlay();
 
-                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
-                video.style.display = 'none';
-                if (touchCatcher) touchCatcher.style.display = 'none';
-                isNativeEmbedActive = true;
-                isNativeEmbedPaused = false;
-                nativeEmbedType = 'play4u';
-                nativeEmbedBaseSrc = initialVidzeeUrl;
-                syncMainPlayPauseUI(false);
-
-                ytPlayerHost.innerHTML = '';
-                ytPlayerHost.classList.add('active', 'fb-mode');
-
-                const wrap = document.createElement('div');
-                wrap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000;';
-
-                const ifr = document.createElement('iframe');
-                ifr.id = 'multiEmbedIframe';
-                ifr.src = initialVidzeeUrl;
-                ifr.setAttribute('title', name || 'Embed Player');
-                ifr.setAttribute('allow', 'encrypted-media; fullscreen *; autoplay *; picture-in-picture *');
-                ifr.setAttribute('allowfullscreen', 'true');
-                ifr.setAttribute('frameborder', '0');
-                ifr.setAttribute('webkitallowfullscreen', 'true');
-                ifr.setAttribute('mozallowfullscreen', 'true');
-                ifr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-                ifr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;pointer-events:auto;';
-
-                const centerOverlay = document.createElement('div');
-                centerOverlay.className = 'multi-server-overlay';
-                centerOverlay.innerHTML = `
-                    <div class="multi-server-title"><i class="fa-solid fa-server"></i> Select Server</div>
-                    <div class="multi-server-grid" role="tablist" aria-label="Embed Servers"></div>
-                `;
-
-                const gridEl = centerOverlay.querySelector('.multi-server-grid');
-                let pillHideTimer = null;
-                let pointerOverPill = false;
-
-                const switchPill = document.createElement('button');
-                switchPill.type = 'button';
-                switchPill.className = 'multi-server-toggle-pill';
-                switchPill.innerHTML = `<i class="fa-solid fa-server"></i> <span id="activeServerPillLabel">${defaultServerName}</span>`;
-
-                function hideServerPillNow() {
-                    clearTimeout(pillHideTimer);
-                    pillHideTimer = null;
-                    if (!pointerOverPill && !centerOverlay.classList.contains('show')) {
-                        switchPill.classList.remove('show');
-                    }
-                }
-
-                function showServerPill() {
-                    clearTimeout(pillHideTimer);
-                    switchPill.classList.add('show');
-                }
-
-                // Show when mouse moves into the top-left area or over the player; hide immediately on leave
-                wrap.addEventListener('mousemove', (e) => {
-                    if (pointerOverPill || centerOverlay.classList.contains('show')) return;
-                    const rect = wrap.getBoundingClientRect();
-                    const relX = e.clientX - rect.left;
-                    const relY = e.clientY - rect.top;
-                    if (relX >= 0 && relX <= 280 && relY >= 0 && relY <= 180) {
-                        showServerPill();
-                    } else {
-                        hideServerPillNow();
-                    }
-                }, { passive: true });
-                wrap.addEventListener('mouseleave', () => {
-                    hideServerPillNow();
-                }, { passive: true });
-                wrap.addEventListener('touchstart', () => {
-                    if (!pointerOverPill && !centerOverlay.classList.contains('show')) {
-                        showServerPill();
-                        clearTimeout(pillHideTimer);
-                        pillHideTimer = setTimeout(() => {
-                            if (!pointerOverPill && !centerOverlay.classList.contains('show')) {
-                                switchPill.classList.remove('show');
-                            }
-                        }, 800);
-                    }
-                }, { passive: true });
-
-                switchPill.addEventListener('mouseenter', (e) => {
-                    e.stopPropagation();
-                    pointerOverPill = true;
-                    showServerPill();
-                });
-                switchPill.addEventListener('mouseleave', (e) => {
-                    e.stopPropagation();
-                    pointerOverPill = false;
-                    hideServerPillNow();
-                });
-                switchPill.addEventListener('touchstart', (e) => {
-                    e.stopPropagation();
-                    pointerOverPill = true;
-                    showServerPill();
-                }, { passive: true });
-                switchPill.addEventListener('touchend', () => {
-                    pointerOverPill = false;
-                    hideServerPillNow();
-                }, { passive: true });
-
-                switchPill.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    clearTimeout(pillHideTimer);
-                    const isOpen = centerOverlay.classList.contains('show');
-                    if (isOpen) {
-                        centerOverlay.classList.remove('show');
-                        hideServerPillNow();
-                    } else {
-                        switchPill.classList.add('show');
-                        centerOverlay.classList.add('show');
-                    }
-                };
-
-                function openServerInAboutBlankWindow(targetServerUrl, serverTitle) {
-                    if (!targetServerUrl) return;
-                    let blankWin = null;
-                    try {
-                        blankWin = window.open('about:blank', '_blank');
-                    } catch (err) {
-                        blankWin = null;
-                    }
-                    if (!blankWin) return;
-                    try {
-                        const safeTitle = String(serverTitle || 'Player').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                        const safeSrc = String(targetServerUrl).replace(/"/g, '&quot;');
-                        blankWin.document.open();
-                        blankWin.document.write(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="referrer" content="no-referrer-when-downgrade" />
-  <title>${safeTitle}</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
-  </style>
-</head>
-<body>
-  <iframe
-    src="${safeSrc}"
-    title="${safeTitle}"
-    allow="encrypted-media; fullscreen *; autoplay *; picture-in-picture *"
-    allowfullscreen="true"
-    frameborder="0"
-    webkitallowfullscreen="true"
-    mozallowfullscreen="true"
-    referrerpolicy="no-referrer-when-downgrade"
-  ></iframe>
-</body>
-</html>`);
-                        blankWin.document.close();
-                    } catch (writeErr) {
-                        try {
-                            blankWin.location.replace(targetServerUrl);
-                        } catch (locErr) {}
-                    }
-                }
-
-                MULTI_SERVER_NAMES.forEach(serverName => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'multi-server-btn' + (serverName === defaultServerName ? ' active' : '');
-                    btn.textContent = serverName;
-                    btn.onclick = (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-
-                        const generatedUrl = generateServerUrlOnDemand(serverName, tmdbInfo);
-                        centerOverlay.classList.remove('show');
-
-                        if (serverName === 'VIDZEE') {
-                            gridEl.querySelectorAll('.multi-server-btn').forEach(b => b.classList.remove('active'));
-                            btn.classList.add('active');
-                            nativeEmbedBaseSrc = generatedUrl;
-                            ifr.src = generatedUrl;
-                            const pillLabel = switchPill.querySelector('#activeServerPillLabel');
-                            if (pillLabel) pillLabel.textContent = serverName;
-                        } else {
-                            openServerInAboutBlankWindow(generatedUrl, `${name || 'Player'} - ${serverName}`);
-                        }
-                    };
-                    gridEl.appendChild(btn);
-                });
-
-                centerOverlay.addEventListener('click', (e) => {
-                    if (e.target === centerOverlay) {
-                        centerOverlay.classList.remove('show');
-                    }
-                });
-
-                wrap.appendChild(ifr);
-                wrap.appendChild(switchPill);
-                wrap.appendChild(centerOverlay);
-                ytPlayerHost.appendChild(wrap);
-                syncYouTubeFullscreenSize();
-                return;
-            }
+            if (ytPlayerHost) ytPlayerHost.classList.remove('tvivu-mode', 'fb-mode', 'zee5-mode', 'shield-locked');
 
             // ZEE5 URL HANDLER: Disable bottom 4 buttons & allow only official player controls inside ZEE5
             const zee5Url = getZee5Url(url);
@@ -3907,6 +3461,45 @@
                 return;
             }
 
+            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM, MORENCIUS.COM, HDSTREAM4U.COM, MULTICLOUDLINKS.COM & OAFSUWB.COM EMBED HANDLER
+            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url) || getHdStream4uEmbedUrl(url) || getMultiCloudEmbedUrl(url) || getOafsuwbEmbedUrl(url);
+            if (play4uUrl) {
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
+                isNativeEmbedPaused = false;
+                nativeEmbedType = 'play4u';
+                nativeEmbedBaseSrc = play4uUrl;
+                syncMainPlayPauseUI(false);
+
+                ytPlayerHost.innerHTML = '';
+                ytPlayerHost.classList.add('active', 'fb-mode');
+
+                const wrap = document.createElement('div');
+                wrap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000;';
+
+                const ifr = document.createElement('iframe');
+                ifr.src = play4uUrl;
+                ifr.setAttribute('width', '560');
+                ifr.setAttribute('height', '315');
+                ifr.setAttribute('allowfullscreen', '');
+                ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write');
+                ifr.setAttribute('referrerpolicy', 'origin-when-cross-origin');
+                ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto;background:#000;';
+
+                const rightShield = document.createElement('div');
+                rightShield.className = 'embed-right-shield';
+                rightShield.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+                rightShield.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
+
+                wrap.appendChild(ifr);
+                wrap.appendChild(rightShield);
+                ytPlayerHost.appendChild(wrap);
+                syncYouTubeFullscreenSize();
+                return;
+            }
+
             // HDPLAY4U.TV EMBED HANDLER
             const hdPlayUrl = getHdPlayEmbedUrl(url);
             if (hdPlayUrl) {
@@ -3918,7 +3511,7 @@
                 nativeEmbedType = 'hdplay';
                 nativeEmbedBaseSrc = hdPlayUrl;
                 syncMainPlayPauseUI(false);
-                ytPlayerHost.innerHTML = `<div style="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000;"><iframe src="${hdPlayUrl.replace(/"/g, '&quot;')}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" referrerpolicy="origin-when-cross-origin"></iframe><div class="embed-right-shield" onclick="event.preventDefault();event.stopPropagation();"></div></div>`;
+                ytPlayerHost.innerHTML = `<div style="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000;"><iframe src="${hdPlayUrl.replace(/"/g, '&quot;')}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" referrerpolicy="origin-when-cross-origin"></iframe><div class="embed-logo-shield" onclick="event.preventDefault();event.stopPropagation();"></div></div>`;
                 ytPlayerHost.classList.add('active', 'fb-mode');
                 syncYouTubeFullscreenSize();
                 return;
@@ -3973,80 +3566,10 @@
 
                 let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
                 if (isMobile) {
-                    const inviteMatch = url.match(/(?:t\.me|telegram\.dog)\/(?:\+|joinchat\/)([a-zA-Z0-9_-]+)/i);
-                    if (inviteMatch && inviteMatch[1]) {
-                        window.location.href = `tg://join?invite=${inviteMatch[1]}`;
-                    } else {
-                        const cleanUrl = url.replace(/^https?:\/\/(?:www\.)?(t\.me|telegram\.dog)\//i, '').split('?')[0];
-                        window.location.href = `tg://resolve?domain=${cleanUrl}`;
-                    }
+                    let cleanUrl = url.replace(/^https?:\/\/(t\.me|telegram\.dog)\//i, '');
+                    window.location.href = `tg://resolve?domain=${cleanUrl}`;
                 } else {
                     window.open(url, '_blank');
-                }
-                return;
-            }
-
-            // DEDICATED PLAY4U.ORG, TURBOEMBED.COM, MORENCIUS.COM, HDSTREAM4U.COM, MULTICLOUDLINKS.COM, OAFSUWB.COM & ULTRASHOW.CLUB EMBED HANDLER
-            const play4uUrl = getPlay4uEmbedUrl(url) || getTurboEmbedUrl(url) || getMorenciusEmbedUrl(url) || getHdStream4uEmbedUrl(url) || getMultiCloudEmbedUrl(url) || getOafsuwbEmbedUrl(url) || getUltraShowEmbedUrl(url);
-            if (play4uUrl) {
-                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
-                video.style.display = 'none';
-                if (touchCatcher) touchCatcher.style.display = 'none';
-                isNativeEmbedActive = true;
-                isNativeEmbedPaused = false;
-                nativeEmbedType = 'play4u';
-                nativeEmbedBaseSrc = play4uUrl;
-                syncMainPlayPauseUI(false);
-
-                ytPlayerHost.innerHTML = '';
-                ytPlayerHost.classList.add('active', 'fb-mode');
-
-                const wrap = document.createElement('div');
-                wrap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000;';
-
-                const ifr = document.createElement('iframe');
-                ifr.setAttribute('width', '560');
-                ifr.setAttribute('height', '315');
-                ifr.setAttribute('scrolling', 'no');
-                ifr.setAttribute('allowfullscreen', '');
-                if (/ultrashow\.club|moviewala\.(?:tv|live)/i.test(play4uUrl)) {
-                    ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
-                }
-                ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write');
-                ifr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-                ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto;background:#000;';
-
-                const rightShield = document.createElement('div');
-                rightShield.className = 'embed-right-shield';
-                rightShield.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
-                rightShield.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
-
-                const topBridge = document.createElement('div');
-                topBridge.className = 'ultrashow-top-bridge';
-                topBridge.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    topBridge.classList.remove('active-catch');
-                    setUltraShowInstantPlayback(true);
-                });
-
-                wrap.appendChild(ifr);
-                wrap.appendChild(topBridge);
-                wrap.appendChild(rightShield);
-                ytPlayerHost.appendChild(wrap);
-                syncYouTubeFullscreenSize();
-
-                if (/^https?:\/\/(?:www\.)?moviewala\.(?:tv|live)\//i.test(play4uUrl)) {
-                    resolveMovieWalaToUltraShow(play4uUrl).then(resolvedUrl => {
-                        const target = resolvedUrl || play4uUrl;
-                        const finalSrc = /ultrashow\.club/i.test(target) ? withQueryParam(target, 'autoplay', '1') : target;
-                        nativeEmbedBaseSrc = finalSrc;
-                        ifr.src = finalSrc;
-                    });
-                } else {
-                    const finalSrc = /ultrashow\.club/i.test(play4uUrl) ? withQueryParam(play4uUrl, 'autoplay', '1') : play4uUrl;
-                    nativeEmbedBaseSrc = finalSrc;
-                    ifr.src = finalSrc;
                 }
                 return;
             }
@@ -4389,13 +3912,6 @@
 
             const lowerUrl = url.toLowerCase();
             const isDirectFile = /\.(mp4|mkv|webm|mov|avi|mp3|aac|ogg)(\?|#|$)/i.test(lowerUrl);
-            const isSignedSrvStream = /srv3\.pxfy\.dev/i.test(url);
-
-            if (isSignedSrvStream) {
-                try { video.referrerPolicy = 'no-referrer'; } catch (e) {}
-            } else {
-                try { video.removeAttribute('referrerpolicy'); } catch (e) {}
-            }
 
             function startNativePlayback(fallbackToHls) {
                 if (activePlayUrl !== url) return;
@@ -4422,10 +3938,6 @@
                     startNativePlayback(false);
                     return;
                 }
-                if (hlsInstance) {
-                    try { hlsInstance.destroy(); } catch (e) {}
-                    hlsInstance = null;
-                }
                 hlsInstance = new Hls({
                     xhrSetup: function (xhr) { xhr.withCredentials = false; },
                     manifestLoadingMaxRetry: 3,
@@ -4449,15 +3961,14 @@
                             hlsInstance.startLoad();
                             return;
                         }
+                        showPleaseWaitState();
                         try {
                             if (hlsInstance) {
-                                hlsInstance.destroy();
-                                hlsInstance = null;
+                                hlsInstance.startLoad();
+                            } else if (fallbackToNative) {
+                                startNativePlayback(false);
                             }
-                        } catch (err) {}
-                        if (fallbackToNative) {
-                            startNativePlayback(false);
-                        } else {
+                        } catch (err) {
                             showPleaseWaitState();
                         }
                     }
@@ -4466,8 +3977,6 @@
 
             if (isDirectFile) {
                 startNativePlayback(false);
-            } else if (isSignedSrvStream) {
-                startNativePlayback(true);
             } else if (lowerUrl.includes('.m3u8')) {
                 startHlsPlayback(true);
             } else if (Hls.isSupported()) {
@@ -4728,8 +4237,6 @@
                 const nextShouldPlay = isNativeEmbedPaused;
                 if (nativeEmbedType === 'fb') {
                     setFacebookInstantPlayback(nextShouldPlay);
-                } else if (/ultrashow\.club/i.test(nativeEmbedBaseSrc)) {
-                    setUltraShowInstantPlayback(nextShouldPlay);
                 } else {
                     isNativeEmbedPaused = !nextShouldPlay;
                     syncMainPlayPauseUI(isNativeEmbedPaused);
@@ -5225,32 +4732,6 @@
                 else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
             }
         }, { passive: false });
-
-        /* =========================================================
-           GLOBAL ANTI-REDIRECT & POPUP BLOCKER (MOVIEWALA / ULTRASHOW)
-           ========================================================= */
-        (function lockMovieWalaRedirects() {
-            const rawWindowOpen = window.open;
-            window.open = function(targetUrl) {
-                if (typeof targetUrl === 'string' && /moviewala\.(?:tv|live)|ultrashow\.club/i.test(targetUrl)) {
-                    return null;
-                }
-                if (activePlayUrl && /moviewala\.(?:tv|live)|ultrashow\.club/i.test(activePlayUrl) && targetUrl !== 'about:blank') {
-                    return null;
-                }
-                return rawWindowOpen.apply(window, arguments);
-            };
-
-            document.addEventListener('click', function(e) {
-                const anchor = e.target && e.target.closest ? e.target.closest('a') : null;
-                if (!anchor) return;
-                const href = anchor.getAttribute('href') || '';
-                if (/moviewala\.(?:tv|live)/i.test(href)) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
-            }, true);
-        })();
     </script>
 </body>
 </html>
