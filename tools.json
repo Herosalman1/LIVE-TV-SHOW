@@ -90,13 +90,7 @@
     "streamType": "live"
   },
   {
-    "name": "ZEE TV - 1",
-    "url": "https://srv3.pxfy.dev/?exp=1796608800&sig=e21e5461339dfe18a64204517e96553f706358ef1b4dfd5e56727327b984ace4&u=c7cIwprhzro8vg8GUtDjQ8XZSyIZBxG2CJ3OiAqFVMP5fTffcn3YJ2nr4HbGv5VNnvCgUSJQGLQJC-3P5bFqFOzI5uuRqhoRtLj3G1w",
-    "category": "SERIAL EPISODE",
-    "streamType": "live"
-  },
-  {
-    "name": "ZEE TV - 2",
+    "name": "ZEE TV HD",
     "url": "https://c27f5265.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1hdF9aZWVUVkhEVUtHZXJtYW55X0hMUw/d9135c9b-afc5-423c-84ae-b0b122001b7b/3.m3u8",
     "category": "SERIAL EPISODE",
     "streamType": "live"
