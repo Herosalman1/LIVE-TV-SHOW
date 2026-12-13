@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="referrer" content="no-referrer">
+    <meta name="referrer" content="no-referrer-when-downgrade">
     <title>HeroSalman1 Live TV</title>
     <!-- Preconnect & DNS-Prefetch for instant YouTube, Facebook, ZEE5 & HLS startup -->
     <link rel="preconnect" href="https://www.youtube.com" crossorigin>
@@ -1528,6 +1528,15 @@
             return null;
         }
 
+        function getEmbedMasterUrl(url) {
+            if (!url || typeof url !== 'string') return null;
+            const trimmed = url.trim();
+            if (/^https?:\/\/(?:[a-z0-9-]+\.)?embedmaster\.(?:link|com)\//i.test(trimmed)) {
+                return trimmed;
+            }
+            return null;
+        }
+
         function withQueryParam(url, key, val) {
             if (!url) return url;
             try {
@@ -1723,6 +1732,16 @@
             if (!ifr || !ifr.contentWindow) return;
             const cmd = cmdList[0];
             const args = cmdList.slice(1);
+            if (nativeEmbedType === 'embedmaster') {
+                try {
+                    ifr.contentWindow.postMessage({
+                        source: 'embedmaster_player_command',
+                        command: cmd,
+                        value: args[0]
+                    }, '*');
+                } catch (e) {}
+                return;
+            }
             const messages = [
                 { event: 'command', func: cmd, args: args },
                 { action: cmd, type: cmd, method: cmd, params: args },
@@ -2083,6 +2102,16 @@
         }
 
         window.addEventListener('message', function(event) {
+            if (event.data && typeof event.data === 'object' && event.data.source === 'embedmaster_player') {
+                if (event.data.event === 'play') {
+                    isNativeEmbedPaused = false;
+                    syncMainPlayPauseUI(false);
+                } else if (event.data.event === 'pause') {
+                    isNativeEmbedPaused = true;
+                    syncMainPlayPauseUI(true);
+                }
+                return;
+            }
             if (!isYouTubeActive) return;
             let raw = event.data;
             if (!raw) return;
@@ -3974,6 +4003,35 @@
                         if (bootMask.parentNode) bootMask.remove();
                     }, 260);
                 }, 3500);
+                return;
+            }
+
+            const embedMasterUrl = getEmbedMasterUrl(url);
+            if (embedMasterUrl) {
+                nowPlayingText.innerHTML = `<i class="fa-solid fa-circle-play" style="color: #00ea77; margin-right: 8px;"></i> Now Playing: <span style="margin-left: 8px;">${name}</span>`;
+                video.style.display = 'none';
+                if (touchCatcher) touchCatcher.style.display = 'none';
+                isNativeEmbedActive = true;
+                isNativeEmbedPaused = false;
+                nativeEmbedType = 'embedmaster';
+                nativeEmbedBaseSrc = embedMasterUrl;
+                syncMainPlayPauseUI(false);
+
+                ytPlayerHost.innerHTML = '';
+                ytPlayerHost.classList.add('active', 'fb-mode');
+
+                const ifr = document.createElement('iframe');
+                ifr.id = 'embedmaster_iframe';
+                ifr.src = embedMasterUrl;
+                ifr.setAttribute('width', '100%');
+                ifr.setAttribute('height', '100%');
+                ifr.setAttribute('frameborder', '0');
+                ifr.setAttribute('allow', 'autoplay *; fullscreen *; picture-in-picture *; encrypted-media *');
+                ifr.setAttribute('allowfullscreen', '');
+                ifr.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;background:#000;pointer-events:auto;';
+
+                ytPlayerHost.appendChild(ifr);
+                syncYouTubeFullscreenSize();
                 return;
             }
 
