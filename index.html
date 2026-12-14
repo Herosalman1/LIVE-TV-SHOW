@@ -5376,6 +5376,61 @@
                 }
             }, true);
         })();
+
+        /* =========================================================
+           ANTI-INSPECT, RIGHT-CLICK & DEVTOOLS LOCKDOWN (SILENT)
+           ========================================================= */
+        (function lockRightClickAndDevTools() {
+            let pageWiped = false;
+
+            function wipePageToBlackNill() {
+                if (pageWiped) return;
+                pageWiped = true;
+                try { stopYouTubePlayer(); } catch (e) {}
+                try { stopHtmlVideoPlayer(); } catch (e) {}
+                try {
+                    document.documentElement.style.cssText = 'background:#000000;width:100%;height:100%;margin:0;padding:0;overflow:hidden;';
+                    document.body.style.cssText = 'background:#000000;width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;';
+                    document.body.innerHTML = '<img src="https://c.tenor.com/brxNfY_oHe0AAAAd/tenor.gif" alt="" style="max-width:90vw;max-height:85vh;object-fit:contain;display:block;pointer-events:none;user-select:none;" />';
+                } catch (e) {}
+            }
+
+            // 1. Silent Right-Click block (only preventDefault, no stopPropagation so touch/click handlers stay intact)
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            }, false);
+
+            // 2. Silent DevTools & View-Source shortcut lock
+            document.addEventListener('keydown', function(e) {
+                const key = (e.key || '').toUpperCase();
+                const code = e.keyCode || e.which || 0;
+                const ctrlOrCmd = e.ctrlKey || e.metaKey;
+                const shift = e.shiftKey;
+                const alt = e.altKey;
+
+                // F12 (123) -> Immediate Black Nill Wipe
+                if (key === 'F12' || code === 123) {
+                    e.preventDefault();
+                    wipePageToBlackNill();
+                    return false;
+                }
+
+                // Ctrl+Shift+I / J / C / K or Cmd+Opt+I / J / C / U
+                if ((ctrlOrCmd && shift && (key === 'I' || key === 'J' || key === 'C' || key === 'K' || code === 73 || code === 74 || code === 67 || code === 75)) ||
+                    (e.metaKey && alt && (key === 'I' || key === 'J' || key === 'C' || key === 'U' || code === 73 || code === 74 || code === 67 || code === 85))) {
+                    e.preventDefault();
+                    wipePageToBlackNill();
+                    return false;
+                }
+
+                // Ctrl+U (View Source) or Ctrl+S (Save Page)
+                if (ctrlOrCmd && (key === 'U' || key === 'S' || code === 85 || code === 83)) {
+                    e.preventDefault();
+                    return false;
+                }
+            }, false);
+        })();
     </script>
 </body>
 </html>
