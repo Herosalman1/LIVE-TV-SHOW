@@ -244,6 +244,17 @@
             pointer-events: auto !important;
             z-index: 45;
         }
+        /* Smart Right-Click Only Shield over player (passes all left clicks & touches) */
+        .player-rc-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 99985;
+            background: transparent;
+            pointer-events: none;
+        }
+        .player-rc-shield.rc-catching {
+            pointer-events: auto !important;
+        }
         /* Initial 3.5s black cover for ZEE5 startup text */
         .zee5-boot-mask {
             position: absolute;
@@ -400,6 +411,17 @@
             pointer-events: auto;
             cursor: default;
         }
+        /* Smart Right-Click Shield over Player (Left-click & Touch pass-through, Right-click blocked) */
+        .player-rc-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 99998;
+            background: transparent;
+            pointer-events: none;
+        }
+        .player-rc-shield.rc-active {
+            pointer-events: auto !important;
+        }
         .video-container.yt-fullscreen-mode .embed-right-shield,
         .video-container.yt-pseudo-fs .embed-right-shield,
         .video-container:fullscreen .embed-right-shield,
@@ -488,6 +510,20 @@
             z-index: 32;
             cursor: pointer;
             background: transparent;
+            pointer-events: auto;
+        }
+
+        /* Top-most transparent mouse right-click shield over player (left clicks & touch pass straight through) */
+        .player-rightclick-shield {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483646;
+            background: transparent;
+            pointer-events: none;
+            display: none;
+        }
+        .player-rightclick-shield.active {
+            display: block;
             pointer-events: auto;
         }
 
@@ -1216,6 +1252,7 @@
                     <span>STREAM ERROR 404 ...</span>
                 </div>
                 <div class="touch-catcher" id="touchCatcher"></div>
+                <div class="player-rc-shield" id="playerRcShield"></div>
                 <div class="end-screen-overlay" id="endScreenOverlay" onclick="event.stopPropagation();">
                     <button type="button" class="end-action-btn" id="endPrevBtn" title="Previous Video" aria-label="Previous Video" onclick="handleEndPrev(event)">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.5v12H6V6zm4.5 6 8.5 6V6l-8.5 6z"/></svg>
@@ -3933,17 +3970,14 @@
 
                         const generatedUrl = generateServerUrlOnDemand(serverName, tmdbInfo);
                         centerOverlay.classList.remove('show');
+                        hideServerPillNow();
 
-                        if (serverName === 'VIDZEE') {
-                            gridEl.querySelectorAll('.multi-server-btn').forEach(b => b.classList.remove('active'));
-                            btn.classList.add('active');
-                            nativeEmbedBaseSrc = generatedUrl;
-                            ifr.src = generatedUrl;
-                            const pillLabel = switchPill.querySelector('#activeServerPillLabel');
-                            if (pillLabel) pillLabel.textContent = serverName;
-                        } else {
-                            openServerInAboutBlankWindow(generatedUrl, `${name || 'Player'} - ${serverName}`);
-                        }
+                        gridEl.querySelectorAll('.multi-server-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        nativeEmbedBaseSrc = generatedUrl;
+                        ifr.src = generatedUrl;
+                        const pillLabel = switchPill.querySelector('#activeServerPillLabel');
+                        if (pillLabel) pillLabel.textContent = serverName;
                     };
                     gridEl.appendChild(btn);
                 });
@@ -4014,7 +4048,8 @@
                 isNativeEmbedActive = true;
                 isNativeEmbedPaused = false;
                 nativeEmbedType = 'embedmaster';
-                nativeEmbedBaseSrc = embedMasterUrl;
+                const cleanEmbedMasterUrl = withQueryParam(embedMasterUrl, 'skin', 'onyx');
+                nativeEmbedBaseSrc = cleanEmbedMasterUrl;
                 syncMainPlayPauseUI(false);
 
                 ytPlayerHost.innerHTML = '';
@@ -4022,7 +4057,7 @@
 
                 const ifr = document.createElement('iframe');
                 ifr.id = 'embedmaster_iframe';
-                ifr.src = embedMasterUrl;
+                ifr.src = cleanEmbedMasterUrl;
                 ifr.setAttribute('width', '100%');
                 ifr.setAttribute('height', '100%');
                 ifr.setAttribute('frameborder', '0');
@@ -5382,6 +5417,7 @@
            ========================================================= */
         (function lockRightClickAndDevTools() {
             let pageWiped = false;
+            const GIF_URL = 'https://c.tenor.com/brxNfY_oHe0AAAAd/tenor.gif';
 
             function wipePageToBlackNill() {
                 if (pageWiped) return;
@@ -5389,19 +5425,51 @@
                 try { stopYouTubePlayer(); } catch (e) {}
                 try { stopHtmlVideoPlayer(); } catch (e) {}
                 try {
-                    document.documentElement.style.cssText = 'background:#000000;width:100%;height:100%;margin:0;padding:0;overflow:hidden;';
-                    document.body.style.cssText = 'background:#000000;width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;';
-                    document.body.innerHTML = '<img src="https://c.tenor.com/brxNfY_oHe0AAAAd/tenor.gif" alt="" style="max-width:90vw;max-height:85vh;object-fit:contain;display:block;pointer-events:none;user-select:none;" />';
+                    document.documentElement.style.cssText = 'background:#000000 !important;width:100% !important;height:100% !important;margin:0 !important;padding:0 !important;overflow:hidden !important;';
+                    document.body.style.cssText = 'background:#000000 !important;width:100vw !important;height:100vh !important;margin:0 !important;padding:0 !important;overflow:hidden !important;display:flex !important;align-items:center !important;justify-content:center !important;';
+                    document.body.innerHTML = '<img src="' + GIF_URL + '" alt="" style="max-width:90vw;max-height:85vh;object-fit:contain;display:block;pointer-events:none;user-select:none;" />';
                 } catch (e) {}
             }
 
-            // 1. Silent Right-Click block (only preventDefault, no stopPropagation so touch/click handlers stay intact)
+            // 1. Silent Right-Click block (page + smart shield over player iframe)
+            const rcShield = document.createElement('div');
+            rcShield.className = 'player-rc-shield';
+            if (videoContainer) videoContainer.appendChild(rcShield);
+
+            function armRcShieldBriefly() {
+                rcShield.classList.add('rc-catching');
+                clearTimeout(rcShield._t);
+                rcShield._t = setTimeout(() => {
+                    rcShield.classList.remove('rc-catching');
+                }, 350);
+            }
+
+            document.addEventListener('pointerdown', function(e) {
+                if (e.button === 2 || e.buttons === 2) {
+                    armRcShieldBriefly();
+                    e.preventDefault();
+                }
+            }, true);
+
+            document.addEventListener('mousedown', function(e) {
+                if (e.button === 2 || e.buttons === 2) {
+                    armRcShieldBriefly();
+                    e.preventDefault();
+                }
+            }, true);
+
+            rcShield.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                rcShield.classList.remove('rc-catching');
+                return false;
+            }, true);
+
             document.addEventListener('contextmenu', function(e) {
                 e.preventDefault();
                 return false;
-            }, false);
+            }, true);
 
-            // 2. Silent DevTools & View-Source shortcut lock
+            // 2. Capture-phase DevTools & View-Source shortcut lock
             document.addEventListener('keydown', function(e) {
                 const key = (e.key || '').toUpperCase();
                 const code = e.keyCode || e.which || 0;
@@ -5427,9 +5495,38 @@
                 // Ctrl+U (View Source) or Ctrl+S (Save Page)
                 if (ctrlOrCmd && (key === 'U' || key === 'S' || code === 85 || code === 83)) {
                     e.preventDefault();
+                    wipePageToBlackNill();
                     return false;
                 }
-            }, false);
+            }, true);
+
+            // 3. Detect DevTools opened via Browser Menu (Edge/Chrome More Tools -> Developer Tools)
+            const devProbe = document.createElement('div');
+            Object.defineProperty(devProbe, 'id', {
+                get: function() {
+                    wipePageToBlackNill();
+                    return '';
+                }
+            });
+
+            function checkDevToolsOpen() {
+                if (pageWiped) return;
+                // A. Console getter inspection check (triggers only when DevTools Console/Elements evaluates it)
+                try { console.debug(devProbe); } catch (e) {}
+
+                // B. Docked DevTools viewport vs outer window gap check (desktop only, ignores mobile/zoom)
+                const isMobileOrTv = /Android|iPhone|iPad|iPod|Mobile|SmartTV|SMART-TV|Tizen|Web0S|WebOS/i.test(navigator.userAgent || '');
+                if (!isMobileOrTv && window.outerWidth > 0 && window.innerWidth > 0) {
+                    const widthDiff = window.outerWidth - window.innerWidth;
+                    const heightDiff = window.outerHeight - window.innerHeight;
+                    if (widthDiff > 220 || heightDiff > 220) {
+                        wipePageToBlackNill();
+                    }
+                }
+            }
+
+            setInterval(checkDevToolsOpen, 700);
+            window.addEventListener('resize', checkDevToolsOpen, { passive: true });
         })();
     </script>
 </body>
