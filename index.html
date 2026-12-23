@@ -55,7 +55,7 @@
         };
     </script>
     <script src="https://connect.facebook.net/en_US/sdk.js" async defer crossorigin="anonymous"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
         :root {
@@ -76,6 +76,205 @@
         /* Hide scrollbars cleanly across devices */
         ::-webkit-scrollbar { display: none; width: 0; height: 0; }
         * { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* =========================================================
+           MASTER LOCK GATE SYSTEM (NO HINTS, 24HR VALIDITY)
+           ========================================================= */
+        #masterGateOverlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            background: #000000;
+            z-index: 2147483000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 0.55s ease;
+        }
+        #masterGateOverlay.gate-hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+        .gate-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            overflow: hidden;
+        }
+        .gate-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            user-select: none;
+            -webkit-user-drag: none;
+            pointer-events: none;
+        }
+        #gateUnlockImg {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        #gateUnlockImg.visible {
+            opacity: 1;
+        }
+        /* Invisible clickable hotspot directly over the center padlock */
+        #padlockHotspot {
+            position: absolute;
+            left: 50%;
+            top: calc(68% + 8px);
+            transform: translate(-50%, -50%);
+            width: clamp(58px, 8vw, 115px);
+            height: clamp(86px, 18vh, 175px);
+            background: transparent;
+            border: none;
+            outline: none;
+            cursor: default;
+            z-index: 5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Blackout curtain for smooth fade after unlock gate shows */
+        #gateBlackout {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 2147483500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.55s ease;
+        }
+        #gateBlackout.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Password Popup */
+        #masterLockModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 12, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 2147483100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #masterLockModal.open {
+            display: flex;
+            animation: masterModalFade 0.22s ease;
+        }
+        @keyframes masterModalFade {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .master-lock-card {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(180deg, #101622 0%, #0b0f18 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 22px;
+            padding: 28px 26px 24px 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .master-lock-card.shake {
+            animation: lockShake 0.36s ease;
+        }
+        @keyframes lockShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+        .master-lock-title {
+            font-family: 'Orbitron', 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: #00f0ff;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+            text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+        }
+        .master-lock-label {
+            display: block;
+            font-family: 'Orbitron', 'Poppins', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #00eaff;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .master-lock-input {
+            width: 100%;
+            background: #080c14 !important;
+            border: 1.5px solid #00d8ff;
+            border-radius: 11px;
+            padding: 13px 14px;
+            font-size: 14px;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+            outline: none;
+            box-shadow: 0 0 14px rgba(0, 216, 255, 0.14);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            margin-bottom: 18px;
+        }
+        .master-lock-input::placeholder {
+            color: #64748b;
+        }
+        .master-lock-input:focus {
+            border-color: #00f6ff;
+            box-shadow: 0 0 18px rgba(0, 246, 255, 0.35);
+        }
+        .master-lock-input.error {
+            border-color: #ff2e4c;
+            box-shadow: 0 0 16px rgba(255, 46, 76, 0.4);
+        }
+        .master-lock-actions {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+        .master-btn {
+            flex: 1;
+            height: 44px;
+            border-radius: 11px;
+            font-family: 'Orbitron', 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+        }
+        .master-btn:active {
+            transform: scale(0.96);
+        }
+        .master-btn-cancel {
+            background: #141a26;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .master-btn-cancel:hover {
+            border-color: rgba(255, 255, 255, 0.32);
+            color: #ffffff;
+        }
+        .master-btn-unlock {
+            background: linear-gradient(90deg, #00f2ff 0%, #3b82f6 52%, #b026ff 100%);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 6px 20px rgba(0, 242, 255, 0.28);
+        }
+        .master-btn-unlock:hover {
+            filter: brightness(1.08);
+        }
 
         /* Prevent browser autofill / selection from turning search inputs white */
         input:-webkit-autofill,
@@ -412,13 +611,6 @@
             cursor: default;
         }
         /* Smart Right-Click Shield over Player (Left-click & Touch pass-through, Right-click blocked) */
-        .player-rc-shield {
-            position: absolute;
-            inset: 0;
-            z-index: 99998;
-            background: transparent;
-            pointer-events: none;
-        }
         .player-rc-shield.rc-active {
             pointer-events: auto !important;
         }
@@ -1225,6 +1417,33 @@
 </head>
 <body>
 
+    <!-- =========================================================
+         FULLSCREEN MASTER LOCK GATE (SHOWN FIRST, NO HINTS)
+         ========================================================= -->
+    <div id="masterGateOverlay" aria-hidden="false">
+        <div class="gate-stage">
+            <img id="gateLockImg" class="gate-img" src="https://res.cloudinary.com/ol6k6rjd/image/upload/v1798039478/1512cfb4-1242-45be-815a-192b4ba64634.png" alt="">
+            <img id="gateUnlockImg" class="gate-img" src="https://res.cloudinary.com/ol6k6rjd/image/upload/v1798038936/6c12ad1e-ba13-4ef2-9ebd-ce8dfcda9b7d.png" alt="">
+            <button type="button" id="padlockHotspot" aria-label=""></button>
+        </div>
+    </div>
+
+    <!-- Custom Password Popup -->
+    <div id="masterLockModal" role="dialog" aria-modal="true">
+        <div class="master-lock-card" id="masterLockCard">
+            <div class="master-lock-title">MASTER LOCK</div>
+            <label class="master-lock-label" for="masterLockInput">PASSWORD BOLO PASSWORD</label>
+            <input type="password" id="masterLockInput" class="master-lock-input" placeholder="Enter password..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            <div class="master-lock-actions">
+                <button type="button" class="master-btn master-btn-cancel" id="masterCancelBtn">CANCEL</button>
+                <button type="button" class="master-btn master-btn-unlock" id="masterUnlockBtn">UNLOCK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blackout Transition Layer -->
+    <div id="gateBlackout"></div>
+
     <div id="fb-root"></div>
 
     <div class="header">
@@ -1362,6 +1581,179 @@
     </div>
 
     <script>
+        /* =========================================================
+           MASTER LOCK GATE LOGIC (24HR + 5-MIN INACTIVITY AUTO-LOCK)
+           ========================================================= */
+        (function initMasterLockGate() {
+            const GP = '929';
+            const SK = 'hs_master_gate_unlock_ts';
+            const VM = 24 * 60 * 60 * 1000; // 24 Hours
+            const IM = 5 * 60 * 1000; // 5 Minutes Inactivity
+
+            const overlay = document.getElementById('masterGateOverlay');
+            const unlockImg = document.getElementById('gateUnlockImg');
+            const hotspot = document.getElementById('padlockHotspot');
+            const modal = document.getElementById('masterLockModal');
+            const card = document.getElementById('masterLockCard');
+            const input = document.getElementById('masterLockInput');
+            const cancelBtn = document.getElementById('masterCancelBtn');
+            const unlockBtn = document.getElementById('masterUnlockBtn');
+            const blackout = document.getElementById('gateBlackout');
+
+            if (!overlay || !hotspot || !modal || !input) return;
+
+            let isUnlocking = false;
+            let lastActivityTs = Date.now();
+            let isGateUnlockedThisSession = false;
+
+            function isGateValid() {
+                return isGateUnlockedThisSession && (Date.now() - lastActivityTs) < VM;
+            }
+
+            function isMediaCurrentlyPlaying() {
+                try {
+                    const tvEl = document.getElementById('tvPlayer');
+                    if (tvEl && !tvEl.paused && !tvEl.ended && tvEl.readyState >= 2) {
+                        return true;
+                    }
+                    if (typeof isYouTubeActive !== 'undefined' && isYouTubeActive && !isYouTubePaused && !isYouTubeEnded) {
+                        return true;
+                    }
+                    if (typeof isNativeEmbedActive !== 'undefined' && isNativeEmbedActive && !isNativeEmbedPaused) {
+                        return true;
+                    }
+                } catch (e) {}
+                return false;
+            }
+
+            function lockGateNow() {
+                isGateUnlockedThisSession = false;
+                try {
+                    localStorage.removeItem(SK);
+                } catch (e) {}
+                if (unlockImg) unlockImg.classList.remove('visible');
+                modal.classList.remove('open');
+                overlay.classList.remove('gate-hidden');
+                overlay.setAttribute('aria-hidden', 'false');
+            }
+
+            function markUserActive() {
+                lastActivityTs = Date.now();
+            }
+
+            ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'].forEach((evt) => {
+                document.addEventListener(evt, markUserActive, { passive: true });
+            });
+
+            // Always show Master Lock Gate on page load / refresh
+            try { localStorage.removeItem(SK); } catch (e) {}
+            overlay.classList.remove('gate-hidden');
+            overlay.setAttribute('aria-hidden', 'false');
+
+            function openModal() {
+                if (isUnlocking) return;
+                input.value = '';
+                input.classList.remove('error');
+                modal.classList.add('open');
+                setTimeout(() => input.focus(), 60);
+            }
+
+            function closeModal() {
+                if (isUnlocking) return;
+                modal.classList.remove('open');
+                input.classList.remove('error');
+                input.value = '';
+            }
+
+            function triggerUnlockSequence() {
+                isUnlocking = true;
+                isGateUnlockedThisSession = true;
+                lastActivityTs = Date.now();
+
+                modal.classList.remove('open');
+                if (unlockImg) unlockImg.classList.add('visible');
+
+                setTimeout(() => {
+                    if (blackout) blackout.classList.add('active');
+                    setTimeout(() => {
+                        overlay.classList.add('gate-hidden');
+                        overlay.setAttribute('aria-hidden', 'true');
+                        if (blackout) blackout.classList.remove('active');
+                        isUnlocking = false;
+                        lastActivityTs = Date.now();
+                    }, 580);
+                }, 1300);
+            }
+
+            function submitP() {
+                if (isUnlocking) return;
+                const val = (input.value || '').trim();
+                if (val === GP) {
+                    triggerUnlockSequence();
+                } else {
+                    input.classList.add('error');
+                    if (card) {
+                        card.classList.remove('shake');
+                        void card.offsetWidth;
+                        card.classList.add('shake');
+                    }
+                    input.value = '';
+                    input.focus();
+                }
+            }
+
+            hotspot.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openModal();
+            });
+
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    closeModal();
+                });
+            }
+
+            if (unlockBtn) {
+                unlockBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    submitP();
+                });
+            }
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitP();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeModal();
+                } else {
+                    input.classList.remove('error');
+                }
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            setInterval(() => {
+                if (isUnlocking) return;
+                if (!isGateValid()) {
+                    lockGateNow();
+                    return;
+                }
+                if (overlay.classList.contains('gate-hidden')) {
+                    if (isMediaCurrentlyPlaying()) {
+                        lastActivityTs = Date.now();
+                    } else if ((Date.now() - lastActivityTs) >= IM) {
+                        lockGateNow();
+                    }
+                }
+            }, 10000);
+        })();
+
         /* CORE DOM & PLAYER STATE VARIABLES */
         const video = document.getElementById('tvPlayer');
         const ytPlayerHost = document.getElementById('ytPlayerHost');
@@ -3912,53 +4304,6 @@
                     }
                 };
 
-                function openServerInAboutBlankWindow(targetServerUrl, serverTitle) {
-                    if (!targetServerUrl) return;
-                    let blankWin = null;
-                    try {
-                        blankWin = window.open('about:blank', '_blank');
-                    } catch (err) {
-                        blankWin = null;
-                    }
-                    if (!blankWin) return;
-                    try {
-                        const safeTitle = String(serverTitle || 'Player').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                        const safeSrc = String(targetServerUrl).replace(/"/g, '&quot;');
-                        blankWin.document.open();
-                        blankWin.document.write(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="referrer" content="no-referrer-when-downgrade" />
-  <title>${safeTitle}</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
-  </style>
-</head>
-<body>
-  <iframe
-    src="${safeSrc}"
-    title="${safeTitle}"
-    allow="encrypted-media; fullscreen *; autoplay *; picture-in-picture *"
-    allowfullscreen="true"
-    frameborder="0"
-    webkitallowfullscreen="true"
-    mozallowfullscreen="true"
-    referrerpolicy="no-referrer-when-downgrade"
-  ></iframe>
-</body>
-</html>`);
-                        blankWin.document.close();
-                    } catch (writeErr) {
-                        try {
-                            blankWin.location.replace(targetServerUrl);
-                        } catch (locErr) {}
-                    }
-                }
-
                 MULTI_SERVER_NAMES.forEach(serverName => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
@@ -4242,11 +4587,9 @@
                                 .video-container { width: 100vw; height: 100vh; position: relative; touch-action: none; }
                                 video { width: 100%; height: 100%; object-fit: fill; outline: none; background: #000; pointer-events: none; }
                                 video::-webkit-media-controls { display: none !important; }
-                                
                                 .stream-timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: transparent; color: #ffffff; text-align: center; font-weight: 500; font-size: 14px; z-index: 50; display: none; letter-spacing: 2px; font-family: 'Poppins', sans-serif; text-shadow: 0 4px 15px rgba(0,0,0,0.9); white-space: nowrap;}
                                 .error-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #ff4d4f; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 60; font-size: 24px; font-weight: 800; letter-spacing: 1px; font-family: 'Poppins', sans-serif; text-align: center; padding: 20px;}
                                 .error-overlay i { font-size: 55px; margin-bottom: 15px; text-shadow: 0 0 15px rgba(229, 9, 20, 0.5); }
-
                                 .touch-catcher { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; cursor: pointer; }
                                 .custom-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; justify-content: space-between; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 20; }
                                 .custom-overlay.show { opacity: 1; pointer-events: none; }
@@ -4290,10 +4633,9 @@
                                     </div>
                                 </div>
                             </div>
-                            
                             <script>
-                                const video = document.getElementById('video'); 
-                                const videoSrc = "${url}"; 
+                                const video = document.getElementById('video');
+                                const videoSrc = "${url}";
                                 const videoContainer = document.getElementById('videoContainer');
                                 const touchCatcher = document.getElementById('touchCatcher');
                                 const customOverlay = document.getElementById('customOverlay');
@@ -4302,232 +4644,39 @@
                                 const overlayTime = document.getElementById('overlayTime');
                                 const overlayMuteBtn = document.getElementById('overlayMuteBtn');
                                 const fullScreenBtn = document.getElementById('fullScreenBtn');
-                                const overlayBottom = document.getElementById('overlayBottom');
-                                
                                 const popTimer = document.getElementById('popTimer');
                                 const popError = document.getElementById('popError');
                                 let pTime = null;
-                                let urlProbeController = null;
-
                                 function startPTimer() {
                                     clearInterval(pTime);
-                                    if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; }
                                     if(popError) popError.style.display = 'none';
                                     let tl = 20;
-                                    if(popTimer) {
-                                        popTimer.innerHTML = '⏱ TIMER : ' + tl + ' SEC';
-                                        popTimer.style.display = 'block';
-                                    }
-
+                                    if(popTimer) { popTimer.innerHTML = '⏱ TIMER : ' + tl + ' SEC'; popTimer.style.display = 'block'; }
                                     pTime = setInterval(() => {
                                         tl--;
-                                        if(tl > 0) { 
-                                            if(popTimer) popTimer.innerHTML = '⏱ TIMER : ' + tl + ' SEC'; 
-                                        } else { 
-                                            clearInterval(pTime); 
-                                            if(popTimer) {
-                                                popTimer.innerHTML = '⏱ Please Wait ..';
-                                                popTimer.style.display = 'block';
-                                            }
-                                        }
+                                        if(tl > 0) { if(popTimer) popTimer.innerHTML = '⏱ TIMER : ' + tl + ' SEC'; }
+                                        else { clearInterval(pTime); if(popTimer) { popTimer.innerHTML = '⏱ Please Wait ..'; popTimer.style.display = 'block'; } }
                                     }, 1000);
                                 }
-                                function popErr() { clearInterval(pTime); if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; } if(popTimer) popTimer.style.display = 'none'; if(popError) popError.style.display = 'flex'; }
-
+                                function popErr() { clearInterval(pTime); if(popTimer) popTimer.style.display = 'none'; if(popError) popError.style.display = 'flex'; }
                                 startPTimer();
-
-                                video.addEventListener('playing', () => { clearInterval(pTime); if (urlProbeController) { urlProbeController.abort(); urlProbeController = null; } if(popTimer) popTimer.style.display = 'none'; if(popError) popError.style.display = 'none'; });
+                                video.addEventListener('playing', () => { clearInterval(pTime); if(popTimer) popTimer.style.display = 'none'; if(popError) popError.style.display = 'none'; });
                                 video.addEventListener('error', () => { popErr(); });
-
-                                let overlayTimer;
-                                let lastClickTime = 0;
-                                let seekInterval = null;
-                                let holdMultiplier = 0;
-
-                                if (window.Hls && Hls.isSupported()) { 
-                                    var hls = new Hls(); hls.loadSource(videoSrc); hls.attachMedia(video); 
-                                    hls.on(Hls.Events.MANIFEST_PARSED, function() { video.play().catch(e=>console.log(e)); }); 
-                                    hls.on(Hls.Events.ERROR, function(e, data) {
-                                        if(data.fatal) {
-                                            switch(data.type) {
-                                                case Hls.ErrorTypes.NETWORK_ERROR: hls.destroy(); popErr(); break;
-                                                case Hls.ErrorTypes.MEDIA_ERROR: hls.recoverMediaError(); break;
-                                                default: hls.destroy(); popErr(); break;
-                                            }
-                                        }
-                                    });
-                                } else if (video.canPlayType('application/vnd.apple.mpegurl')) { 
-                                    video.src = videoSrc; video.addEventListener('loadedmetadata', function() { video.play().catch(e=>console.log(e)); }); 
+                                if (window.Hls && Hls.isSupported()) {
+                                    var hls = new Hls(); hls.loadSource(videoSrc); hls.attachMedia(video);
+                                    hls.on(Hls.Events.MANIFEST_PARSED, function() { video.play().catch(e=>console.log(e)); });
                                 } else {
                                     video.src = videoSrc; video.play().catch(e=>popErr());
                                 }
-
-                                function formatTime(sec) {
-                                    if (isNaN(sec) || sec === Infinity) return "LIVE";
-                                    let h = Math.floor(sec / 3600); let m = Math.floor((sec % 3600) / 60); let s = Math.floor(sec % 60);
-                                    if (h > 0) return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-                                    return m + ':' + (s < 10 ? '0' : '') + s;
-                                }
-
-                                function updateProgressUI() {
-                                    if (!video.duration || isNaN(video.duration)) return;
-                                    if (video.duration === Infinity) { overlaySeekBar.value = 100; overlayTime.innerText = "LIVE"; } 
-                                    else { overlaySeekBar.value = (video.currentTime / video.duration) * 100; overlayTime.innerText = formatTime(video.currentTime) + ' / ' + formatTime(video.duration); }
-                                }
-
-                                video.addEventListener('timeupdate', updateProgressUI);
-                                video.addEventListener('seeking', updateProgressUI);
-
-                                function safeSeek(seconds) {
-                                    let newTime = video.currentTime + seconds;
-                                    if (!isNaN(video.duration) && video.duration !== Infinity && video.duration > 0) {
-                                        newTime = Math.min(newTime, video.duration);
-                                    }
-                                    video.currentTime = Math.max(0, newTime);
-                                    updateProgressUI(); 
-                                    showOverlay();
-                                }
-
-                                function showOverlay() { 
-                                    customOverlay.classList.add('show'); 
-                                    clearTimeout(overlayTimer);
-                                    if (!video.paused) {
-                                        overlayTimer = setTimeout(() => { hideOverlay(); }, 1000); 
-                                    }
-                                }
-                                function hideOverlay() { customOverlay.classList.remove('show'); }
-
-                                function togglePausePlay() { 
-                                    if (video.paused) { video.play(); } 
-                                    else { video.pause(); showOverlay(); } 
-                                }
-
-                                if ('mediaSession' in navigator) {
-                                    try {
-                                        navigator.mediaSession.setActionHandler('play', () => { video.play(); });
-                                        navigator.mediaSession.setActionHandler('pause', () => { video.pause(); showOverlay(); });
-                                    } catch (e) {}
-                                }
-
-                                overlayPlayBtn.addEventListener('click', function(e) { e.stopPropagation(); togglePausePlay(); });
+                                overlayPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); if (video.paused) video.play(); else video.pause(); });
                                 video.addEventListener('play', () => { overlayPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; });
                                 video.addEventListener('pause', () => { overlayPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; });
-
-                                touchCatcher.addEventListener('click', function(e) {
-                                    const currentTime = new Date().getTime(); const tapDelay = currentTime - lastClickTime;
-                                    if (tapDelay < 350 && tapDelay > 0) {
-                                        const rect = touchCatcher.getBoundingClientRect(); const tapX = e.clientX - rect.left;
-                                        if (tapX > rect.width / 2) { safeSeek(10); } else { safeSeek(-10); } 
-                                        lastClickTime = 0; 
-                                    } else {
-                                        if (customOverlay.classList.contains('show')) { hideOverlay(); } else { showOverlay(); }
-                                        lastClickTime = currentTime;
-                                    }
-                                });
-
-                                overlaySeekBar.addEventListener('input', () => { if (video.duration && video.duration !== Infinity && !isNaN(video.duration)) { video.currentTime = (overlaySeekBar.value / 100) * video.duration; updateProgressUI(); } showOverlay(); });
-                                document.getElementById('overlayBottom').addEventListener('click', function(e) { e.stopPropagation(); });
-                                
-                                overlayMuteBtn.addEventListener('click', function(e) { e.stopPropagation(); video.muted = !video.muted; if(video.muted) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; showOverlay(); });
-
-                                function toggleFullScreen() {
-                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-                                    if (!isFullScreen) {
-                                        if (videoContainer.requestFullscreen) { videoContainer.requestFullscreen().then(lockLandscape).catch(e=>console.log(e)); } 
-                                        else if (videoContainer.webkitRequestFullscreen) { videoContainer.webkitRequestFullscreen(); lockLandscape(); } 
-                                    } else {
-                                        if (document.exitFullscreen) { document.exitFullscreen().then(unlockOrientation).catch(e=>console.log(e)); } 
-                                        else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); unlockOrientation(); }
-                                    }
-                                    showOverlay();
-                                }
-                                fullScreenBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleFullScreen(); });
-
-                                function lockLandscape() { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(e=>console.log(e)); } }
-                                function unlockOrientation() { if (screen.orientation && screen.orientation.unlock) { screen.orientation.unlock(); } }
-
-                                document.addEventListener('keydown', function(event) {
-                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-                                    if (isFullScreen) {
-                                        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-                                            event.preventDefault();
-                                        }
-                                        
-                                        const k = event.key || '';
-                                        const c = event.code || '';
-                                        const kc = event.keyCode || 0;
-                                        if (c === 'Space' || k === ' ' || k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause' || k === 'Pause' || k === 'Enter' || k === 'Select' || kc === 179 || kc === 19 || kc === 13 || kc === 32) {
-                                            event.preventDefault();
-                                            event.stopPropagation();
-                                            togglePausePlay();
-                                            return;
-                                        }
-                                        
-                                        if (event.key === '+' || event.key === '=' || event.key === 'F3') {
-                                            event.preventDefault();
-                                            video.volume = Math.min(1, video.volume + 0.05);
-                                            if (video.volume > 0) { video.muted = false; overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; }
-                                            showOverlay();
-                                            return;
-                                        }
-                                        if (event.key === '-' || event.key === '_' || event.key === 'F2') {
-                                            event.preventDefault();
-                                            video.volume = Math.max(0, video.volume - 0.05);
-                                            if (video.volume === 0) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-                                            showOverlay();
-                                            return;
-                                        }
-                                        if (k === 'AudioVolumeMute' || k === 'VolumeMute' || kc === 173) {
-                                            event.preventDefault();
-                                            video.muted = !video.muted;
-                                            if(video.muted) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-                                            else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-                                            showOverlay();
-                                            return;
-                                        }
-
-                                        if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && !event.repeat) {
-                                            if (seekInterval) clearInterval(seekInterval);
-                                            holdMultiplier = 0;
-                                            
-                                            const direction = event.key === 'ArrowRight' ? 1 : -1;
-                                            safeSeek(10 * direction); 
-                                            
-                                            seekInterval = setInterval(() => { 
-                                                holdMultiplier++;
-                                                let skipAmount = 10;
-                                                if (holdMultiplier > 4) skipAmount = 20; 
-                                                if (holdMultiplier > 10) skipAmount = 30; 
-                                                safeSeek(skipAmount * direction); 
-                                            }, 150);
-                                        }
-                                    }
-                                });
-
-                                document.addEventListener('keyup', function(event) {
-                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-                                    if (isFullScreen) {
-                                        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-                                            if (seekInterval) { clearInterval(seekInterval); seekInterval = null; }
-                                            holdMultiplier = 0;
-                                            event.preventDefault();
-                                        }
-                                    }
-                                });
-
-                                document.addEventListener('wheel', function(event) {
-                                    const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-                                    if (isFullScreen || videoContainer.contains(event.target)) {
-                                        event.preventDefault(); let currentVolume = video.volume;
-                                        if (event.deltaY < 0) { currentVolume = Math.min(1, currentVolume + 0.05); } else if (event.deltaY > 0) { currentVolume = Math.max(0, currentVolume - 0.05); }
-                                        video.volume = currentVolume;
-                                        if (currentVolume === 0) overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; else overlayMuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-                                    }
-                                }, { passive: false });
+                                overlayMuteBtn.addEventListener('click', (e) => { e.stopPropagation(); video.muted = !video.muted; overlayMuteBtn.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>'; });
+                                fullScreenBtn.addEventListener('click', (e) => { e.stopPropagation(); if (!document.fullscreenElement) videoContainer.requestFullscreen(); else document.exitFullscreen(); });
+                                touchCatcher.addEventListener('click', () => { customOverlay.classList.toggle('show'); });
                             <\/script>
                         </body>
                         </html>`;
-                        
                         playerWindow.document.open();
                         playerWindow.document.write(htmlContent);
                         playerWindow.document.close();
@@ -5511,10 +5660,8 @@
 
             function checkDevToolsOpen() {
                 if (pageWiped) return;
-                // A. Console getter inspection check (triggers only when DevTools Console/Elements evaluates it)
                 try { console.debug(devProbe); } catch (e) {}
 
-                // B. Docked DevTools viewport vs outer window gap check (desktop only, ignores mobile/zoom)
                 const isMobileOrTv = /Android|iPhone|iPad|iPod|Mobile|SmartTV|SMART-TV|Tizen|Web0S|WebOS/i.test(navigator.userAgent || '');
                 if (!isMobileOrTv && window.outerWidth > 0 && window.innerWidth > 0) {
                     const widthDiff = window.outerWidth - window.innerWidth;
