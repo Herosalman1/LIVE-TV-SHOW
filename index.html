@@ -1951,7 +1951,7 @@
         function getHdPlayEmbedUrl(url) {
             if (!url || typeof url !== 'string') return null;
             const trimmed = url.trim();
-            if (/^https?:\/\/(?:www\.)?hdplay4u\.tv\//i.test(trimmed)) {
+            if (/^https?:\/\/(?:www\.)?hdplay4u\.(?:tv|net)\//i.test(trimmed)) {
                 return trimmed;
             }
             return null;
