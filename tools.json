@@ -4824,6 +4824,16 @@
     "badgeColor": "#ffffff"
   },
   {
+    "name": "Jumanji: Open World",
+    "url": "https://7reels.cc/movie/1260649/watch",
+    "category": "HOLLYWOOD MOVIES",
+    "streamType": "offline",
+    "badge": "NEW",
+    "badgeBg": "#5b687c",
+    "badgeColor": "#ffffff",
+    "pinOrder": 1
+  },
+  {
     "name": "PRINCE OF PERSIA HD (2010)",
     "url": "https://7reels.cc/movie/9543/watch",
     "category": "HOLLYWOOD MOVIES",
@@ -4831,7 +4841,7 @@
     "badge": "OLD",
     "badgeBg": "#5b687c",
     "badgeColor": "#ffffff",
-    "pinOrder": 1
+    "pinOrder": 2
   },
   {
     "name": "Aladdin (2019)",
